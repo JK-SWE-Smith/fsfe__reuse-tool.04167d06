@@ -482,7 +482,7 @@ def all_vcs_strategies() -> Generator[type[VCSStrategy]]:
     """Yield all VCSStrategy classes that aren't the abstract base class."""
     for value in globals().values():
         if (
-            isclass(value)
+            isinstance(value, VCSStrategy)
             and issubclass(value, VCSStrategy)
             and value is not VCSStrategy
         ):
