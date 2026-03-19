@@ -265,38 +265,35 @@ class CommentStyle:
             CommentParseError: if *text* does not start with a parseable
                 comment block.
         """
-        if not any((cls.can_handle_single(), cls.can_handle_multi())):
-            raise CommentParseError(f"{cls} cannot parse comments")
-
-        lines = text.splitlines()
-        end: int | None = None
-
-        if cls.can_handle_single():
-            for i, line in enumerate(lines):
-                if (
-                    cls.SINGLE_LINE_REGEXP
-                    and cls.SINGLE_LINE_REGEXP.match(line)
-                ) or line.startswith(cls.SINGLE_LINE):
-                    end = i
-                else:
-                    break
-        if (
-            end is None
-            and cls.can_handle_multi()
-            and text.startswith(cls.MULTI_LINE.start)
-        ):
-            for i, line in enumerate(lines):
-                end = i
-                if line.endswith(cls.MULTI_LINE.end):
-                    break
+        # Try multi-line comment first
+        if cls.can_handle_multi() and text.startswith(cls.MULTI_LINE.start):
+            start_marker = cls.MULTI_LINE.start
+            end_marker = cls.MULTI_LINE.end
+        
+            # Check if end marker is on the same line as start marker
+            after_start = text[len(start_marker):]
+            end_pos = after_start.find(end_marker)
+        
+            if end_pos != -1:
+                # End marker found on the same line or later
+                return text[:len(start_marker) + end_pos + len(end_marker)]
             else:
-                raise CommentParseError("Comment block never delimits")
-
-        if end is not None:
-            return "\n".join(lines[: end + 1])
-
+                raise CommentParseError(
+                    f"'{text}' does not contain a closing comment delimiter"
+                )
+    
+        # Try single-line comment
+        if cls.can_handle_single() and text.startswith(cls.SINGLE_LINE):
+            # Return the first line (including the comment marker)
+            newline_pos = text.find('\n')
+            if newline_pos != -1:
+                return text[:newline_pos]
+            else:
+                return text
+    
+        # No valid comment found at the start
         raise CommentParseError(
-            "Could not find a parseable comment block at the first character"
+            f"'{text[:50]}' does not start with a comment marker"
         )
 
 
