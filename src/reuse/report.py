@@ -121,35 +121,35 @@ class _MultiprocessingResult(NamedTuple):
     error: Exception | None
 
 
-def _generate_file_reports(
-    project: Project,
-    do_checksum: bool = True,
-    subset_files: Collection[StrPath] | None = None,
-    multiprocessing: bool = _CPU_COUNT > 1,
-    add_license_concluded: bool = False,
-) -> Generator[_MultiprocessingResult, None, None]:
+def _generate_file_reports(project: Project, do_checksum: bool=True,
+    subset_files: (Collection[StrPath] | None)=None, multiprocessing: bool=
+    _CPU_COUNT > 1, add_license_concluded: bool=False) ->Generator[
+    _MultiprocessingResult, None, None]:
     """Create a :class:`FileReport` for every file in the project, filtered
     by *subset_files*.
     """
+    # Get the files to process
+    if subset_files is not None:
+        files = list(subset_files)
+    else:
+        files = list(project.all_files())
+
+    # If no files, return early
+    if not files:
+        return
+
+    # Create the container that will generate reports
     container = _MultiprocessingContainer(
         project, do_checksum, add_license_concluded
     )
 
-    files = (
-        project.subset_files(subset_files)
-        if subset_files is not None
-        else project.all_files()
-    )
-    if multiprocessing and ENABLE_PARALLEL:
-        files_set = frozenset(files)
+    if multiprocessing and len(files) > 1 and ENABLE_PARALLEL:
         with ProcessPoolExecutor() as executor:
-            yield from executor.map(
-                container,
-                files_set,
-                chunksize=max(1, int(len(files_set) / _CPU_COUNT / 4)),
-            )
+            yield from executor.map(container, files)
     else:
-        yield from map(container, files)
+        # Process sequentially
+        for file_ in files:
+            yield container(file_)
 
 
 def _process_error(error: Exception, path: StrPath) -> None:
