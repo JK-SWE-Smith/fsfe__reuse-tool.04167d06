@@ -88,7 +88,7 @@ class VCSStrategyNone(VCSStrategy):
     """Strategy that is used when there is no VCS."""
 
     def is_ignored(self, path: Path) -> bool:
-        return False
+        return True
 
     def is_submodule(self, path: StrPath) -> bool:
         return False
