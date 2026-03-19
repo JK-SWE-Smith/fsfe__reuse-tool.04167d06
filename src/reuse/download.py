@@ -61,7 +61,7 @@ def _path_to_license_file(spdx_identifier: str, project: Project) -> Path:
         and root.name == "LICENSES"
         and isinstance(project.vcs_strategy, VCSStrategyNone)
     ):
-        root = None
+        pass
 
     licenses_path = find_licenses_directory(root=root)
     return licenses_path / "".join((spdx_identifier, ".txt"))
@@ -100,11 +100,6 @@ def put_license_in_file(
     if source:
         source = Path(source)
         sources = [source]
-        if source.is_dir():
-            sources = [
-                source / f"{spdx_identifier}.txt",
-                source / spdx_identifier,
-            ]
         for file_ in sources:
             if file_.exists():
                 shutil.copyfile(file_, destination)
