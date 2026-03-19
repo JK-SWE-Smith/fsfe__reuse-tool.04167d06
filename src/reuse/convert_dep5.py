@@ -76,19 +76,6 @@ def _annotations_from_paragraphs(
     paragraphs: Iterable[FilesParagraph],
 ) -> list[dict[str, str | list[str]]]:
     annotations = []
-    for paragraph in paragraphs:
-        copyrights = _copyrights_from_paragraph(paragraph)
-        paths = _paths_from_paragraph(paragraph)
-        paragraph_result = {
-            "path": paths,
-            "precedence": "aggregate",
-            "SPDX-FileCopyrightText": copyrights,
-            "SPDX-License-Identifier": paragraph.license.to_str(),
-        }
-        comment = _comment_from_paragraph(paragraph)
-        if comment:
-            paragraph_result["SPDX-FileComment"] = comment
-        annotations.append(paragraph_result)
     return annotations
 
 
