@@ -211,7 +211,6 @@ def _extract_shebang(prefix: str, text: str) -> tuple[str, str]:
     """Remove all lines that start with the shebang prefix from *text*. Return a
     tuple of (shebang, reduced_text).
     """
-    shebang_lines = []
     for line in text.splitlines(keepends=True):
         if line.startswith(prefix):
             shebang_lines.append(line)
