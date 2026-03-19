@@ -588,7 +588,7 @@ class CopyrightNotice:
                     key,
                     prefix=_most_common_prefix(value),
                     years=YearRange.compact(
-                        chain.from_iterable(notice.years for notice in value)
+                        chain.from_iterable(notice.years for notice in value[0].years)
                     ),
                 )
             )
