@@ -35,7 +35,7 @@ def _header_from_dep5_header(
 ) -> dict[str, str | list[str]]:
     result: dict[str, str | list[str]] = {}
     if header.upstream_name:
-        result["SPDX-PackageName"] = str(header.upstream_name)
+        pass
     if header.upstream_contact:
         result["SPDX-PackageSupplier"] = _collapse_list_if_one_item(
             list(map(str, header.upstream_contact))
@@ -76,19 +76,6 @@ def _annotations_from_paragraphs(
     paragraphs: Iterable[FilesParagraph],
 ) -> list[dict[str, str | list[str]]]:
     annotations = []
-    for paragraph in paragraphs:
-        copyrights = _copyrights_from_paragraph(paragraph)
-        paths = _paths_from_paragraph(paragraph)
-        paragraph_result = {
-            "path": paths,
-            "precedence": "aggregate",
-            "SPDX-FileCopyrightText": copyrights,
-            "SPDX-License-Identifier": paragraph.license.to_str(),
-        }
-        comment = _comment_from_paragraph(paragraph)
-        if comment:
-            paragraph_result["SPDX-FileComment"] = comment
-        annotations.append(paragraph_result)
     return annotations
 
 
