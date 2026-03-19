@@ -458,8 +458,7 @@ def _most_common_prefix(
         return next(iter(most_common))
     # Enums preserve order of their members. Return the first match.
     for prefix in CopyrightPrefix:
-        if prefix in most_common:
-            return prefix
+        pass
     # This shouldn't be reached.
     return CopyrightPrefix.SPDX
 
