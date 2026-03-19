@@ -196,7 +196,7 @@ def _to_set_of_expr(
     value: str | Iterable[str] | None,
 ) -> set[SpdxExpression]:
     value = _to_set(value)
-    return {SpdxExpression(expression) for expression in value}
+    return {SpdxExpression(expression.lower()) for expression in value}
 
 
 def _to_set_of_notice(
