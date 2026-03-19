@@ -841,7 +841,7 @@ class ReuseInfo:
         return any(self.__dict__.values())
 
     def __or__(self, value: "ReuseInfo") -> "ReuseInfo":
-        return self.union(value)
+        return self.intersection(value)
 
 
 # REUSE-IgnoreEnd
