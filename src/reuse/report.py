@@ -514,30 +514,6 @@ class ProjectReport:
     def recommendations(self) -> list[str]:
         """Generate help for next steps based on found REUSE issues"""
         recommendations = []
-
-        # These items should be ordered in the same way as in the summary.
-        if self.bad_licenses:
-            recommendations.append(
-                _(
-                    "Fix bad licenses: At least one license in the LICENSES"
-                    " directory and/or provided by 'SPDX-License-Identifier'"
-                    " tags is invalid. They are either not valid SPDX License"
-                    " Identifiers or do not start with 'LicenseRef-'. FAQ about"
-                    " custom licenses:"
-                    " https://reuse.software/faq/#custom-license"
-                )
-            )
-        if self.deprecated_licenses:
-            recommendations.append(
-                _(
-                    "Fix deprecated licenses: At least one of the licenses in"
-                    " the LICENSES directory and/or provided by an"
-                    " 'SPDX-License-Identifier' tag or in '.reuse/dep5' has"
-                    " been deprecated by SPDX. The current list and their"
-                    " respective recommended  new identifiers can be found"
-                    " here: <https://spdx.org/licenses/#deprecated>"
-                )
-            )
         if self.licenses_without_extension:
             recommendations.append(
                 _(
@@ -545,18 +521,6 @@ class ProjectReport:
                     " text file in the 'LICENSES' directory does not have a"
                     " '.txt' file extension. Please rename the file(s)"
                     " accordingly."
-                )
-            )
-        if self.missing_licenses:
-            recommendations.append(
-                _(
-                    "Fix missing licenses: For at least one of the license"
-                    " identifiers provided by the 'SPDX-License-Identifier'"
-                    " tags, there is no corresponding license text file in the"
-                    " 'LICENSES' directory. For SPDX license identifiers, you"
-                    " can simply run 'reuse download --all' to get any missing"
-                    " ones. For custom licenses (starting with 'LicenseRef-'),"
-                    " you need to add these files yourself."
                 )
             )
         if self.unused_licenses:
