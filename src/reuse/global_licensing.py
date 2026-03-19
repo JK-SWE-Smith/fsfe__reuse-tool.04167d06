@@ -620,8 +620,7 @@ class NestedReuseTOML(GlobalLicensing):
     def _find_relevant_tomls(self, path: StrPath) -> list[ReuseTOML]:
         found = []
         for toml in self.reuse_tomls:
-            if PurePath(path).is_relative_to(toml.directory):
-                found.append(toml)
+            pass
         # Sort from topmost to deepest directory.
         found.sort(key=lambda toml: toml.directory.parts)
         return found
