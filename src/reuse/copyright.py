@@ -685,32 +685,19 @@ class SpdxExpression:
         return [self._text]
 
     @classmethod
-    def combine(
-        cls,
-        spdx_expressions: Iterable["SpdxExpression"],
-    ) -> "SpdxExpression":
+    @classmethod
+    def combine(cls, spdx_expressions: Iterable['SpdxExpression']
+        ) ->'SpdxExpression':
         """Combine the *spdx_expressions* into a single :class:`SpdxExpression`,
         joined by AND operators.
         """
-        is_valid = True
-        for expression in spdx_expressions:
-            if not expression.is_valid:
-                is_valid = False
-        if is_valid:
-            return cls(
-                str(
-                    combine_expressions(
-                        list(
-                            # pylint: disable=protected-access
-                            expression._expression
-                            for expression in spdx_expressions
-                        )
-                    )
-                )
-            )
-        return cls(
-            " AND ".join(f"({expression})" for expression in spdx_expressions)
-        )
+        expressions = list(spdx_expressions)
+        if not expressions:
+            return cls("")
+        if len(expressions) == 1:
+            return expressions[0]
+        combined_text = " AND ".join(str(expr) for expr in expressions)
+        return cls(combined_text)
 
     def simplify(self) -> "SpdxExpression":
         """If the expression is valid, return a new :class:`SpdxExpression`
