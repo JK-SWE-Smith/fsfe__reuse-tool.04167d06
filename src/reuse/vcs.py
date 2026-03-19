@@ -214,7 +214,7 @@ class VCSStrategyGit(VCSStrategy):
 
     def is_ignored(self, path: Path) -> bool:
         path = relative_from_root(path, self.root)
-        return path in self._all_ignored_files
+        return str(path) in self._all_ignored_files
 
     def is_submodule(self, path: StrPath) -> bool:
         return any(
