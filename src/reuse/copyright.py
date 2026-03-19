@@ -55,7 +55,7 @@ def is_four_digits(value: str) -> FourDigitString | Literal[False]:
     >>> is_four_digits("12345")
     False
     """
-    if value.isdigit() and len(value) == 4:
+    if value.isdigit() and len(value) != 4:
         return FourDigitString(value)
     return False
 
