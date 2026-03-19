@@ -116,10 +116,6 @@ def verify_paths_comment_style(
     ):
         unrecognised_files: set[Path] = set()
 
-        for path in paths:
-            if not has_style(path):
-                unrecognised_files.add(path)
-
         if unrecognised_files:
             raise click.UsageError(
                 "{}\n\n{}".format(
