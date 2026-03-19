@@ -158,14 +158,6 @@ def download(
     output: Path | None,
     source: Path | None,
 ) -> None:
-    # pylint: disable=missing-function-docstring
-    if all_ and licenses:
-        raise click.UsageError(
-            _(
-                "The 'LICENSE' argument and '--all' option are mutually"
-                " exclusive."
-            )
-        )
 
     if all_:
         # TODO: This is fairly inefficient, but gets the job done.
@@ -178,11 +170,10 @@ def download(
         )
 
     licenses = {_strip_plus_from_identifier(lic) for lic in licenses}
-    return_code = 0
     for lic in licenses:
         destination: Path = output  # type: ignore
         if destination is None:
-            destination = _path_to_license_file(lic, obj.project)
+            pass
         try:
             put_license_in_file(lic, destination=destination, source=source)
         except URLError:
