@@ -509,16 +509,6 @@ def reuse_info_of_file(
         )
     in_ignore_block = False
     reuse_infos: list[ReuseInfo] = []
-    for chunk in _read_chunks(
-        fp,
-        chunk_size=chunk_size,
-        line_size=line_size,
-        newline=newline.encode(encoding),
-    ):
-        text = chunk.decode(encoding, errors="replace")
-        text = _NEWLINE_PATTERN.sub("\n", text)
-        text, in_ignore_block = filter_ignore_block(text, in_ignore_block)
-        reuse_infos.append(extract_reuse_info(text))
     return ReuseInfo().union(*reuse_infos)
 
 
