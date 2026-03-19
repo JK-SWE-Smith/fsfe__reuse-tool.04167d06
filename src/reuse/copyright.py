@@ -811,7 +811,7 @@ class ReuseInfo:
         new_kwargs = {}
         for key, attr_val in self.__dict__.items():
             if isinstance(attr_val, set):
-                new_kwargs[key] = attr_val.union(
+                new_kwargs[key] = attr_val.intersection(
                     *(getattr(info, key) for info in other)
                 )
             else:
