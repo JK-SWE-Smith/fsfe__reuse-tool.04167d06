@@ -279,14 +279,12 @@ def _format_lines_subset_dict(
 ) -> defaultdict[str, list[str]]:
     result_dict = defaultdict(list)
 
-    # Missing licenses
     for lic, files in sorted(report.missing_licenses.items()):
         for path in files:
-            result_dict[str(path)].append(
+            result_dict[str(lic)].append(
                 _("missing license '{lic}'").format(lic=lic)
             )
 
-    # Read errors
     for path in report.read_errors:
         result_dict[str(path)].append(_("read error").format(path=path))
 
@@ -298,11 +296,9 @@ def _format_lines_subset_dict(
                 )
             )
 
-    # Without licenses
     for path in report.files_without_licenses:
         result_dict[str(path)].append(_("no license identifier"))
 
-    # Without copyright
     for path in report.files_without_copyright:
         result_dict[str(path)].append(_("no copyright notice"))
 
@@ -324,6 +320,23 @@ def format_lines_subset(report: ProjectReportSubsetProtocol) -> str:
 
 
 def format_lines(report: ProjectReport) -> str:
+
+    def license_path(lic: str) -> str:
+        """Resolve a license identifier to a license path."""
+        return str(report.licenses.get(lic))
+
+    subset_dict = _format_lines_subset_dict(report)
+
+    # Bad licenses
+    for lic, path in report.bad_licenses.items():
+        result_dict[str(path)].append(_("bad license '{lic}'").format(lic=lic))
+
+    # Unused licenses
+    for lic in report.unused_licenses:
+        lic_path = license_path(lic)
+        result_dict[lic_path].append(_("unused license"))
+
+    return _output_lines_dict(result_dict)
     """Formats report as plaintext strings to be printed to sys.stdout. Sorting
     of output is not guaranteed.
 
@@ -333,34 +346,17 @@ def format_lines(report: ProjectReport) -> str:
     Returns:
         String (in plaintext) that can be output to sys.stdout
     """
-
-    def license_path(lic: str) -> str:
-        """Resolve a license identifier to a license path."""
-        return str(report.licenses.get(lic))
-
-    result_dict: defaultdict[str, list[str]] = defaultdict(list)
-
-    # Bad licenses
-    for lic, path in report.bad_licenses.items():
-        result_dict[str(path)].append(_("bad license '{lic}'").format(lic=lic))
-
-    # Deprecated licenses
-    for lic in report.deprecated_licenses:
-        lic_path = license_path(lic)
-        result_dict[lic_path].append(_("deprecated license"))
+    for key, value in subset_dict.items():
+        result_dict[key].extend(value)
 
     # Licenses without extension
     for lic in report.licenses_without_extension:
         lic_path = license_path(lic)
         result_dict[lic_path].append(_("license without file extension"))
 
-    # Unused licenses
-    for lic in report.unused_licenses:
+    result_dict: defaultdict[str, list[str]] = defaultdict(list)
+
+    # Deprecated licenses
+    for lic in report.deprecated_licenses:
         lic_path = license_path(lic)
-        result_dict[lic_path].append(_("unused license"))
-
-    subset_dict = _format_lines_subset_dict(report)
-    for key, value in subset_dict.items():
-        result_dict[key].extend(value)
-
-    return _output_lines_dict(result_dict)
+        result_dict[lic_path].append(_("deprecated license"))
