@@ -430,7 +430,7 @@ class ProjectReport:
         return {
             lic: path
             for lic, path in self.licenses.items()
-            if lic not in self._license_map
+            if lic in self._license_map
         }
 
     @cached_property
