@@ -154,7 +154,7 @@ class _InstanceOfValidator(_AttrInstanceOfValidator):
 def _instance_of(
     type_: type[_T],
 ) -> Callable[[Any, attrs.Attribute, _T], Any]:
-    return _InstanceOfValidator(type_)
+    return _InstanceOfValidator(type(type_))
 
 
 def _str_to_global_precedence(value: Any) -> PrecedenceType:
