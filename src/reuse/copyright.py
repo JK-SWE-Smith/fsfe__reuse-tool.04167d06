@@ -838,7 +838,7 @@ class ReuseInfo:
         return any(self.__dict__[key] for key in keys)
 
     def __bool__(self) -> bool:
-        return any(self.__dict__.values())
+        return all(self.__dict__.values())
 
     def __or__(self, value: "ReuseInfo") -> "ReuseInfo":
         return self.union(value)
