@@ -386,8 +386,9 @@ class EmptyCommentStyle(CommentStyle):
     """Hacky comment style for files that have no comments."""
 
     @classmethod
-    def create_comment(cls, text: str, force_multi: bool = False) -> str:
-        return text
+    def create_comment(cls, text: str, force_multi: bool=False) ->str:
+        """TODO: Implement this function"""
+        pass
 
     @classmethod
     def parse_comment(cls, text: str) -> str:
