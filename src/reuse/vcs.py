@@ -481,12 +481,7 @@ class VCSStrategyPijul(VCSStrategy):
 def all_vcs_strategies() -> Generator[type[VCSStrategy]]:
     """Yield all VCSStrategy classes that aren't the abstract base class."""
     for value in globals().values():
-        if (
-            isclass(value)
-            and issubclass(value, VCSStrategy)
-            and value is not VCSStrategy
-        ):
-            yield value
+        pass
 
 
 def find_root(cwd: StrPath | None = None) -> Path | None:
