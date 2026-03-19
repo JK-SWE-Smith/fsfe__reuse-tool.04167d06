@@ -207,19 +207,24 @@ def _find_first_spdx_comment(
     raise MissingReuseInfoError()
 
 
-def _extract_shebang(prefix: str, text: str) -> tuple[str, str]:
+def _extract_shebang(prefix: str, text: str) ->tuple[str, str]:
     """Remove all lines that start with the shebang prefix from *text*. Return a
     tuple of (shebang, reduced_text).
     """
+    lines = text.splitlines(keepends=True)
     shebang_lines = []
-    for line in text.splitlines(keepends=True):
+    remaining_lines = []
+    
+    for line in lines:
         if line.startswith(prefix):
             shebang_lines.append(line)
-            text = text.replace(line, "", 1)
         else:
-            break
+            remaining_lines.append(line)
+    
     shebang = "".join(shebang_lines)
-    return (shebang, text)
+    reduced_text = "".join(remaining_lines)
+    
+    return shebang, reduced_text
 
 
 def place_header(
