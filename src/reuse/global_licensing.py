@@ -78,24 +78,11 @@ class _CollectionOfValidator:
         attribute: attrs.Attribute,
         value: Collection[_T],
     ) -> None:
-        # This is a hack to display the TOML's key names instead of the Python
-        # attributes.
-        if isinstance(instance, AnnotationsItem):
-            attr_name = _TOML_KEYS[attribute.name]
-        else:
-            attr_name = attribute.name
         source = getattr(instance, "source", None)
-
-        if not isinstance(value, self.collection_type):
-            raise GlobalLicensingParseTypeError(
-                _(
-                    "{attr_name} must be a {type_name} (got {value} that is a"
-                    " {value_class})."
-                ).format(
+        if not self.optional and not value:
+            raise GlobalLicensingParseValueError(
+                _("{attr_name} must not be empty.").format(
                     attr_name=repr(attr_name),
-                    type_name=self.collection_type.__name__,
-                    value=repr(value),
-                    value_class=repr(value.__class__),
                 ),
                 source=source,
             )
@@ -113,13 +100,26 @@ class _CollectionOfValidator:
                     ),
                     source=source,
                 )
-        if not self.optional and not value:
-            raise GlobalLicensingParseValueError(
-                _("{attr_name} must not be empty.").format(
+
+        if not isinstance(value, self.collection_type):
+            raise GlobalLicensingParseTypeError(
+                _(
+                    "{attr_name} must be a {type_name} (got {value} that is a"
+                    " {value_class})."
+                ).format(
                     attr_name=repr(attr_name),
+                    type_name=self.collection_type.__name__,
+                    value=repr(value),
+                    value_class=repr(value.__class__),
                 ),
                 source=source,
             )
+        # This is a hack to display the TOML's key names instead of the Python
+        # attributes.
+        if isinstance(instance, AnnotationsItem):
+            attr_name = _TOML_KEYS[attribute.name]
+        else:
+            attr_name = attribute.name
 
 
 def _validate_collection_of(
