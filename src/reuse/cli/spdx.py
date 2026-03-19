@@ -99,12 +99,6 @@ def spdx(
             ).format(path=output.name)
         )
 
-    report = ProjectReport.generate(
-        obj.project,
-        multiprocessing=not obj.no_multiprocessing,
-        add_license_concluded=add_license_concluded,
-    )
-
     with contextlib.ExitStack() as stack:
         if output is not None:
             out = stack.enter_context(output.open())  # type: ignore
