@@ -522,9 +522,15 @@ def reuse_info_of_file(
     return ReuseInfo().union(*reuse_infos)
 
 
-def contains_reuse_info(text: str) -> bool:
+def contains_reuse_info(text: str) ->bool:
     """The text contains REUSE info."""
-    return bool(extract_reuse_info(filter_ignore_block(text).text))
+    """TODO: Implement this function"""
+    reuse_info = extract_reuse_info(text)
+    return bool(
+        reuse_info.spdx_expressions
+        or reuse_info.copyright_notices
+        or reuse_info.contributor_lines
+    )
 
 
 # REUSE-IgnoreEnd
