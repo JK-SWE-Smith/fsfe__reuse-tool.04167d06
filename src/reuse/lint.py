@@ -243,27 +243,31 @@ def format_json(report: ProjectReport) -> str:
     Returns:
         String (representing JSON) that can be output to sys.stdout
     """
-
-    def custom_serializer(obj: Any) -> Any:
-        """Custom serializer for the dictionary output of ProjectReport
-
-        Args:
-            obj: Object to be serialized
-        """
-        if isinstance(obj, Path):
-            return str(obj)
-        if isinstance(obj, set):
-            return list(obj)
-        raise TypeError(
-            f"Object of type {obj.__class__.__name__} is not JSON serializable"
-        )
-
-    return json.dumps(
-        report.to_dict_lint(),
-        indent=2,
-        # Serialize sets to lists
-        default=custom_serializer,
-    )
+    data = {
+        "compliant": report.is_compliant,
+        "bad_licenses": report.bad_licenses,
+        "deprecated_licenses": sorted(report.deprecated_licenses),
+        "licenses_without_extension": sorted(report.licenses_without_extension),
+        "missing_licenses": {
+            lic: sorted([str(f) for f in files])
+            for lic, files in report.missing_licenses.items()
+        },
+        "unused_licenses": sorted(report.unused_licenses),
+        "used_licenses": sorted(report.used_licenses),
+        "read_errors": sorted([str(p) for p in report.read_errors]),
+        "invalid_spdx_expressions": {
+            str(path): sorted(exprs)
+            for path, exprs in report.invalid_spdx_expressions.items()
+        },
+        "files_without_copyright": sorted(
+            [str(f) for f in report.files_without_copyright]
+        ),
+        "files_without_licenses": sorted(
+            [str(f) for f in report.files_without_licenses]
+        ),
+        "recommendations": report.recommendations,
+    }
+    return json.dumps(data, indent=4, sort_keys=True)
 
 
 def _output_lines_dict(format_dict: dict[str, list[str]]) -> str:
