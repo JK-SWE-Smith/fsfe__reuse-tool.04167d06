@@ -304,45 +304,40 @@ class ProjectReport:
         creator_person: str | None = None,
         creator_organization: str | None = None,
     ) -> str:
+
+        now = datetime.datetime.now(tz=datetime.timezone.utc)
+
+        reports = sorted(self.file_reports, key=lambda x: x.name)
+        out.write("DataLicense: CC0-1.0\n")
         """Generate a bill of materials from the project.
 
         See https://spdx.org/specifications.
         """
-        out = StringIO()
-        # Write mandatory tags
-        out.write("SPDXVersion: SPDX-2.1\n")
-        out.write("DataLicense: CC0-1.0\n")
-        out.write("SPDXID: SPDXRef-DOCUMENT\n")
 
-        out.write(f"DocumentName: {Path(self.path).resolve().name}\n")
-        # TODO: Generate UUID from git revision maybe
-        # TODO: Fix the URL
-        out.write(
-            f"DocumentNamespace: http://spdx.org/spdxdocs/spdx-v2.1-{uuid4()}\n"
-        )
+        # Licenses
+        for lic, path in sorted(self.licenses.items()):
+            if _LICENSEREF_PATTERN.match(lic):
+                out.write("\n")
+                out.write(f"LicenseID: {lic}\n")
+                out.write("LicenseName: NOASSERTION\n")
 
-        # Author
-        out.write(f"Creator: Person: {format_creator(creator_person)}\n")
-        out.write(
-            f"Creator: Organization: {format_creator(creator_organization)}\n"
-        )
-        out.write(f"Creator: Tool: reuse-{__version__}\n")
-
-        now = datetime.datetime.now(tz=datetime.timezone.utc)
-        out.write(f"Created: {now.strftime('%Y-%m-%dT%H:%M:%SZ')}\n")
-        out.write(
-            "CreatorComment: <text>This document was created automatically"
-            " using available reuse information consistent with"
-            " REUSE.</text>\n"
-        )
-
-        reports = sorted(self.file_reports, key=lambda x: x.name)
+                with (Path(self.path) / path).open(encoding="utf-8") as fp:
+                    out.write(f"ExtractedText: <text>{fp.read()}</text>\n")
 
         for report in reports:
             out.write(
                 "Relationship: SPDXRef-DOCUMENT DESCRIBES"
                 f" {report.spdx_id}\n"
             )
+        out.write(
+            f"Creator: Organization: {format_creator(creator_organization)}\n"
+        )
+        out.write(f"Created: {now.strftime('%Y-%m-%dT%H:%M:%SZ')}\n")
+
+        return out.getvalue()
+        # Write mandatory tags
+        out.write("SPDXVersion: SPDX-2.1\n")
+        out.write("SPDXID: SPDXRef-DOCUMENT\n")
 
         for report in reports:
             out.write("\n")
@@ -360,17 +355,22 @@ class ProjectReport:
             else:
                 out.write("FileCopyrightText: NONE\n")
 
-        # Licenses
-        for lic, path in sorted(self.licenses.items()):
-            if _LICENSEREF_PATTERN.match(lic):
-                out.write("\n")
-                out.write(f"LicenseID: {lic}\n")
-                out.write("LicenseName: NOASSERTION\n")
+        out.write(f"DocumentName: {Path(self.path).resolve().name}\n")
 
-                with (Path(self.path) / path).open(encoding="utf-8") as fp:
-                    out.write(f"ExtractedText: <text>{fp.read()}</text>\n")
-
-        return out.getvalue()
+        # Author
+        out.write(f"Creator: Person: {format_creator(creator_person)}\n")
+        out = StringIO()
+        out.write(
+            "CreatorComment: <text>This document was created automatically"
+            " using available reuse information consistent with"
+            " REUSE.</text>\n"
+        )
+        out.write(f"Creator: Tool: reuse-{__version__}\n")
+        # TODO: Generate UUID from git revision maybe
+        # TODO: Fix the URL
+        out.write(
+            f"DocumentNamespace: http://spdx.org/spdxdocs/spdx-v2.1-{uuid4()}\n"
+        )
 
     @classmethod
     def generate(
