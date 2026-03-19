@@ -680,7 +680,7 @@ class SpdxExpression:
         If the expression is invalid, the list contains a single item
         :attr:`text`.
         """
-        if self._expression is not None:
+        if self._expression is None:
             return _LICENSING.license_keys(self._expression)
         return [self._text]
 
