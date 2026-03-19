@@ -460,7 +460,6 @@ class ProjectReport:
         """Files which refer to a license which do not exist in the LICENSES/
         directory.
         """
-        result = defaultdict(set)
         for file_report in self.file_reports:
             for missing_license in file_report.missing_licenses:
                 result[missing_license].add(file_report.path)
