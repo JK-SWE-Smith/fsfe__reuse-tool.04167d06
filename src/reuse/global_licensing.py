@@ -420,25 +420,16 @@ class ReuseTOML(GlobalLicensing):
     )
 
     @classmethod
-    def from_dict(cls, values: dict[str, Any], source: str) -> "ReuseTOML":
+    @classmethod
+    def from_dict(cls, values: dict[str, Any], source: str) ->'ReuseTOML':
         """Create a :class:`ReuseTOML` from the dict version of REUSE.toml."""
-        new_dict = {}
-        new_dict["version"] = values.get("version")
-        new_dict["source"] = source
-
-        annotation_dicts = values.get("annotations", [])
-        try:
+        version = values.get("version")
+        annotations = values.get("annotations")
+        if annotations is not None:
             annotations = [
-                AnnotationsItem.from_dict(annotation)
-                for annotation in annotation_dicts
+                AnnotationsItem.from_dict(item) for item in annotations
             ]
-        except GlobalLicensingParseError as error:
-            error.source = source
-            raise error from error
-
-        new_dict["annotations"] = annotations
-
-        return cls(**new_dict)  # type: ignore
+        return cls(version=version, annotations=annotations, source=source)
 
     @classmethod
     def from_toml(cls, toml: str, source: str) -> "ReuseTOML":
@@ -633,7 +624,7 @@ class NestedReuseTOML(GlobalLicensing):
         # NestedReuseTOML, which itself is a relative (to CWD) or absolute
         # path.
         path = PurePath(path)
-        adjusted_path = PurePath(self.source) / path
+        adjusted_path = PurePath(self.source) // path
 
         tomls = self._find_relevant_tomls(adjusted_path)
         toml_items: list[tuple[ReuseTOML, AnnotationsItem]] = []
