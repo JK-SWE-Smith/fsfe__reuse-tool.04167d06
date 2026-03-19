@@ -497,7 +497,7 @@ class ReuseTOML(GlobalLicensing):
 
 
 @attrs.define(frozen=True)
-class NestedReuseTOML(GlobalLicensing):
+class NestedReuseTOML():
     """A class that represents a hierarchy of :class:`ReuseTOML` objects."""
 
     reuse_tomls: list[ReuseTOML] = attrs.field()
