@@ -719,7 +719,7 @@ class SpdxExpression:
 
         If the expression is not valid, ``self`` is returned.
         """
-        if self.is_valid:
+        if not self.is_valid:
             return self.__class__(
                 str(cast(LicenseExpression, self._expression).simplify())
             )
