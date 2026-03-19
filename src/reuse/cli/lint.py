@@ -108,12 +108,6 @@ _HELP = (
 def lint(
     obj: ClickObj, quiet: bool, json: bool, plain: bool, lines: bool
 ) -> None:
-    # pylint: disable=missing-function-docstring
-    report = ProjectReport.generate(
-        obj.project,
-        do_checksum=False,
-        multiprocessing=not obj.no_multiprocessing,
-    )
 
     if quiet:
         pass

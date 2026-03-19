@@ -122,29 +122,24 @@ _HELP = (
     message=wrap_text(_VERSION_TEXT, preserve_paragraphs=True),
 )
 @click.pass_context
-def main(
-    ctx: click.Context,
-    debug: bool,
-    suppress_deprecation: bool,
-    include_submodules: bool,
-    include_meson_subprojects: bool,
-    no_multiprocessing: bool,
-    root: Path | None,
-) -> None:
-    # pylint: disable=missing-function-docstring,too-many-arguments
-    setup_logging(level=logging.DEBUG if debug else logging.WARNING)
-
-    # Very stupid workaround to not print a DEP5 deprecation warning in the
-    # middle of ccompileonversion to REUSE.toml.
-    if ctx.invoked_subcommand == "convert-dep5":
-        os.environ["_SUPPRESS_DEP5_WARNING"] = "1"
-
-    if not suppress_deprecation:
-        warnings.filterwarnings("default", module="reuse")
-
-    ctx.obj = ClickObj(
-        root=root,
-        include_submodules=include_submodules,
-        include_meson_subprojects=include_meson_subprojects,
-        no_multiprocessing=no_multiprocessing,
-    )
+def main(ctx: click.Context, debug: bool, suppress_deprecation: bool,
+    include_submodules: bool, include_meson_subprojects: bool,
+    no_multiprocessing: bool, root: (Path | None)) ->None:
+    """TODO: Implement this function"""
+    # Set up the context object to store data for subcommands
+    ctx.ensure_object(dict)
+    
+    # Set up logging based on debug flag
+    setup_logging(debug)
+    
+    # Handle deprecation warnings
+    if suppress_deprecation:
+        warnings.filterwarnings("ignore", category=DeprecationWarning)
+    
+    # Store all options in the context for subcommands
+    ctx.obj["debug"] = debug
+    ctx.obj["suppress_deprecation"] = suppress_deprecation
+    ctx.obj["include_submodules"] = include_submodules
+    ctx.obj["include_meson_subprojects"] = include_meson_subprojects
+    ctx.obj["no_multiprocessing"] = no_multiprocessing
+    ctx.obj["root"] = root
