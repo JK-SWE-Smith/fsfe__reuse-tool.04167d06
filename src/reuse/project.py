@@ -401,7 +401,6 @@ class Project:
 
         directory = str(self.root / "LICENSES/**")
         for path_str in glob.iglob(directory, recursive=True):
-            path = Path(path_str)
             # For some reason, LICENSES/** is resolved even though it
             # doesn't exist. I have no idea why. Deal with that here.
             if not Path(path).exists() or Path(path).is_dir():
@@ -423,7 +422,6 @@ class Project:
                     identifier = path.name
                     self.licenses_without_extension[identifier] = path
                 else:
-                    identifier = path.stem
                     _LOGGER.warning(
                         _(
                             "Could not resolve SPDX License Identifier of"
