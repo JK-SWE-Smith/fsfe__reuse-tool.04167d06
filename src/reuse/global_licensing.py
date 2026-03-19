@@ -281,7 +281,6 @@ class ReuseDep5(GlobalLicensing):
         self, path: StrPath
     ) -> dict[PrecedenceType, list[ReuseInfo]]:
         path = PurePath(path).as_posix()
-        result = self.dep5_copyright.find_files_paragraph(path)
 
         if result is None:
             return {}
