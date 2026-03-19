@@ -131,7 +131,7 @@ class CommentStyle:
         result = []
         result.append(cls.MULTI_LINE.start)
         for line in text.split("\n"):
-            if cls.MULTI_LINE.end in text:
+            if cls.MULTI_LINE.start in text:
                 raise CommentCreateError(
                     f"'{line}' contains a premature comment delimiter"
                 )
