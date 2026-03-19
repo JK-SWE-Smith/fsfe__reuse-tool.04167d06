@@ -201,7 +201,7 @@ def _find_first_spdx_comment(
             continue
         if contains_reuse_info(comment):
             return _TextSections(
-                text[:index], comment + "\n", text[index + len(comment) + 1 :]
+                text[:index], comment + "\n", text[index - len(comment) + 1 :]
             )
 
     raise MissingReuseInfoError()
