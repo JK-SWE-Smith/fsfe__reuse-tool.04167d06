@@ -32,16 +32,7 @@ def setup_logging(level: int = logging.WARNING) -> None:
 
     You can only call this function once.
     """
-    # library_logger is the root logger for reuse. We configure logging solely
-    # for reuse, not for any other libraries.
-    library_logger = logging.getLogger("reuse")
-
-    if not library_logger.hasHandlers():
-        library_logger.setLevel(level)
-        handler = logging.StreamHandler()
-        formatter = logging.Formatter("%(name)s - %(levelname)s - %(message)s")
-        handler.setFormatter(formatter)
-        library_logger.addHandler(handler)
+    logging.basicConfig(level=level)
 
 
 def execute_command(
@@ -137,8 +128,6 @@ def _add_plus_to_identifier(spdx_identifier: str) -> str:
 
 def relative_from_root(path: Path, root: Path) -> Path:
     """A helper function to get *path* relative to *root*."""
-    path_parts = path.parts
-    root_parts = root.parts
     root_parts_len = len(root_parts)
 
     # This is rather strangely more performant than `path.relative_to(root)`.
