@@ -413,85 +413,70 @@ class AnnotationsItem:
 @attrs.define(frozen=True)
 class ReuseTOML(GlobalLicensing):
     """A class that contains the data parsed from a REUSE.toml file."""
-
     version: int = attrs.field(validator=_instance_of(int))
-    annotations: list[AnnotationsItem] = attrs.field(
-        validator=_validate_collection_of(list, AnnotationsItem, optional=True)
-    )
+    annotations: list[AnnotationsItem] = attrs.field(validator=
+        _validate_collection_of(list, AnnotationsItem, optional=True))
 
     @classmethod
-    def from_dict(cls, values: dict[str, Any], source: str) -> "ReuseTOML":
+    def from_dict(cls, values: dict[str, Any], source: str) ->'ReuseTOML':
         """Create a :class:`ReuseTOML` from the dict version of REUSE.toml."""
-        new_dict = {}
-        new_dict["version"] = values.get("version")
-        new_dict["source"] = source
-
-        annotation_dicts = values.get("annotations", [])
-        try:
-            annotations = [
-                AnnotationsItem.from_dict(annotation)
-                for annotation in annotation_dicts
-            ]
-        except GlobalLicensingParseError as error:
-            error.source = source
-            raise error from error
-
-        new_dict["annotations"] = annotations
-
-        return cls(**new_dict)  # type: ignore
+        version = values.get("version", REUSE_TOML_VERSION)
+        
+        annotations = []
+        for annotation_dict in values.get("annotations", []):
+            annotations.append(AnnotationsItem.from_dict(annotation_dict))
+        
+        return cls(version=version, annotations=annotations, source=source)
 
     @classmethod
-    def from_toml(cls, toml: str, source: str) -> "ReuseTOML":
+    def from_toml(cls, toml: str, source: str) ->'ReuseTOML':
         """Create a :class:`ReuseTOML` from TOML text."""
-        try:
-            tomldict = tomlkit.loads(toml)
-        except tomlkit.exceptions.TOMLKitError as error:
-            raise GlobalLicensingParseError(
-                str(error), source=source
-            ) from error
-        return cls.from_dict(tomldict, source)
+        values = tomlkit.loads(toml)
+        return cls.from_dict(values, source)
 
     @classmethod
-    def from_file(cls, path: StrPath, **kwargs: Any) -> "ReuseTOML":
-        try:
-            with Path(path).open(encoding="utf-8") as fp:
-                return cls.from_toml(fp.read(), str(path))
-        except UnicodeDecodeError as error:
-            raise GlobalLicensingParseError(
-                str(error), source=str(path)
-            ) from error
+    def from_file(cls, path: StrPath, **kwargs: Any) ->'ReuseTOML':
+        """Create a :class:`ReuseTOML` from a REUSE.toml file."""
+        path = Path(path)
+        with path.open(encoding="utf-8") as fp:
+            toml_content = fp.read()
+        return cls.from_toml(toml_content, source=str(path))
 
-    def find_annotations_item(self, path: StrPath) -> AnnotationsItem | None:
+    def find_annotations_item(self, path: StrPath) ->(AnnotationsItem | None):
         """Find a :class:`AnnotationsItem` that matches *path*. The latest match
         in :attr:`annotations` is returned.
         """
-        path = PurePath(path).as_posix()
-        for item in reversed(self.annotations):
-            if item.matches(path):
-                return item
-        return None
+        path_str = str(path)
+        result = None
+        for item in self.annotations:
+            if item.matches(path_str):
+                result = item
+        return result
 
-    def reuse_info_of(
-        self, path: StrPath
-    ) -> dict[PrecedenceType, list[ReuseInfo]]:
-        path = PurePath(path).as_posix()
+    def reuse_info_of(self, path: StrPath) ->dict[PrecedenceType, list[
+        ReuseInfo]]:
+        """Find the REUSE information of *path* defined in this REUSE.toml
+        file.
+        """
         item = self.find_annotations_item(path)
-        if item:
-            return {
-                item.precedence: [
-                    ReuseInfo(
-                        spdx_expressions=item.spdx_expressions,
-                        copyright_notices=item.copyright_notices,
-                        path=path,
-                        source_path="REUSE.toml",
-                        source_type=SourceType.REUSE_TOML,
-                    )
-                ]
-            }
-        return {}
+        if item is None:
+            return {}
+        
+        path_str = str(path)
+        return {
+            PrecedenceType.CLOSEST: [
+                ReuseInfo(
+                    spdx_expressions=item.spdx_expressions,
+                    copyright_notices=item.copyright_notices,
+                    path=path_str,
+                    source_type=SourceType.REUSE_TOML,
+                    source_path=self.source,
+                )
+            ]
+        }
 
     @property
-    def directory(self) -> PurePath:
+    def directory(self) ->PurePath:
         """The directory in which the REUSE.toml file is located."""
         return PurePath(self.source).parent
 
