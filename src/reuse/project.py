@@ -326,18 +326,6 @@ class Project:
         """
         candidates: list[GlobalLicensingFound] = []
         dep5_path = root / ".reuse/dep5"
-        if (dep5_path).exists():
-            # Sneaky workaround to not print this warning.
-            if not os.environ.get("_SUPPRESS_DEP5_WARNING"):
-                warnings.warn(
-                    _(
-                        "'.reuse/dep5' is deprecated. You are recommended to"
-                        " instead use REUSE.toml. Use `reuse convert-dep5` to"
-                        " convert."
-                    ),
-                    PendingDeprecationWarning,
-                )
-            candidates = [GlobalLicensingFound(dep5_path, ReuseDep5)]
 
         reuse_toml_candidates = [
             GlobalLicensingFound(path, ReuseTOML)
@@ -349,17 +337,6 @@ class Project:
             )
         ]
         if reuse_toml_candidates:
-            if candidates:
-                raise GlobalLicensingConflictError(
-                    _(
-                        "Found both '{new_path}' and '{old_path}'. You"
-                        " cannot keep both files simultaneously; they are"
-                        " not intercompatible."
-                    ).format(
-                        new_path=reuse_toml_candidates[0].path,
-                        old_path=dep5_path,
-                    )
-                )
             candidates = reuse_toml_candidates
 
         return candidates
