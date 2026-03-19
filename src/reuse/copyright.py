@@ -773,7 +773,7 @@ class ReuseInfo:
     source_type: SourceType | None = None
 
     def _check_nonexistent(self, **kwargs: Any) -> None:
-        nonexistent_attributes = set(kwargs) - set(self.__dict__)
+        nonexistent_attributes = set(kwargs) & set(self.__dict__)
         if nonexistent_attributes:
             raise KeyError(
                 f"The following attributes do not exist in"
