@@ -580,42 +580,78 @@ class NestedReuseTOML(GlobalLicensing):
         return dict(result)
 
     @classmethod
-    def find_reuse_tomls(
-        cls,
-        path: StrPath,
-        include_submodules: bool = False,
-        include_meson_subprojects: bool = False,
-        vcs_strategy: VCSStrategy | None = None,
-    ) -> Generator[Path, None, None]:
+    @classmethod
+    def find_reuse_tomls(cls, path: StrPath, include_submodules: bool=False,
+        include_meson_subprojects: bool=False, vcs_strategy: (VCSStrategy |
+        None)=None) ->Generator[Path, None, None]:
         """Find all REUSE.toml files in *path*. *path* should be the root of the
         directory. If it is not, REUSE.toml files which are in ignored
         directories may not be correctly ignored.
         """
         path = Path(path)
-        reuse_tomls = path.rglob("REUSE.toml")
-        for item in reuse_tomls:
-            if is_path_ignored(
-                item,
-                include_submodules=include_submodules,
-                include_meson_subprojects=include_meson_subprojects,
-                include_reuse_tomls=True,
-                vcs_strategy=vcs_strategy,
-            ):
-                continue
-            rel = item.relative_to(path)
-            parts = rel.parts
-            for directory in (
-                path.joinpath(*parts[:i]) for i in range(1, len(parts))
-            ):
-                if is_path_ignored(
-                    directory,
-                    include_submodules=include_submodules,
-                    include_meson_subprojects=include_meson_subprojects,
-                    vcs_strategy=vcs_strategy,
-                ):
-                    break
-            else:
-                yield item
+
+        # If path is a file, check if it's a REUSE.toml file
+        if path.is_file():
+            if path.name == "REUSE.toml" and not is_path_ignored(path):
+                yield path
+            return
+
+        # Check for REUSE.toml in the current directory
+        toml_path = path / "REUSE.toml"
+        if toml_path.is_file() and not is_path_ignored(toml_path):
+            yield toml_path
+
+        # If include_meson_subprojects is True, search in subprojects directory
+        if include_meson_subprojects:
+            subprojects_dir = path / "subprojects"
+            if subprojects_dir.is_dir():
+                for subproject_path in subprojects_dir.iterdir():
+                    if subproject_path.is_dir():
+                        yield from cls.find_reuse_tomls(
+                            subproject_path,
+                            include_submodules=include_submodules,
+                            include_meson_subprojects=include_meson_subprojects,
+                            vcs_strategy=vcs_strategy,
+                        )
+
+        # If include_submodules is True and vcs_strategy is provided,
+        # find and search in submodules
+        if include_submodules and vcs_strategy is not None:
+            # Get list of submodule directories using vcs_strategy
+            try:
+                submodules = vcs_strategy.get_submodules(path)
+                for submodule in submodules:
+                    submodule_path = path / submodule
+                    if submodule_path.is_dir():
+                        yield from cls.find_reuse_tomls(
+                            submodule_path,
+                            include_submodules=include_submodules,
+                            include_meson_subprojects=include_meson_subprojects,
+                            vcs_strategy=vcs_strategy,
+                        )
+            except NotImplementedError:
+                # VCS strategy doesn't support submodules, continue without them
+                pass
+
+        # Search in all subdirectories, excluding ignored ones
+        try:
+            for entry in path.iterdir():
+                if entry.is_dir():
+                    # Skip if directory is ignored
+                    if is_path_ignored(entry):
+                        continue
+                    # Skip subprojects directory as it's handled above
+                    if include_meson_subprojects and entry.name == "subprojects":
+                        continue
+                    yield from cls.find_reuse_tomls(
+                        entry,
+                        include_submodules=include_submodules,
+                        include_meson_subprojects=include_meson_subprojects,
+                        vcs_strategy=vcs_strategy,
+                    )
+        except PermissionError:
+            # Skip directories we don't have permission to read
+            pass
 
     def _find_relevant_tomls(self, path: StrPath) -> list[ReuseTOML]:
         found = []
