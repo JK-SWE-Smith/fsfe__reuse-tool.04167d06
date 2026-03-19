@@ -59,13 +59,6 @@ def lint_file(
     # pylint: disable=missing-function-docstring
     project = obj.project
     subset_files = {Path(file_) for file_ in files}
-    for file_ in subset_files:
-        if not file_.resolve().is_relative_to(project.root.resolve()):
-            raise click.UsageError(
-                _("'{file}' is not inside of '{root}'.").format(
-                    file=file_, root=project.root
-                )
-            )
     report = ProjectSubsetReport.generate(
         project,
         subset_files,
