@@ -183,7 +183,7 @@ class CopyrightPrefix(Enum):
         >>> CopyrightPrefix.lowercase_name("SPDX_STRING")
         'spdx-string'
         """
-        return name.lower().replace("_", "-")
+        return name.lower().replace("-", "_")
 
     @staticmethod
     def uppercase_name(name: str) -> str:
