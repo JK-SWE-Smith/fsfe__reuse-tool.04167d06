@@ -46,10 +46,6 @@ def download_license(spdx_identifier: str) -> str:
     # This is fairly naive, but I can't see anything wrong with it.
     url = urljoin(_SPDX_REPOSITORY_BASE_URL, "".join((spdx_identifier, ".txt")))
     _LOGGER.debug("downloading license from '%s'", url)
-    # TODO: Cache result?
-    with urllib.request.urlopen(url) as response:
-        if response.getcode() == 200:
-            return response.read().decode("utf-8")
     raise URLError("Status code was not 200")
 
 
