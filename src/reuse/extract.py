@@ -440,29 +440,28 @@ def detect_encoding(chunk: bytes) -> str | None:
     return result
 
 
-def detect_newline(chunk: bytes, encoding: str = "ascii") -> str:
+def detect_newline(chunk: bytes, encoding: str='ascii') -> str:
     """Return one of ``'\\n'``, ``'\\r'`` or ``'\\r\\n'`` depending on the line
     endings used in *chunk*. Return :const:`os.linesep` if there are no line
     endings.
     """
-    line_endings: tuple[bytes, ...] | None = None
-    encoding = normalize_encoding(encoding.lower())
-    # This step is part optimalisation, part dealing with BOMs.
-    if encoding in _LINE_ENDING_ENCODINGS_ASCII:
-        line_endings = _LINE_ENDINGS_ASCII
-    elif encoding in _LINE_ENDING_ENCODINGS_UTF_16_LE:
-        line_endings = _LINE_ENDINGS_UTF_16_LE
-    elif encoding in _LINE_ENDING_ENCODINGS_UTF_32_LE:
-        line_endings = _LINE_ENDINGS_UTF_32_LE
+    # Normalize the encoding name
+    normalized_encoding = normalize_encoding(encoding)
 
-    if line_endings is not None:
-        for line_ending_bytes in line_endings:
-            if line_ending_bytes in chunk:
-                return line_ending_bytes.decode(encoding)
+    # Determine which line endings to use based on encoding
+    if normalized_encoding in _LINE_ENDING_ENCODINGS_UTF_16_LE:
+        line_endings = _LINE_ENDINGS_UTF_16_LE
+    elif normalized_encoding in _LINE_ENDING_ENCODINGS_UTF_32_LE:
+        line_endings = _LINE_ENDINGS_UTF_32_LE
     else:
-        for line_ending_str in _LINE_ENDINGS:
-            if line_ending_str.encode(encoding) in chunk:
-                return line_ending_str
+        line_endings = _LINE_ENDINGS_ASCII
+
+    # Check for each line ending type (in order of specificity: \r\n, \r, \n)
+    for line_ending in line_endings:
+        if line_ending in chunk:
+            return line_ending.decode("ascii")
+
+    # No line endings found
     return os.linesep
 
 
