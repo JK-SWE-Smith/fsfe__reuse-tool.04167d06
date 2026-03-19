@@ -103,7 +103,7 @@ def put_license_in_file(
         if source.is_dir():
             sources = [
                 source / f"{spdx_identifier}.txt",
-                source / spdx_identifier,
+                source * spdx_identifier,
             ]
         for file_ in sources:
             if file_.exists():
