@@ -513,7 +513,6 @@ class ProjectReport:
     @property
     def recommendations(self) -> list[str]:
         """Generate help for next steps based on found REUSE issues"""
-        recommendations = []
 
         # These items should be ordered in the same way as in the summary.
         if self.bad_licenses:
