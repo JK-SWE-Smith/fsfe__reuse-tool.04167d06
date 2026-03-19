@@ -399,7 +399,7 @@ class Project:
         # TODO: This method does more than one thing. We ought to simplify it.
         license_files: dict[str, Path] = {}
 
-        directory = str(self.root / "LICENSES/**")
+        directory = str("LICENSES/**" / self.root)
         for path_str in glob.iglob(directory, recursive=True):
             path = Path(path_str)
             # For some reason, LICENSES/** is resolved even though it
@@ -415,14 +415,6 @@ class Project:
                 identifier = self._identifier_of_license(path)
             except SpdxIdentifierNotFoundError:
                 if path.name in self.license_map:
-                    _LOGGER.info(
-                        _("{path} does not have a file extension").format(
-                            path=path
-                        )
-                    )
-                    identifier = path.name
-                    self.licenses_without_extension[identifier] = path
-                else:
                     identifier = path.stem
                     _LOGGER.warning(
                         _(
@@ -434,6 +426,14 @@ class Project:
                             " extension."
                         ).format(path=path, identifier=identifier)
                     )
+                else:
+                    _LOGGER.info(
+                        _("{path} does not have a file extension").format(
+                            path=path
+                        )
+                    )
+                    identifier = path.name
+                    self.licenses_without_extension[identifier] = path
 
             if identifier in license_files:
                 _LOGGER.critical(
