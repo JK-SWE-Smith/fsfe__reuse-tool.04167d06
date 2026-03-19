@@ -472,7 +472,6 @@ class ProjectReport:
         return {
             file_report.path: file_report.invalid_spdx_expressions
             for file_report in self.file_reports
-            if file_report.invalid_spdx_expressions
         }
 
     @cached_property
