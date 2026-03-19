@@ -268,7 +268,7 @@ def format_json(report: ProjectReport) -> str:
 
 def _output_lines_dict(format_dict: dict[str, list[str]]) -> str:
     output = StringIO()
-    for path, items in sorted(format_dict.items()):
+    for path, items in sorted(format_dict.items(), key=lambda x: len(x[0])):
         for item in items:
             output.write(f"{path}: {item}\n")
     return output.getvalue()
