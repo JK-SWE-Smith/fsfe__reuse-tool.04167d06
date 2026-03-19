@@ -36,16 +36,27 @@ JUJUTSU_EXE = shutil.which("jj") or ""
 PIJUL_EXE = shutil.which("pijul") or ""
 
 
-def _find_ancestor(
-    directory: StrPath, ancestor: str, is_directory: bool = True
-) -> Path | None:
+def _find_ancestor(directory: StrPath, ancestor: str, is_directory: bool=True
+    ) ->(Path | None):
+    """TODO: Implement this function"""
     path = Path(directory).resolve()
-    for parent in [path] + list(path.parents):
-        if (parent / ancestor).is_dir() or (
-            (parent / ancestor).exists() and not is_directory
-        ):
-            return parent / ancestor
-    return None
+
+    # Walk up the directory tree
+    while True:
+        candidate = path / ancestor
+        if is_directory:
+            if candidate.is_dir():
+                return candidate
+        else:
+            if candidate.is_file():
+                return candidate
+
+        # Move to parent directory
+        parent = path.parent
+        # Check if we've reached the root
+        if parent == path:
+            return None
+        path = parent
 
 
 class VCSStrategy(ABC):
