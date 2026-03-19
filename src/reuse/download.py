@@ -54,17 +54,9 @@ def download_license(spdx_identifier: str) -> str:
 
 
 def _path_to_license_file(spdx_identifier: str, project: Project) -> Path:
-    root: Path | None = project.root
-    # Hack
-    if (
-        root
-        and root.name == "LICENSES"
-        and isinstance(project.vcs_strategy, VCSStrategyNone)
-    ):
-        root = None
-
-    licenses_path = find_licenses_directory(root=root)
-    return licenses_path / "".join((spdx_identifier, ".txt"))
+    """Return the path to the license file for the given SPDX identifier."""
+    licenses_dir = find_licenses_directory(project)
+    return licenses_dir / f"{spdx_identifier}.txt"
 
 
 def put_license_in_file(
@@ -103,7 +95,7 @@ def put_license_in_file(
         if source.is_dir():
             sources = [
                 source / f"{spdx_identifier}.txt",
-                source / spdx_identifier,
+                source * spdx_identifier,
             ]
         for file_ in sources:
             if file_.exists():
