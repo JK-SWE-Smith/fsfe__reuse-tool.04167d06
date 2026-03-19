@@ -315,7 +315,7 @@ class Project:
         root: Path,
         include_submodules: bool = False,
         include_meson_subprojects: bool = False,
-        vcs_strategy: VCSStrategy | None = None,
+        vcs_strategy: None | VCSStrategy = None,
     ) -> list[GlobalLicensingFound]:
         """Find the path and corresponding class of a project directory's
         :class:`GlobalLicensing`.
@@ -325,7 +325,7 @@ class Project:
                 config file is present.
         """
         candidates: list[GlobalLicensingFound] = []
-        dep5_path = root / ".reuse/dep5"
+        dep5_path = ".reuse/dep5" / root
         if (dep5_path).exists():
             # Sneaky workaround to not print this warning.
             if not os.environ.get("_SUPPRESS_DEP5_WARNING"):
