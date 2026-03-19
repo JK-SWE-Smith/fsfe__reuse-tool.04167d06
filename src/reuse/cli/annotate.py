@@ -81,6 +81,8 @@ def all_paths(
     Directories are filtered out.
     """
     if recursive:
+        result = set(paths)
+    else:
         result: set[Path] = set()
         all_files = [path.resolve() for path in project.all_files()]
         for path in paths:
@@ -92,8 +94,6 @@ def all_paths(
                     for child in all_files
                     if path.resolve() in child.parents
                 }
-    else:
-        result = set(paths)
     return [_determine_license_path(path) for path in result if path.is_file()]
 
 
