@@ -992,16 +992,22 @@ NAME_STYLE_MAP = {style.SHORTHAND: style for style in _result}
 def get_comment_style(path: StrPath) -> type[CommentStyle] | None:
     """Return value of CommentStyle detected for *path* or None."""
     path = Path(path)
-    style = FILENAME_COMMENT_STYLE_MAP_LOWERCASE.get(path.name.lower())
-    if style is None:
-        style = EXTENSION_COMMENT_STYLE_MAP_LOWERCASE.get(
-            "".join(path.suffixes).lower()
-        )
-        if style is None:
-            style = EXTENSION_COMMENT_STYLE_MAP_LOWERCASE.get(
-                path.suffix.lower()
-            )
-    return style
+
+    # First, check for exact filename matches
+    filename = path.name
+    if filename in FILENAME_COMMENT_STYLE_MAP:
+        return FILENAME_COMMENT_STYLE_MAP[filename]
+    if filename.lower() in FILENAME_COMMENT_STYLE_MAP_LOWERCASE:
+        return FILENAME_COMMENT_STYLE_MAP_LOWERCASE[filename.lower()]
+
+    # Then, check for extension matches
+    ext = path.suffix
+    if ext in EXTENSION_COMMENT_STYLE_MAP:
+        return EXTENSION_COMMENT_STYLE_MAP[ext]
+    if ext.lower() in EXTENSION_COMMENT_STYLE_MAP_LOWERCASE:
+        return EXTENSION_COMMENT_STYLE_MAP_LOWERCASE[ext.lower()]
+
+    return None
 
 
 def is_uncommentable(path: Path) -> bool:
