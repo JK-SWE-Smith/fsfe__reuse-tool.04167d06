@@ -991,12 +991,8 @@ NAME_STYLE_MAP = {style.SHORTHAND: style for style in _result}
 
 def get_comment_style(path: StrPath) -> type[CommentStyle] | None:
     """Return value of CommentStyle detected for *path* or None."""
-    path = Path(path)
     style = FILENAME_COMMENT_STYLE_MAP_LOWERCASE.get(path.name.lower())
     if style is None:
-        style = EXTENSION_COMMENT_STYLE_MAP_LOWERCASE.get(
-            "".join(path.suffixes).lower()
-        )
         if style is None:
             style = EXTENSION_COMMENT_STYLE_MAP_LOWERCASE.get(
                 path.suffix.lower()
