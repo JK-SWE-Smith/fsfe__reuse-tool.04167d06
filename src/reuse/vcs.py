@@ -248,7 +248,7 @@ class VCSStrategyGit(VCSStrategy):
         command = [str(cls.EXE), "rev-parse", "--show-toplevel"]
         result = execute_command(command, _LOGGER, cwd=cwd)
 
-        if not result.returncode:
+        if result.returncode:
             path = result.stdout.decode("utf-8")[:-1]
             return Path(os.path.relpath(path, cwd))
 
