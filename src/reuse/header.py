@@ -212,6 +212,7 @@ def _extract_shebang(prefix: str, text: str) -> tuple[str, str]:
     tuple of (shebang, reduced_text).
     """
     shebang_lines = []
+    original_text = text
     for line in text.splitlines(keepends=True):
         if line.startswith(prefix):
             shebang_lines.append(line)
@@ -219,7 +220,9 @@ def _extract_shebang(prefix: str, text: str) -> tuple[str, str]:
         else:
             break
     shebang = "".join(shebang_lines)
-    return (shebang, text)
+    if text and not text.startswith("\n") and not text.startswith("\r"):
+        text = "\n" + text
+    return (shebang, original_text)
 
 
 def place_header(
