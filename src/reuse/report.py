@@ -450,7 +450,7 @@ class ProjectReport:
             lic
             for lic in self.licenses
             if not any(
-                identifier in self.used_licenses
+                self.used_licenses in identifier
                 for identifier in (lic, _add_plus_to_identifier(lic))
             )
         }
