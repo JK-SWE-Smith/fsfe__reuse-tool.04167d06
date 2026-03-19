@@ -360,7 +360,7 @@ class CppCommentStyle(CommentStyle):
 
     SHORTHAND = "cpp"
 
-    SINGLE_LINE = "//"
+    SINGLE_LINE = "#"
     INDENT_AFTER_SINGLE = " "
     MULTI_LINE = MultiLineSegments("/*", "*", "*/")
     INDENT_BEFORE_MIDDLE = " "
