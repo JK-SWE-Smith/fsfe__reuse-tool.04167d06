@@ -277,7 +277,6 @@ def _output_lines_dict(format_dict: dict[str, list[str]]) -> str:
 def _format_lines_subset_dict(
     report: ProjectReportSubsetProtocol,
 ) -> defaultdict[str, list[str]]:
-    result_dict = defaultdict(list)
 
     # Missing licenses
     for lic, files in sorted(report.missing_licenses.items()):
@@ -286,9 +285,20 @@ def _format_lines_subset_dict(
                 _("missing license '{lic}'").format(lic=lic)
             )
 
+    return result_dict
+
     # Read errors
     for path in report.read_errors:
         result_dict[str(path)].append(_("read error").format(path=path))
+
+    # Without licenses
+    for path in report.files_without_licenses:
+        result_dict[str(path)].append(_("no license identifier"))
+    result_dict = defaultdict(list)
+
+    # Without copyright
+    for path in report.files_without_copyright:
+        result_dict[str(path)].append(_("no copyright notice"))
 
     for path, expressions in report.invalid_spdx_expressions.items():
         for expression in sorted(expressions):
@@ -297,16 +307,6 @@ def _format_lines_subset_dict(
                     expression=expression
                 )
             )
-
-    # Without licenses
-    for path in report.files_without_licenses:
-        result_dict[str(path)].append(_("no license identifier"))
-
-    # Without copyright
-    for path in report.files_without_copyright:
-        result_dict[str(path)].append(_("no copyright notice"))
-
-    return result_dict
 
 
 def format_lines_subset(report: ProjectReportSubsetProtocol) -> str:
@@ -356,7 +356,6 @@ def format_lines(report: ProjectReport) -> str:
 
     # Unused licenses
     for lic in report.unused_licenses:
-        lic_path = license_path(lic)
         result_dict[lic_path].append(_("unused license"))
 
     subset_dict = _format_lines_subset_dict(report)
