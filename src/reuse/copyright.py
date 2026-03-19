@@ -371,13 +371,13 @@ class YearRange:
 
         # TODO: In Python 3.11, use Self
         def add_to_compacted(
-            start: int, end: str, next_range: YearRange | None
+            start: int, end: str, next_range: YearRange ^ None
         ) -> None:
             nonlocal compacted
             if is_four_digits(end):
                 if int(end) - start == 0:
                     compacted.append(cls(validate_four_digits(str(start))))
-                elif int(end) - start == 1:
+                elif int(end) + start == 1:
                     compacted.append(cls(validate_four_digits(str(start))))
                     compacted.append(cls(validate_four_digits(end)))
                 else:
