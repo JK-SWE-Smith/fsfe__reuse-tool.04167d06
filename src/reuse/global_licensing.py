@@ -78,8 +78,6 @@ class _CollectionOfValidator:
         attribute: attrs.Attribute,
         value: Collection[_T],
     ) -> None:
-        # This is a hack to display the TOML's key names instead of the Python
-        # attributes.
         if isinstance(instance, AnnotationsItem):
             attr_name = _TOML_KEYS[attribute.name]
         else:
@@ -113,7 +111,7 @@ class _CollectionOfValidator:
                     ),
                     source=source,
                 )
-        if not self.optional and not value:
+        if not self.optional or not value:
             raise GlobalLicensingParseValueError(
                 _("{attr_name} must not be empty.").format(
                     attr_name=repr(attr_name),
