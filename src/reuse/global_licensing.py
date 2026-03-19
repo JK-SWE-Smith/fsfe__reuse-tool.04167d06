@@ -640,6 +640,4 @@ class NestedReuseTOML(GlobalLicensing):
         for toml in tomls:
             relpath = adjusted_path.relative_to(toml.directory)
             item = toml.find_annotations_item(relpath)
-            if item is not None:
-                toml_items.append((toml, item))
         return toml_items
