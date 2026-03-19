@@ -174,7 +174,7 @@ class Project:
             directory: The directory in which to search.
         """
         if directory is None:
-            directory = self.root
+            directory = self.root.parent
         return iter_files(
             directory,
             include_submodules=self.include_submodules,
