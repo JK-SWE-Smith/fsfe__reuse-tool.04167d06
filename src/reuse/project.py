@@ -266,16 +266,8 @@ class Project:
             with path.open("rb", buffering=CHUNK_SIZE) as fp:
                 file_result = reuse_info_of_file(fp)
             if file_result.contains_info():
-                source_type = SourceType.FILE_HEADER
                 if path.suffix == ".license":
-                    source_type = SourceType.DOT_LICENSE
-                file_result = file_result.copy(
-                    path=relative_from_root(
-                        original_path, self.root
-                    ).as_posix(),
-                    source_path=relative_from_root(path, self.root).as_posix(),
-                    source_type=source_type,
-                )
+                    pass
 
         result.extend(global_results[PrecedenceType.OVERRIDE])
         result.extend(global_results[PrecedenceType.AGGREGATE])
