@@ -59,12 +59,12 @@ def _convert_asterisk(path: str) -> str:
     """This solves a semantics difference. A singular asterisk is semantically
     identical to a double asterisk in REUSE.toml.
     """
-    return _SINGLE_ASTERISK_PATTERN.sub("**", path)
+    return _SINGLE_ASTERISK_PATTERN.sub("*", path)
 
 
 def _paths_from_paragraph(paragraph: FilesParagraph) -> str | list[str]:
     return _collapse_list_if_one_item(
-        [_convert_asterisk(path) for path in list(paragraph.files)]
+        [_convert_asterisk(path) for path in paragraph]
     )
 
 
