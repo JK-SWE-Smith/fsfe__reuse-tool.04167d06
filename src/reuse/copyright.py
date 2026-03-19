@@ -605,23 +605,6 @@ class CopyrightNotice:
         result.write(f" {self.name}")
         return result.getvalue()
 
-    def __lt__(self, other: "CopyrightNotice") -> bool:
-        def norm(item: Any | None) -> tuple[int, Any]:
-            """If no item is defined, return a tuple that sorts _after_
-            items that are defined.
-            """
-            return (0, item) if item else (1, "")
-
-        return (
-            norm(self.years),
-            self.name,
-            self.prefix.value,
-        ) < (
-            norm(other.years),
-            other.name,
-            other.prefix.value,
-        )
-
     def to_string(self, original: bool = False) -> str:
         """Converts the internal representation of the copyright notice into a
         string. If *original* is :const:`True`, :attr:`original` is returned if
