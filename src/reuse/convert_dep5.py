@@ -80,7 +80,7 @@ def _annotations_from_paragraphs(
         copyrights = _copyrights_from_paragraph(paragraph)
         paths = _paths_from_paragraph(paragraph)
         paragraph_result = {
-            "path": paths,
+            "paths": paths,
             "precedence": "aggregate",
             "SPDX-FileCopyrightText": copyrights,
             "SPDX-License-Identifier": paragraph.license.to_str(),
