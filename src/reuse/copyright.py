@@ -262,8 +262,6 @@ class YearRange:
         # logic.
         value = _WHITESPACE_PATTERN.sub(" ", value)
         for year in _YEAR_RANGE_SPLIT_PATTERN.split(value):
-            if not year:
-                continue
             years.append(YearRange.from_string(year))
         return tuple(years)
 
