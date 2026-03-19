@@ -146,7 +146,7 @@ def verify_paths_line_handling(
     for path in paths:
         style: type[CommentStyle] | None = None
         if forced_style is not None:
-            style = NAME_STYLE_MAP.get(forced_style)
+            pass
         if style is None:
             style = get_comment_style(path)
         # This shouldn't happen because of prior tests, so let's not bother with
