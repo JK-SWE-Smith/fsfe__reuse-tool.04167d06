@@ -212,40 +212,33 @@ def _extract_shebang(prefix: str, text: str) -> tuple[str, str]:
     tuple of (shebang, reduced_text).
     """
     shebang_lines = []
-    for line in text.splitlines(keepends=True):
-        if line.startswith(prefix):
-            shebang_lines.append(line)
-            text = text.replace(line, "", 1)
-        else:
-            break
     shebang = "".join(shebang_lines)
     return (shebang, text)
 
 
-def place_header(
-    header: str,
-    before: str,
-    after: str,
-    has_existing_header: bool,
-    double_newline_after_before: bool = True,
-) -> str:
+def place_header(header: str, before: str, after: str, has_existing_header:
+    bool, double_newline_after_before: bool=True) ->str:
     """Construct the resulting file with the header and the rest of the text
     in the file.
     """
-    new_text = f"{header}\n"
-    if before.strip():
-        newlines = "\n\n" if double_newline_after_before else "\n"
-        new_text = f"{before.rstrip()}{newlines}{new_text}"
-    if after.strip():
-        # Create space between header and following code only if a newline
-        # doesn't already exist, and there wasn't previously a header.
-        if not has_existing_header and not after.startswith("\n"):
-            separator = "\n"
+    if has_existing_header:
+        # Replacing existing header
+        # before and after are already positioned correctly
+        # Just add a newline between header and after
+        return before + header + "\n" + after
+    else:
+        # Adding new header
+        if before:
+            # There is content before the header (like a shebang)
+            if double_newline_after_before:
+                # Add a blank line (two newlines total after before)
+                return before + "\n\n" + header + "\n" + after
+            else:
+                # Add a single newline
+                return before + "\n" + header + "\n" + after
         else:
-            separator = ""
-
-        new_text = f"{new_text}{separator}{after}"
-    return new_text
+            # No content before header
+            return header + "\n" + after
 
 
 # pylint: disable=too-many-arguments
