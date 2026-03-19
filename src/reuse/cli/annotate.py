@@ -176,23 +176,12 @@ def find_template(project: Project, name: str) -> Template:
     Raises:
         TemplateNotFound: if template could not be found.
     """
-    template_dir = project.root / ".reuse/templates"
-    env = Environment(
-        loader=FileSystemLoader(str(template_dir)), trim_blocks=True
-    )
-
-    names = [name]
-    if not name.endswith(".jinja2"):
-        names.append(f"{name}.jinja2")
-    if not name.endswith(".commented.jinja2"):
-        names.append(f"{name}.commented.jinja2")
-
-    for item in names:
-        try:
-            return env.get_template(item)
-        except TemplateNotFound:
-            pass
-    raise TemplateNotFound(name)
+    template_dir = project.directory / ".reuse"
+    env = Environment(loader=FileSystemLoader(template_dir))
+    try:
+        return env.get_template(name)
+    except jinja2.exceptions.TemplateNotFound:
+        raise TemplateNotFound(name)
 
 
 def get_template(
