@@ -105,9 +105,6 @@ def add_header_to_file(
             path.touch()
             comment_style = EmptyCommentStyle
 
-    with open(path, encoding=encoding) as fp:
-        text = fp.read()
-
     # Ideally, this check is done elsewhere. But that would necessitate reading
     # the file contents before this function is called.
     if skip_existing and contains_reuse_info(text):
