@@ -296,26 +296,33 @@ def extract_reuse_info(text: str) -> ReuseInfo:
         ExpressionError: if an SPDX expression could not be parsed.
         ParseError: if an SPDX expression could not be parsed.
     """
-    notices: set[CopyrightNotice] = set()
-    expressions: set[SpdxExpression] = set()
-    contributors: set[str] = set()
+    # Find all matches for copyright notices, license identifiers, and contributors
+    copyright_notices: list[CopyrightNotice] = []
+    spdx_expressions: list[SpdxExpression] = []
+    contributor_lines: list[str] = []
 
-    for possible in _ALL_MATCH_PATTERN.finditer(text):
-        possible_text = possible.group()
-        prefix = possible.group("prefix").strip()
-        reversed_prefix = prefix[::-1]
-        possible_text = possible_text.removesuffix(reversed_prefix)
-        if match := _COPYRIGHT_NOTICE_PATTERN.match(possible_text):
-            notices.add(CopyrightNotice.from_match(match))
-        elif match := _LICENSE_IDENTIFIER_PATTERN.match(possible_text):
-            expressions.add(SpdxExpression(match.group("value")))
-        elif match := _CONTRIBUTOR_PATTERN.match(possible_text):
-            contributors.add(match.group("value"))
+    # Extract copyright notices
+    for match in _COPYRIGHT_NOTICE_PATTERN.finditer(text):
+        copyright_notice = CopyrightNotice.from_match(match)
+        if copyright_notice:
+            copyright_notices.append(copyright_notice)
+
+    # Extract SPDX license identifiers
+    for match in _LICENSE_IDENTIFIER_PATTERN.finditer(text):
+        value = match.group("value").strip()
+        if value:
+            spdx_expressions.append(SpdxExpression(value))
+
+    # Extract SPDX file contributors
+    for match in _CONTRIBUTOR_PATTERN.finditer(text):
+        value = match.group("value").strip()
+        if value:
+            contributor_lines.append(value)
 
     return ReuseInfo(
-        spdx_expressions=expressions,
-        copyright_notices=notices,
-        contributor_lines=contributors,
+        copyright_notices=copyright_notices,
+        spdx_expressions=spdx_expressions,
+        contributor_lines=contributor_lines,
     )
 
 
