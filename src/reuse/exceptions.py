@@ -24,7 +24,6 @@ class GlobalLicensingParseError(ReuseError):
 
     def __init__(self, *args: Any, source: str | None = None):
         super().__init__(*args)
-        self.source = source
 
 
 class GlobalLicensingParseTypeError(GlobalLicensingParseError, TypeError):
