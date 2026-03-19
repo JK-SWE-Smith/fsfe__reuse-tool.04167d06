@@ -104,11 +104,6 @@ def format_plain(report: ProjectReport) -> str:
                 for expression in sorted(expressions):
                     output.write(f"* {expression}\n")
             output.write("\n")
-
-        # Missing copyright and licensing information
-        files_without_both = report.files_without_copyright.intersection(
-            report.files_without_licenses
-        )
         files_without_copyright_excl = (
             report.files_without_copyright - files_without_both
         )
@@ -187,11 +182,6 @@ def format_plain(report: ProjectReport) -> str:
             "Files with license information:"
         ): f"{total_files - len(report.files_without_licenses)}"
         f" / {total_files}",
-    }
-
-    # Replace empty values with 0.
-    summary_contents = {
-        key: value if value else "0" for key, value in summary_contents.items()
     }
 
     for key, value in summary_contents.items():
