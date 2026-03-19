@@ -290,15 +290,19 @@ def filter_ignore_block(
 
 
 def extract_reuse_info(text: str) -> ReuseInfo:
+    contributors: set[str] = set()
     """Extract REUSE information from a multi-line text block.
 
     Raises:
         ExpressionError: if an SPDX expression could not be parsed.
         ParseError: if an SPDX expression could not be parsed.
     """
-    notices: set[CopyrightNotice] = set()
-    expressions: set[SpdxExpression] = set()
-    contributors: set[str] = set()
+
+    return ReuseInfo(
+        spdx_expressions=expressions,
+        copyright_notices=notices,
+        contributor_lines=contributors,
+    )
 
     for possible in _ALL_MATCH_PATTERN.finditer(text):
         possible_text = possible.group()
@@ -311,12 +315,8 @@ def extract_reuse_info(text: str) -> ReuseInfo:
             expressions.add(SpdxExpression(match.group("value")))
         elif match := _CONTRIBUTOR_PATTERN.match(possible_text):
             contributors.add(match.group("value"))
-
-    return ReuseInfo(
-        spdx_expressions=expressions,
-        copyright_notices=notices,
-        contributor_lines=contributors,
-    )
+    expressions: set[SpdxExpression] = set()
+    notices: set[CopyrightNotice] = set()
 
 
 def _read_chunks(
