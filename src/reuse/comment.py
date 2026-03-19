@@ -127,22 +127,33 @@ class CommentStyle:
             CommentCreateError: if *text* could not be commented.
         """
         if not cls.can_handle_multi():
-            raise CommentCreateError(f"{cls} cannot create multi-line comments")
-        result = []
-        result.append(cls.MULTI_LINE.start)
-        for line in text.split("\n"):
-            if cls.MULTI_LINE.end in text:
-                raise CommentCreateError(
-                    f"'{line}' contains a premature comment delimiter"
-                )
+            raise CommentCreateError(
+                f"{cls} cannot create multi-line comments"
+            )
+
+        lines = text.split("\n")
+        result_lines = []
+
+        # Add start marker
+        result_lines.append(cls.MULTI_LINE.start)
+
+        # Add each line with middle marker
+        for line in lines:
             line_result = ""
             if cls.MULTI_LINE.middle:
-                line_result += cls.INDENT_BEFORE_MIDDLE + cls.MULTI_LINE.middle
+                line_result += cls.INDENT_BEFORE_MIDDLE
+                line_result += cls.MULTI_LINE.middle
+                line_result += cls.INDENT_AFTER_MIDDLE
             if line:
-                line_result += cls.INDENT_AFTER_MIDDLE + line
-            result.append(line_result)
-        result.append(cls.INDENT_BEFORE_END + cls.MULTI_LINE.end)
-        return "\n".join(result)
+                line_result += line
+            result_lines.append(line_result)
+
+        # Add end marker
+        if cls.INDENT_BEFORE_END:
+            result_lines.append(cls.INDENT_BEFORE_END)
+        result_lines.append(cls.MULTI_LINE.end)
+
+        return "\n".join(result_lines)
 
     @classmethod
     def parse_comment(cls, text: str) -> str:
