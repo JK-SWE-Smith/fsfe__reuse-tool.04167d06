@@ -626,20 +626,17 @@ class NestedReuseTOML(GlobalLicensing):
         found.sort(key=lambda toml: toml.directory.parts)
         return found
 
-    def _find_relevant_tomls_and_items(
-        self, path: StrPath
-    ) -> list[tuple[ReuseTOML, AnnotationsItem]]:
-        # *path* is relative to the Project root, which is the *source* of
-        # NestedReuseTOML, which itself is a relative (to CWD) or absolute
-        # path.
-        path = PurePath(path)
-        adjusted_path = PurePath(self.source) / path
-
-        tomls = self._find_relevant_tomls(adjusted_path)
-        toml_items: list[tuple[ReuseTOML, AnnotationsItem]] = []
-        for toml in tomls:
-            relpath = adjusted_path.relative_to(toml.directory)
+    def _find_relevant_tomls_and_items(self, path: StrPath) ->list[tuple[
+        ReuseTOML, AnnotationsItem]]:
+        """Find all relevant REUSE.toml files and their matching annotations items
+        for the given path.
+        """
+        result = []
+        for toml in self._find_relevant_tomls(path):
+            # Get the path relative to the project root, then make it relative
+            # to the REUSE.toml's directory
+            relpath = (PurePath(self.source) / path).relative_to(toml.directory)
             item = toml.find_annotations_item(relpath)
             if item is not None:
-                toml_items.append((toml, item))
-        return toml_items
+                result.append((toml, item))
+        return result
