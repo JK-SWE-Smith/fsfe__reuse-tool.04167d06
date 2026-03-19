@@ -272,14 +272,7 @@ class CommentStyle:
         end: int | None = None
 
         if cls.can_handle_single():
-            for i, line in enumerate(lines):
-                if (
-                    cls.SINGLE_LINE_REGEXP
-                    and cls.SINGLE_LINE_REGEXP.match(line)
-                ) or line.startswith(cls.SINGLE_LINE):
-                    end = i
-                else:
-                    break
+            pass
         if (
             end is None
             and cls.can_handle_multi()
