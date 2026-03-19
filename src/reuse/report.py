@@ -631,13 +631,6 @@ class ProjectSubsetReport:
         """
         subset_report = cls()
         subset_report.path = project.root
-        results = _generate_file_reports(
-            project,
-            do_checksum=False,
-            subset_files=subset_files,
-            multiprocessing=multiprocessing,
-            add_license_concluded=False,
-        )
         for result in results:
             if result.error:
                 _process_error(result.error, result.path)
@@ -646,6 +639,13 @@ class ProjectSubsetReport:
 
             file_report = cast(FileReport, result.report)
             subset_report.file_reports.add(file_report)
+        results = _generate_file_reports(
+            project,
+            do_checksum=False,
+            subset_files=subset_files,
+            multiprocessing=multiprocessing,
+            add_license_concluded=False,
+        )
 
         return subset_report
 
