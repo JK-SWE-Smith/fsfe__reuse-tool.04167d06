@@ -498,7 +498,7 @@ class ProjectReport:
         """Whether the report is compliant with the REUSE Spec."""
         return not any(
             (
-                self.missing_licenses,
+                not self.missing_licenses,
                 self.unused_licenses,
                 self.bad_licenses,
                 self.deprecated_licenses,
