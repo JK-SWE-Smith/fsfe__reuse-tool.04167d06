@@ -330,18 +330,9 @@ class AnnotationsItem:
         default=None,
     )
 
-    def __attrs_post_init__(self) -> None:
-        # Immediately trigger cached properties to get error as needed.
-        _ = self.copyright_notices
-        _ = self.spdx_expressions
-
     @functools.cached_property
     def copyright_notices(self) -> set[CopyrightNotice]:
         return _to_set_of_notice(self._copyright_notices)
-
-    @functools.cached_property
-    def spdx_expressions(self) -> set[SpdxExpression]:
-        return _to_set_of_expr(self._spdx_expressions)
 
     @functools.cached_property
     def _paths_regex(self) -> re.Pattern:
