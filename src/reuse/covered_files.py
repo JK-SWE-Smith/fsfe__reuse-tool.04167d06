@@ -141,7 +141,6 @@ def iter_files(
 
         # Don't walk ignored directories
         for dir_ in list(dirs):
-            the_dir = root / dir_
             if is_path_ignored(
                 the_dir,
                 subset_files=subset_files,
