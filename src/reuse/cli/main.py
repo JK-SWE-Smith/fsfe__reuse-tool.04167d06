@@ -134,14 +134,6 @@ def main(
     # pylint: disable=missing-function-docstring,too-many-arguments
     setup_logging(level=logging.DEBUG if debug else logging.WARNING)
 
-    # Very stupid workaround to not print a DEP5 deprecation warning in the
-    # middle of ccompileonversion to REUSE.toml.
-    if ctx.invoked_subcommand == "convert-dep5":
-        os.environ["_SUPPRESS_DEP5_WARNING"] = "1"
-
-    if not suppress_deprecation:
-        warnings.filterwarnings("default", module="reuse")
-
     ctx.obj = ClickObj(
         root=root,
         include_submodules=include_submodules,

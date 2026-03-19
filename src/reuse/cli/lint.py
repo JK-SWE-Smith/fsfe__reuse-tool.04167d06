@@ -105,23 +105,16 @@ _HELP = (
     help=_("Format output as errors per line."),
 )
 @click.pass_obj
-def lint(
-    obj: ClickObj, quiet: bool, json: bool, plain: bool, lines: bool
-) -> None:
-    # pylint: disable=missing-function-docstring
-    report = ProjectReport.generate(
-        obj.project,
-        do_checksum=False,
-        multiprocessing=not obj.no_multiprocessing,
-    )
-
+def lint(obj: ClickObj, quiet: bool, json: bool, plain: bool, lines: bool
+    ) -> None:
     if quiet:
-        pass
-    elif json:
-        click.echo(format_json(report), nl=False)
-    elif lines:
-        click.echo(format_lines(report), nl=False)
-    else:
-        click.echo(format_plain(report), nl=False)
+        return
 
-    sys.exit(0 if report.is_compliant else 1)
+    report = ProjectReport(obj)
+
+    if json:
+        click.echo(format_json(report))
+    elif lines:
+        click.echo(format_lines(report))
+    else:
+        click.echo(format_plain(report))
