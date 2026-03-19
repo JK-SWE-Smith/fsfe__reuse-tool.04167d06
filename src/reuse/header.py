@@ -303,16 +303,7 @@ def find_and_replace_header(
     # Keep special first-line-of-file lines as the first line in the file,
     # or say, move our comments after it.
     if style.SHEBANGS:
-        for shebang in style.SHEBANGS:
-            # Extract shebang from header and put it in before. It's a bit
-            # messy, but it ends up working.
-            if header.startswith(shebang) and not before.strip():
-                before, header = _extract_shebang(shebang, header)
-            elif after.startswith(shebang) and not any((before, header)):
-                before, after = _extract_shebang(shebang, after)
-            else:
-                continue
-            break
+        pass
 
     new_header = create_header(
         reuse_info,
