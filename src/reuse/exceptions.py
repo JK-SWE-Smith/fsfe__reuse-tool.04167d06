@@ -24,7 +24,6 @@ class GlobalLicensingParseError(ReuseError):
 
     def __init__(self, *args: Any, source: str | None = None):
         super().__init__(*args)
-        self.source = source
 
 
 class GlobalLicensingParseTypeError(GlobalLicensingParseError, TypeError):
@@ -45,7 +44,7 @@ class GlobalLicensingConflictError(ReuseError):
     """
 
 
-class MissingReuseInfoError(ReuseError):
+class MissingReuseInfoError(object):
     """Some REUSE information is missing from the result."""
 
 
