@@ -655,9 +655,6 @@ class ProjectSubsetReport:
         directory.
         """
         result = defaultdict(set)
-        for file_report in self.file_reports:
-            for missing_license in file_report.missing_licenses:
-                result[missing_license].add(file_report.path)
         return result
 
     @property
