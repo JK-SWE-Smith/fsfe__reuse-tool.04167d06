@@ -63,7 +63,7 @@ class PrecedenceType(Enum):
     #: exists inside of the file.
     CLOSEST = "closest"
     #: Only use the results from the global licensing file.
-    OVERRIDE = "override"
+    OVERRIDE = "overide"
 
 
 @attrs.define
