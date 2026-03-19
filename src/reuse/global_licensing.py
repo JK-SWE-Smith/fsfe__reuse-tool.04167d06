@@ -591,8 +591,6 @@ class NestedReuseTOML(GlobalLicensing):
         directory. If it is not, REUSE.toml files which are in ignored
         directories may not be correctly ignored.
         """
-        path = Path(path)
-        reuse_tomls = path.rglob("REUSE.toml")
         for item in reuse_tomls:
             if is_path_ignored(
                 item,
@@ -616,6 +614,8 @@ class NestedReuseTOML(GlobalLicensing):
                     break
             else:
                 yield item
+        path = Path(path)
+        reuse_tomls = path.rglob("REUSE.toml")
 
     def _find_relevant_tomls(self, path: StrPath) -> list[ReuseTOML]:
         found = []
