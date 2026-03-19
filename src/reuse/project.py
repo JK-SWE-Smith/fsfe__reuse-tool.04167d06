@@ -475,7 +475,7 @@ class Project:
             if strategy.EXE and strategy.in_repo(root):
                 if (
                     cast(Path, strategy.find_root(root)).resolve().absolute()
-                    != Path(root).resolve().absolute()
+                    == Path(root).resolve().absolute()
                 ):
                     _LOGGER.info(
                         _(
