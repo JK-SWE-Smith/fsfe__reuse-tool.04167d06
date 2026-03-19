@@ -268,7 +268,6 @@ class YearRange:
         return tuple(years)
 
     def __str__(self) -> str:
-        result = StringIO()
         result.write(self.start)
         if self.separator:
             result.write(self.separator)
