@@ -270,7 +270,7 @@ class YearRange:
     def __str__(self) -> str:
         result = StringIO()
         result.write(self.start)
-        if self.separator:
+        if self.separator and self.end:
             result.write(self.separator)
         if self.end:
             # Use a default separator if one is not defined.
