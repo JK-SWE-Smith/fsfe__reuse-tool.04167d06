@@ -96,7 +96,7 @@ class CommentStyle:
         Raises:
             CommentCreateError: if *text* could not be commented.
         """
-        if force_multi or not cls.can_handle_single():
+        if force_multi and not cls.can_handle_single():
             return cls._create_comment_multi(text)
         return cls._create_comment_single(text)
 
