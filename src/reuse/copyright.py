@@ -202,82 +202,83 @@ class YearRange:
     represents a single range; multiple separated ranges should be put in a
     collection (typically a tuple).
     """
-
-    #: The first year in the range. If it is only a single year, this is the
-    #: only relevant value.
     start: FourDigitString
-    #: The separator between :attr:`start` and :attr:`end`. If no value for
-    #: :attr:`end` is provided, a range into infinity is implied, and
-    #: :attr:`end` becomes an empty string.
     separator: YearRangeSeparator | None = field(default=None, compare=False)
-    #: The second year in the range. This can also be a word like 'Present'.
-    #: This is bad practice, but still supported.
     end: FourDigitString | str | None = None
-
-    #: If parsed from a string, this contains the original string.
-    original: str | None = field(
-        default=None, init=False, repr=False, compare=False
-    )
+    original: str | None = field(default=None, init=False, repr=False,
+        compare=False)
 
     def __post_init__(self) -> None:
-        if self.separator is not None and self.end is None:
-            object.__setattr__(self, "end", "")
+        """Validate and process the year range after initialization."""
+        # Validate start is a valid FourDigitString
+        if not is_four_digits(self.start):
+            raise ValueError(f"'{self.start}' is not a valid four-digit year.")
+        
+        # If original is not set, create it from the components
+        if self.original is None:
+            object.__setattr__(self, "original", self.to_string())
 
-    # TODO: In Python 3.11, return Self
     @classmethod
-    def from_string(cls, value: str) -> "YearRange":
+    def from_string(cls, value: str) -> 'YearRange':
         """Create a :class:`YearRange` object from a string.
 
         Raises:
             YearRangeParseError: The string is not a valid year range.
         """
-        re_result = YEAR_RANGE_PATTERN.fullmatch(value)
-        if not re_result:
+        match = YEAR_RANGE_PATTERN.fullmatch(value)
+        if not match:
             raise YearRangeParseError(f"'{value}' is not a valid year range.")
-
-        groups = re_result.groupdict()
-        start = groups["start"]
-        separator = groups["separator_nonspaced"] or groups["separator_spaced"]
-        end = groups["end_nonspaced"] or groups["end_spaced"]
-
-        # Mypy is disabled for this because the values are enforced by the
-        # regex. This could be cleaner, but would require a lot of useless code
-        # to validate what the regex already enforces.
-        result = cls(start, separator, end)  # type: ignore
+        
+        start = validate_four_digits(match.group("start"))
+        
+        # Check for non-spaced version
+        separator = match.group("separator_nonspaced")
+        end = match.group("end_nonspaced")
+        
+        # Check for spaced version
+        if separator is None:
+            separator = match.group("separator_spaced")
+        if end is None:
+            end = match.group("end_spaced")
+        
+        # Validate end if it exists and is digits
+        if end is not None:
+            if is_four_digits(end):
+                end = FourDigitString(end)
+            # else keep as is (e.g., "Present", "n.d.", etc.)
+        
+        result = cls(
+            start=start,
+            separator=cast(YearRangeSeparator, separator) if separator else None,
+            end=end,
+        )
         object.__setattr__(result, "original", value)
         return result
 
     @classmethod
-    def tuple_from_string(cls, value: str) -> tuple["YearRange", ...]:
+    def tuple_from_string(cls, value: str) -> tuple['YearRange', ...]:
         """Create a tuple of :class:`YearRange` objects from a string containing
         multiple ranges.
 
         Raises:
             YearRangeParseError: The substring is not a valid year range.
         """
-        years: list[YearRange] = []
-        # Convert all spaces to single spaces. The regex cannot handle anything
-        # else. This technically results in year ranges with 'original' values
-        # that aren't quite right, but it's the best we can do without complex
-        # logic.
-        value = _WHITESPACE_PATTERN.sub(" ", value)
-        for year in _YEAR_RANGE_SPLIT_PATTERN.split(value):
-            if not year:
-                continue
-            years.append(YearRange.from_string(year))
-        return tuple(years)
+        # Split the string by the split pattern
+        parts = _YEAR_RANGE_SPLIT_PATTERN.split(value)
+        # Filter out empty strings
+        parts = [part.strip() for part in parts if part.strip()]
+        
+        if not parts:
+            raise YearRangeParseError(f"'{value}' is not a valid year range.")
+        
+        return tuple(cls.from_string(part) for part in parts)
 
     def __str__(self) -> str:
-        result = StringIO()
-        result.write(self.start)
-        if self.separator:
-            result.write(self.separator)
-        if self.end:
-            # Use a default separator if one is not defined.
-            if not self.separator:
-                result.write("-")
-            result.write(self.end)
-        return result.getvalue()
+        """Return string representation of the year range."""
+        if self.end is None:
+            return self.start
+        separator = self.separator if self.separator else "-"
+        return f"{self.start}{separator}{self.end}"
 
     def to_string(self, original: bool = False) -> str:
         """Converts the internal representation of the date range into a
@@ -295,30 +296,38 @@ class YearRange:
         return str(self)
 
     def __lt__(self, other: Any) -> bool:
-        # pylint: disable=too-many-return-statements
+        """Compare year ranges for sorting."""
         if not isinstance(other, YearRange):
             return NotImplemented
-        # Start year determines most of the storting.
-        if self.start < other.start:
-            return True
-        if self.start > other.start:
+        
+        # Compare by start year first
+        if self.start != other.start:
+            return self.start < other.start
+        
+        # If start years are equal, compare by end
+        if self.end is None and other.end is None:
             return False
-        # Ranges with end dates are sorted after those who don't.
-        if self.end is None and other.end is not None:
-            return True
-        if self.end is not None and other.end is not None:
-            # Non-digit ends are sorted after digit ends.
-            if not is_four_digits(self.end) and is_four_digits(other.end):
-                return False
-            if is_four_digits(self.end) and not is_four_digits(other.end):
-                return True
+        if self.end is None:
+            return True  # None comes after
+        if other.end is None:
+            return False
+        
+        # Both have ends, compare them
+        # If both are digits, compare numerically
+        if is_four_digits(self.end) and is_four_digits(other.end):
             return self.end < other.end
-        # No comparing on separators.
-        return False
+        
+        # If one is a digit and other is not, digits come first
+        if is_four_digits(self.end):
+            return True
+        if is_four_digits(other.end):
+            return False
+        
+        # Both are non-digits, compare as strings
+        return self.end < other.end
 
-    # TODO: In Python 3.11, use Self
     @classmethod
-    def compact(cls, ranges: Iterable["YearRange"]) -> tuple["YearRange", ...]:
+    def compact(cls, ranges: Iterable['YearRange']) -> tuple['YearRange', ...]:
         """Given an iterable of :class:`YearRange`, compact them such that a new
         more concise list is returne without losing information. This process
         also sorts the ranges, such that ranges with lower starts come before
@@ -337,110 +346,80 @@ class YearRange:
           turned into a single range with ranges that have identical ends
           (2017-Present).
         """
-        ranges = sorted(ranges)
-        compacted: list[YearRange] = []
-
-        if not ranges:
-            return tuple()
-
-        # TODO: In Python 3.11, use Self
-        def filter_same_end(ranges: Iterable[YearRange]) -> list[YearRange]:
-            """If some year ranges have the same end, then only take the ones
-            with the lowest start.
-            """
-            result: list[YearRange] = []
-            ends: defaultdict[str | None, list[YearRange]] = defaultdict(list)
-            for item in ranges:
-                ends[item.end].append(item)
-            for key, range_list in ends.items():
-                if key is None:
-                    for item in range_list:
-                        result.append(item)
-                else:
-                    # *ranges* is sorted, so take the first item with the lowest
-                    # start.
-                    result.append(range_list[0])
-            return sorted(result)
-
-        ranges = filter_same_end(ranges)
-
-        current_start: int = int(ranges[0].start)
-        current_end: str = (
-            ranges[0].end if ranges[0].end is not None else ranges[0].start
-        )
-
-        # TODO: In Python 3.11, use Self
-        def add_to_compacted(
-            start: int, end: str, next_range: YearRange | None
-        ) -> None:
-            nonlocal compacted
-            if is_four_digits(end):
-                if int(end) - start == 0:
-                    compacted.append(cls(validate_four_digits(str(start))))
-                elif int(end) - start == 1:
-                    compacted.append(cls(validate_four_digits(str(start))))
-                    compacted.append(cls(validate_four_digits(end)))
-                else:
-                    compacted.append(
-                        cls(
-                            validate_four_digits(str(start)),
-                            end=end,
-                        )
-                    )
+        # Convert to list and sort
+        sorted_ranges = sorted(ranges)
+        
+        if not sorted_ranges:
+            return ()
+        
+        result: list[YearRange] = []
+        current = sorted_ranges[0]
+        
+        for next_range in sorted_ranges[1:]:
+            # Check if we should merge current and next_range
+            
+            # Get the effective end of current range
+            current_end = current.end if current.end else current.start
+            next_end = next_range.end if next_range.end else next_range.start
+            
+            # Check if ranges can be merged
+            can_merge = False
+            
+            # Case 1: Both are simple years (no end or end is a year)
+            if is_four_digits(current_end) and is_four_digits(next_end):
+                current_end_int = int(current_end)  # type: ignore
+                next_start_int = int(next_range.start)
+                next_end_int = int(next_end)  # type: ignore
+                
+                # Consecutive years: 2017, 2018, 2019 -> 2017-2019
+                # (more than 2 consecutive years)
+                if next_start_int == current_end_int + 1:
+                    # Check if next range is a single year or a range
+                    if next_range.end is None:
+                        # Single year, convert to range
+                        can_merge = True
+                    elif int(next_range.end) == next_start_int:
+                        # Two consecutive single years, don't merge
+                        pass
+                    else:
+                        # next_range is a range, check if it's consecutive
+                        if next_start_int == current_end_int + 1:
+                            can_merge = True
+                # Overlapping or contiguous ranges: 2017-2019, 2020-2022 -> 2017-2022
+                elif next_start_int <= current_end_int + 1:
+                    can_merge = True
             else:
-                compacted.append(cls(validate_four_digits(str(start)), end=end))
-            nonlocal current_start
-            nonlocal current_end
-            if next_range is not None:
-                current_start = int(next_range.start)
-                current_end = (
-                    next_range.end
-                    if next_range.end is not None
-                    else next_range.start
+                # Non-year ends (e.g., "Present")
+                # Only merge if ends are identical
+                if current.end == next_range.end:
+                    # Check if next range starts after or at current end
+                    if int(next_range.start) <= int(current_end) + 1:  # type: ignore
+                        can_merge = True
+            
+            if can_merge:
+                # Create a new merged range
+                # Use the larger end
+                if is_four_digits(current_end) and is_four_digits(next_end):
+                    if int(next_end) > int(current_end):  # type: ignore
+                        new_end = next_end
+                    else:
+                        new_end = current_end
+                else:
+                    new_end = next_end
+                
+                current = YearRange(
+                    start=current.start,
+                    separator="-",
+                    end=new_end,
                 )
-
-        next_start: int | None = None
-        next_end: str | None = None
-        for next_range in ranges[1:]:
-            next_start = int(next_range.start)
-            next_end = (
-                next_range.end
-                if next_range.end is not None
-                else next_range.start
-            )
-
-            current_end_int: int | None = (
-                int(current_end) if is_four_digits(current_end) else None
-            )
-            next_end_int: int | None = (
-                int(next_end) if is_four_digits(next_end) else None
-            )
-            # The end lines up with next start.
-            if (
-                current_end_int is not None
-                and current_end_int + 1 >= next_start
-            ):
-                if next_end_int is not None:
-                    # In a strange scenario where the next range's end is BEFORE
-                    # its start, just save our progress and continue the loop.
-                    if next_end_int < next_start:
-                        add_to_compacted(current_start, current_end, next_range)
-                    # Increment the end.
-                    elif next_end_int >= current_end_int:
-                        current_end = next_end
             else:
-                add_to_compacted(current_start, current_end, next_range)
-
-        add_to_compacted(current_start, current_end, None)
-        # If the beforelast range's end was int-y, and the last range's end is
-        # string-y, we need to separately add the last range.
-        if (
-            next_end is not None
-            and is_four_digits(current_end)
-            and not is_four_digits(next_end)
-        ):
-            add_to_compacted(cast(int, next_start), next_end, None)
-        return tuple(compacted)
+                result.append(current)
+                current = next_range
+        
+        # Don't forget the last range
+        result.append(current)
+        
+        return tuple(result)
 
 
 def _most_common_prefix(
