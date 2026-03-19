@@ -87,12 +87,6 @@ def is_path_ignored(
                 name != "REUSE.toml" or not include_reuse_tomls
             ):
                 return True
-        # Suppressing this error because I simply don't want to deal
-        # with that here.
-        with contextlib.suppress(OSError):
-            if stat_result.st_size == 0:
-                _LOGGER.debug("skipping 0-sized file '%s'", path)
-                return True
     # Directory.
     elif stat.S_ISDIR(stat_result.st_mode):
         for pattern in _IGNORE_DIR_PATTERNS:
