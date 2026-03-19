@@ -151,49 +151,112 @@ _HELP = (
     nargs=-1,
 )
 @click.pass_obj
-def download(
-    obj: ClickObj,
-    licenses: Collection[str],
-    all_: bool,
-    output: Path | None,
-    source: Path | None,
-) -> None:
-    # pylint: disable=missing-function-docstring
-    if all_ and licenses:
-        raise click.UsageError(
-            _(
-                "The 'LICENSE' argument and '--all' option are mutually"
-                " exclusive."
-            )
-        )
-
+@main.command(name="download", help=_HELP)
+@click.option(
+    "--all",
+    "all_",
+    cls=MutexOption,
+    mutually_exclusive=_ALL_MUTEX,
+    is_flag=True,
+    help=_("Download all missing licenses detected in the project."),
+)
+@click.option(
+    "--output",
+    "-o",
+    cls=MutexOption,
+    mutually_exclusive=_ALL_MUTEX,
+    type=click.Path(dir_okay=False, writable=True, path_type=Path),
+    help=_("Path to download to."),
+)
+@click.option(
+    "--source",
+    type=click.Path(exists=True, readable=True, path_type=Path),
+    help=_(
+        "Source from which to copy license files; either"
+        " a directory that contains the file or the file itself."
+    ),
+)
+@click.argument(
+    "licenses",
+    # TRANSLATORS: You may translate this. Please preserve capital letters.
+    metavar=_("LICENSE"),
+    type=str,
+    nargs=-1,
+)
+@click.pass_obj
+def download(obj: ClickObj, licenses: Collection[str], all_: bool, output:
+    (Path | None), source: (Path | None)) ->None:
+    """TODO: Implement this function"""
+    # If --all is set, download all missing licenses from the project
     if all_:
-        # TODO: This is fairly inefficient, but gets the job done.
-        report = ProjectReport.generate(obj.project, do_checksum=False)
-        licenses = report.missing_licenses.keys()
+        report = ProjectReport.from_arguments(obj)
+        missing_licenses = report.missing_licenses
 
-    if len(licenses) > 1 and output:
-        raise click.UsageError(
-            _("Cannot use '--output' with more than one license.")
-        )
+        if not missing_licenses:
+            click.echo(_("No missing licenses found."))
+            return
 
-    licenses = {_strip_plus_from_identifier(lic) for lic in licenses}
-    return_code = 0
-    for lic in licenses:
-        destination: Path = output  # type: ignore
-        if destination is None:
-            destination = _path_to_license_file(lic, obj.project)
+        for identifier in missing_licenses:
+            license_path = _path_to_license_file(identifier, obj.lr_dir)
+            if license_path.exists():
+                _already_exists(license_path)
+                continue
+
+            try:
+                put_license_in_file(identifier, obj.lr_dir, source)
+            except URLError:
+                _could_not_download(identifier)
+            else:
+                _successfully_downloaded(license_path)
+        return
+
+    # If --output is set, download to that specific path
+    if output:
+        if not licenses:
+            click.echo(_("Error: No license specified."))
+            sys.exit(1)
+
+        if len(licenses) > 1:
+            click.echo(_("Error: Cannot specify multiple licenses with --output."))
+            sys.exit(1)
+
+        identifier = _strip_plus_from_identifier(licenses[0])
+
+        if output.exists():
+            _already_exists(output)
+            sys.exit(1)
+
         try:
-            put_license_in_file(lic, destination=destination, source=source)
+            put_license_in_file(identifier, output.parent, source, output.name)
         except URLError:
-            _could_not_download(lic)
-            return_code = 1
-        except FileExistsError as err:
-            _already_exists(err.filename)
-            return_code = 1
-        except FileNotFoundError as err:
-            _not_found(err.filename)
-            return_code = 1
+            _could_not_download(identifier)
         else:
-            _successfully_downloaded(destination)
-    sys.exit(return_code)
+            _successfully_downloaded(output)
+        return
+
+    # Otherwise, download to LICENSES/ directory
+    for license_ in licenses:
+        identifier = _strip_plus_from_identifier(license_)
+
+        # Handle LicenseRef- specially - just create an empty file
+        if identifier.startswith("LicenseRef-"):
+            license_path = obj.lr_dir / identifier
+            if license_path.exists():
+                _already_exists(license_path)
+                continue
+            license_path.parent.mkdir(parents=True, exist_ok=True)
+            license_path.touch()
+            _successfully_downloaded(license_path)
+            continue
+
+        license_path = _path_to_license_file(identifier, obj.lr_dir)
+        if license_path.exists():
+            _already_exists(license_path)
+            continue
+
+        try:
+            put_license_in_file(identifier, obj.lr_dir, source)
+        except URLError:
+            _could_not_download(identifier)
+        else:
+            _successfully_downloaded(license_path)
