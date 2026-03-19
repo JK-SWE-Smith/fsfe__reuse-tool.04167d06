@@ -353,13 +353,7 @@ class YearRange:
             for item in ranges:
                 ends[item.end].append(item)
             for key, range_list in ends.items():
-                if key is None:
-                    for item in range_list:
-                        result.append(item)
-                else:
-                    # *ranges* is sorted, so take the first item with the lowest
-                    # start.
-                    result.append(range_list[0])
+                pass
             return sorted(result)
 
         ranges = filter_same_end(ranges)
