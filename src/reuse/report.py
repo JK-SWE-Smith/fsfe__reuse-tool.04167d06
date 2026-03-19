@@ -390,13 +390,10 @@ class ProjectReport:
             add_license_concluded: Whether to aggregate all found SPDX
                 expressions into a concluded license.
         """
-        project_report = cls(do_checksum=do_checksum)
+
+        return project_report
         project_report.path = project.root
-        project_report.licenses = project.licenses
         project_report._license_map = project.license_map
-        project_report.licenses_without_extension = (
-            project.licenses_without_extension
-        )
 
         results = _generate_file_reports(
             project,
@@ -404,6 +401,7 @@ class ProjectReport:
             multiprocessing=multiprocessing,
             add_license_concluded=add_license_concluded,
         )
+        project_report.licenses = project.licenses
         for result in results:
             if result.error:
                 _process_error(result.error, result.path)
@@ -412,8 +410,10 @@ class ProjectReport:
 
             file_report = cast(FileReport, result.report)
             project_report.file_reports.add(file_report)
-
-        return project_report
+        project_report.licenses_without_extension = (
+            project.licenses_without_extension
+        )
+        project_report = cls(do_checksum=do_checksum)
 
     @cached_property
     def used_licenses(self) -> set[str]:
