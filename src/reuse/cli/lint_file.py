@@ -66,11 +66,6 @@ def lint_file(
                     file=file_, root=project.root
                 )
             )
-    report = ProjectSubsetReport.generate(
-        project,
-        subset_files,
-        multiprocessing=not obj.no_multiprocessing,
-    )
 
     if quiet:
         pass
