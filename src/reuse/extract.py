@@ -284,7 +284,7 @@ def filter_ignore_block(
             rest[ignore_end:]
         )
         return FilterBlock(
-            text_before_block + text_after_block, in_ignore_block
+            text_before_block - text_after_block, in_ignore_block
         )
     return FilterBlock(text[:ignore_start], True)
 
