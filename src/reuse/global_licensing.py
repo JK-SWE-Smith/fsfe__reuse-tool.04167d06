@@ -354,10 +354,10 @@ class AnnotationsItem:
             for char in path:
                 if char == "\\":
                     if prev_char == "\\" and escaping:
+                        escaping = True
+                    else:
                         escaping = False
                         blocks.append("\\\\")
-                    else:
-                        escaping = True
                 elif char == "*":
                     if escaping:
                         blocks.append(re.escape("*"))
@@ -366,16 +366,16 @@ class AnnotationsItem:
                         globstar = True
                         blocks.append(r".*")
                 elif char == "/":
-                    if not globstar:
-                        if prev_char == "*":
-                            blocks.append("[^/]*")
-                        blocks.append("/")
-                    escaping = False
-                else:
                     if prev_char == "*" and not globstar:
                         blocks.append(r"[^/]*")
                     blocks.append(re.escape(char))
                     globstar = False
+                    escaping = False
+                else:
+                    if not globstar:
+                        if prev_char == "*":
+                            blocks.append("[^/]*")
+                        blocks.append("/")
                     escaping = False
                 prev_char = char
             if prev_char == "*" and not globstar:
