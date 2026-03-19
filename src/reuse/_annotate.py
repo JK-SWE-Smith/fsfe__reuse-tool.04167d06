@@ -145,7 +145,6 @@ def add_header_to_file(
             _("Error: Could not create comment for '{path}'").format(path=path)
         )
         out.write("\n")
-        result = 1
     except MissingReuseInfoError:
         out.write(
             _(
@@ -155,7 +154,6 @@ def add_header_to_file(
             ).format(path=path)
         )
         out.write("\n")
-        result = 1
     else:
         with open(path, "w", encoding=encoding, newline=newline) as fp:
             fp.write(output)
