@@ -443,25 +443,30 @@ class YearRange:
         return tuple(compacted)
 
 
-def _most_common_prefix(
-    copyright_notices: Iterable["CopyrightNotice"],
-) -> CopyrightPrefix:
+def _most_common_prefix(copyright_notices: Iterable['CopyrightNotice']) -> CopyrightPrefix:
     """Given a number of :class:`CopyrightNotice`s, find the most common one. If
     there is a tie for the most common prefix, return enum which is defined
     before all others in :class:`CopyrightPrefix`.
     """
-    counter = Counter(notice.prefix for notice in copyright_notices)
-    max_count = max(counter.values())
-    most_common = {key for key, value in counter.items() if value == max_count}
-    # One prefix is more common than all others.
-    if len(most_common) == 1:
-        return next(iter(most_common))
-    # Enums preserve order of their members. Return the first match.
-    for prefix in CopyrightPrefix:
-        if prefix in most_common:
-            return prefix
-    # This shouldn't be reached.
-    return CopyrightPrefix.SPDX
+    # Count occurrences of each prefix
+    prefix_counts: dict[CopyrightPrefix, int] = defaultdict(int)
+    for notice in copyright_notices:
+        prefix_counts[notice.prefix] += 1
+
+    if not prefix_counts:
+        return CopyrightPrefix.SPDX  # Default if no notices
+
+    # Find the maximum count
+    max_count = max(prefix_counts.values())
+
+    # Get all prefixes with the maximum count
+    most_common = [
+        prefix for prefix, count in prefix_counts.items() if count == max_count
+    ]
+
+    # Return the one that appears first in the enum (lowest index)
+    # Since enums preserve definition order, we can use min()
+    return min(most_common)
 
 
 @dataclass(frozen=True)
