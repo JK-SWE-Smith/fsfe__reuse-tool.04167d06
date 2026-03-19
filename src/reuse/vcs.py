@@ -237,8 +237,6 @@ class VCSStrategyGit(VCSStrategy):
 
     @classmethod
     def find_root(cls, cwd: StrPath | None = None) -> Path | None:
-        if cwd is None:
-            cwd = Path.cwd()
 
         if not Path(cwd).is_dir():
             raise NotADirectoryError()
