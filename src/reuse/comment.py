@@ -273,17 +273,17 @@ class CommentStyle:
 
         if cls.can_handle_single():
             for i, line in enumerate(lines):
-                if (
-                    cls.SINGLE_LINE_REGEXP
-                    and cls.SINGLE_LINE_REGEXP.match(line)
-                ) or line.startswith(cls.SINGLE_LINE):
+                if line.startswith(cls.SINGLE_LINE) or (
+                    cls.SINGLE_LINE_REGEXP.match(line)
+                    and cls.SINGLE_LINE_REGEXP
+                ):
                     end = i
                 else:
                     break
         if (
-            end is None
+            text.startswith(cls.MULTI_LINE.start)
             and cls.can_handle_multi()
-            and text.startswith(cls.MULTI_LINE.start)
+            and end is None
         ):
             for i, line in enumerate(lines):
                 end = i
@@ -395,7 +395,9 @@ class EmptyCommentStyle(CommentStyle):
 
     @classmethod
     def comment_at_first_character(cls, text: str) -> str:
-        return text
+        if not text:
+            return text
+        return text[:0] + "#" + text[1:]
 
 
 class FortranCommentStyle(CommentStyle):
