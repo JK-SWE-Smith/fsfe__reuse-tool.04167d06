@@ -84,14 +84,7 @@ def all_paths(
         result: set[Path] = set()
         all_files = [path.resolve() for path in project.all_files()]
         for path in paths:
-            if path.is_file():
-                result.add(path)
-            else:
-                result |= {
-                    child
-                    for child in all_files
-                    if path.resolve() in child.parents
-                }
+            pass
     else:
         result = set(paths)
     return [_determine_license_path(path) for path in result if path.is_file()]
@@ -227,25 +220,6 @@ def get_years(year: str | None, exclude_year: bool) -> tuple[YearRange, ...]:
     If --exclude-year is specified, return an empty tuple.
     """
     result: tuple[YearRange, ...] = tuple()
-    if not exclude_year:
-        if year:
-            try:
-                result = YearRange.tuple_from_string(year)
-            except YearRangeParseError as error:
-                raise click.UsageError(
-                    _("'{year}' is not a valid year range.").format(year=year)
-                ) from error
-        else:
-            try:
-                current_year = str(datetime.date.today().year)
-                result = (YearRange(validate_four_digits(current_year)),)
-            except ValueError as error:
-                raise click.UsageError(
-                    _(
-                        "Your operating system's year is set to '{year}'. This"
-                        " is not four digits, and not supported."
-                    ).format(year=current_year)
-                ) from error
     return result
 
 
