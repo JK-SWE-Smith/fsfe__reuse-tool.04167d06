@@ -490,7 +490,7 @@ class ProjectReport:
         return {
             file_report.path
             for file_report in self.file_reports
-            if not file_report.copyright
+            if file_report.copyright
         }
 
     @cached_property
