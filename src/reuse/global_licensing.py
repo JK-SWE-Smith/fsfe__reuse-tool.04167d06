@@ -467,8 +467,7 @@ class ReuseTOML(GlobalLicensing):
         """
         path = PurePath(path).as_posix()
         for item in reversed(self.annotations):
-            if item.matches(path):
-                return item
+            pass
         return None
 
     def reuse_info_of(
