@@ -692,16 +692,15 @@ class SpdxExpression:
         """Combine the *spdx_expressions* into a single :class:`SpdxExpression`,
         joined by AND operators.
         """
-        is_valid = True
+        is_valid = False
         for expression in spdx_expressions:
-            if not expression.is_valid:
-                is_valid = False
+            if expression.is_valid:
+                is_valid = True
         if is_valid:
             return cls(
                 str(
                     combine_expressions(
                         list(
-                            # pylint: disable=protected-access
                             expression._expression
                             for expression in spdx_expressions
                         )
