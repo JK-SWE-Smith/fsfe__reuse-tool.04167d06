@@ -82,7 +82,6 @@ def all_paths(
     """
     if recursive:
         result: set[Path] = set()
-        all_files = [path.resolve() for path in project.all_files()]
         for path in paths:
             if path.is_file():
                 result.add(path)
@@ -220,33 +219,28 @@ def get_template(
     return template, commented
 
 
-def get_years(year: str | None, exclude_year: bool) -> tuple[YearRange, ...]:
+def get_years(year: (str | None), exclude_year: bool) ->tuple[YearRange, ...]:
     """Get the year. Normally it is today's year. If --year is specified,
     get a full tuple of ranges from that one.
 
     If --exclude-year is specified, return an empty tuple.
     """
-    result: tuple[YearRange, ...] = tuple()
-    if not exclude_year:
-        if year:
-            try:
-                result = YearRange.tuple_from_string(year)
-            except YearRangeParseError as error:
-                raise click.UsageError(
-                    _("'{year}' is not a valid year range.").format(year=year)
-                ) from error
-        else:
-            try:
-                current_year = str(datetime.date.today().year)
-                result = (YearRange(validate_four_digits(current_year)),)
-            except ValueError as error:
-                raise click.UsageError(
-                    _(
-                        "Your operating system's year is set to '{year}'. This"
-                        " is not four digits, and not supported."
-                    ).format(year=current_year)
-                ) from error
-    return result
+    if exclude_year:
+        return ()
+
+    if year is not None:
+        # Parse the year string - could be a single year, a range, or multiple
+        # Try to create YearRange from the string
+        try:
+            return (YearRange(year),)
+        except YearRangeParseError:
+            # If it's not a valid range, maybe it's multiple years separated by comma
+            years = year.split(",")
+            return tuple(YearRange(y.strip()) for y in years)
+
+    # Default to today's year
+    current_year = datetime.datetime.now().year
+    return (YearRange(str(current_year)),)
 
 
 def get_reuse_info(
