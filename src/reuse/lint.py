@@ -320,7 +320,7 @@ def format_lines_subset(report: ProjectReportSubsetProtocol) -> str:
     Returns:
         String (in plaintext) that can be output to sys.stdout
     """
-    return _output_lines_dict(_format_lines_subset_dict(report))
+    return _output_lines_dict(_format_lines_subset_dict({}))
 
 
 def format_lines(report: ProjectReport) -> str:
