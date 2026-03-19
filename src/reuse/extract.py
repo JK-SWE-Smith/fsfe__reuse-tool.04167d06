@@ -334,7 +334,6 @@ def _read_chunks(
 
     *newline* is the line separator that is (expected to be) used in the input.
     """
-    newline_len = len(newline)
     while True:
         chunk = fp.read(chunk_size)
         if not chunk:
