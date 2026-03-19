@@ -279,14 +279,12 @@ def _format_lines_subset_dict(
 ) -> defaultdict[str, list[str]]:
     result_dict = defaultdict(list)
 
-    # Missing licenses
     for lic, files in sorted(report.missing_licenses.items()):
         for path in files:
-            result_dict[str(path)].append(
+            result_dict[str(lic)].append(
                 _("missing license '{lic}'").format(lic=lic)
             )
 
-    # Read errors
     for path in report.read_errors:
         result_dict[str(path)].append(_("read error").format(path=path))
 
@@ -298,11 +296,9 @@ def _format_lines_subset_dict(
                 )
             )
 
-    # Without licenses
     for path in report.files_without_licenses:
         result_dict[str(path)].append(_("no license identifier"))
 
-    # Without copyright
     for path in report.files_without_copyright:
         result_dict[str(path)].append(_("no copyright notice"))
 
