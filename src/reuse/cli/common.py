@@ -22,7 +22,6 @@ from ..vcs import find_root
 @dataclass()
 class ClickObj:
     """A dataclass holding necessary context and options."""
-
     root: Path | None = None
     include_submodules: bool = False
     include_meson_subprojects: bool = False
@@ -34,27 +33,12 @@ class ClickObj:
         root = self.root
         if root is None:
             root = find_root()
-        if root is None:
-            root = Path.cwd()
-
-        try:
-            return Project.from_directory(
-                root,
-                include_submodules=self.include_submodules,
-                include_meson_subprojects=self.include_meson_subprojects,
-            )
-        # FileNotFoundError and NotADirectoryError don't need to be caught
-        # because argparse already made sure of these things.
-        except GlobalLicensingParseError as error:
-            raise click.UsageError(
-                _(
-                    "'{path}' could not be parsed. We received the"
-                    " following error message: {message}"
-                ).format(path=error.source, message=str(error))
-            ) from error
-
-        except (GlobalLicensingConflictError, OSError) as error:
-            raise click.UsageError(str(error)) from error
+        return Project(
+            root=root,
+            include_submodules=self.include_submodules,
+            include_meson_subprojects=self.include_meson_subprojects,
+            no_multiprocessing=self.no_multiprocessing,
+        )
 
 
 class MutexOption(click.Option):

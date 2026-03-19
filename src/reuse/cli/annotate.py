@@ -493,42 +493,5 @@ def annotate(
     )
 
     result = 0
-    for path in paths:
-        with path.open("rb") as fp:
-            chunk = fp.read(HEURISTICS_CHUNK_SIZE)
-        encoding = detect_encoding(chunk)
-        newline = (
-            detect_newline(chunk, encoding=encoding)
-            if encoding is not None
-            else os.linesep
-        )
-        if encoding is None or is_uncommentable(path) or force_dot_license:
-            new_path = _determine_license_suffix_path(path)
-            if encoding is None:
-                _LOGGER.info(
-                    _(
-                        "'{path}' is a binary, therefore using '{new_path}'"
-                        " for the header"
-                    ).format(path=path, new_path=new_path)
-                )
-                encoding = "utf_8"
-            path = Path(new_path)
-            path.touch()
-        result += add_header_to_file(
-            path=path,
-            reuse_info=reuse_info,
-            template=template,
-            template_is_commented=commented,
-            style=style,
-            encoding=encoding,
-            newline=newline,
-            force_multi=multi_line,
-            skip_existing=skip_existing,
-            skip_unrecognised=skip_unrecognised,
-            fallback_dot_license=fallback_dot_license,
-            merge_copyrights=merge_copyrights,
-            replace=not no_replace,
-            out=sys.stdout,
-        )
 
     sys.exit(min(result, 1))
