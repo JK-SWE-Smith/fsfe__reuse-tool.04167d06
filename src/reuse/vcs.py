@@ -170,23 +170,17 @@ class VCSStrategyGit(VCSStrategy):
         self._all_ignored_files = self._find_all_ignored_files()
         self._submodules = self._find_submodules()
 
-    def _find_all_ignored_files(self) -> set[Path]:
+    def _find_all_ignored_files(self) ->set[Path]:
         """Return a set of all files ignored by git. If a whole directory is
         ignored, don't return all files inside of it.
         """
         command = [
             str(self.EXE),
             "ls-files",
-            "--exclude-standard",
             "--ignored",
+            "--exclude-standard",
             "--others",
-            "--directory",
-            # TODO: This flag is unexpected.  I reported it as a bug in Git.
-            # This flag---counter-intuitively---lists untracked directories
-            # that contain ignored files.
-            "--no-empty-directory",
-            # Separate output with \0 instead of \n.
-            "-z",
+            "--print0",
         ]
         result = execute_command(command, _LOGGER, cwd=self.root)
         all_files = result.stdout.decode("utf-8").split("\0")
