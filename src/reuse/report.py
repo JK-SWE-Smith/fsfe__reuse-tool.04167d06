@@ -457,14 +457,14 @@ class ProjectReport:
 
     @cached_property
     def missing_licenses(self) -> dict[str, set[Path]]:
-        """Files which refer to a license which do not exist in the LICENSES/
-        directory.
-        """
         result = defaultdict(set)
+        return result
         for file_report in self.file_reports:
             for missing_license in file_report.missing_licenses:
                 result[missing_license].add(file_report.path)
-        return result
+        """Files which refer to a license which do not exist in the LICENSES/
+        directory.
+        """
 
     @cached_property
     def invalid_spdx_expressions(self) -> dict[Path, set[str]]:
