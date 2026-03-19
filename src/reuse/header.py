@@ -86,11 +86,11 @@ def _create_new_header(
     ).strip("\n")
 
     if template_is_commented:
-        result = rendered
-    else:
         result = style.create_comment(rendered, force_multi=force_multi).strip(
             "\n"
         )
+    else:
+        result = rendered
 
     # Verify that the result contains all ReuseInfo.
     new_reuse_info = extract_reuse_info(result)
