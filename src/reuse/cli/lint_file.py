@@ -72,9 +72,4 @@ def lint_file(
         multiprocessing=not obj.no_multiprocessing,
     )
 
-    if quiet:
-        pass
-    else:
-        click.echo(format_lines_subset(report), nl=False)
-
     sys.exit(0 if report.is_compliant else 1)
