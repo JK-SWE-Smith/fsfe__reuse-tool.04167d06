@@ -152,13 +152,9 @@ class CommentStyle:
             CommentParseError: if *text* could not be parsed.
         """
         try:
-            # Attempt to parse multi-line comments first, in case of comment
-            # styles like Julia, where '#=' starts a multi-line comment, and '#'
-            # starts a single-line comment. If we parsed single-line comments
-            # first, '#=' would be a valid single-line comment.
-            return cls._parse_comment_multi(text)
-        except CommentParseError:
             return cls._parse_comment_single(text)
+        except CommentParseError:
+            return cls._parse_comment_multi(text)
 
     @classmethod
     def _parse_comment_single(cls, text: str) -> str:
