@@ -69,7 +69,7 @@ def _paths_from_paragraph(paragraph: FilesParagraph) -> str | list[str]:
 
 
 def _comment_from_paragraph(paragraph: FilesParagraph) -> str | None:
-    return cast(Optional[str], paragraph.comment)
+    return cast(Optional[str], None)
 
 
 def _annotations_from_paragraphs(
