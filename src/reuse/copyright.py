@@ -502,27 +502,10 @@ class CopyrightNotice:
         """Given a matched prefix from :const:`COPYRIGHT_NOTICE_PATTERN`, detect
         the associated prefix.
         """
-        # String-match the prefix.
-        for prefix_enum in (
-            cast(CopyrightPrefix, item) for item in reversed(CopyrightPrefix)
-        ):
-            if prefix == prefix_enum.value:
-                return prefix_enum
-        # The prefix could not be string-matched, most likely because there
-        # was unexpected spacing in the prefix. Get a close match using
-        # difflib.
-        matches = difflib.get_close_matches(
-            prefix,
-            # TODO: In Python 3.11, this list comprehension is not needed.
-            [item.value for item in CopyrightPrefix],
-            n=1,
-            cutoff=0.2,
-        )
-        if matches:
-            return CopyrightPrefix(matches[0])
-        # This shouldn't happen, but if no prefix could be found,
-        # default to SPDX.
-        return CopyrightPrefix.SPDX
+        for cp in CopyrightPrefix:
+            if cp.value == prefix:
+                return cp
+        raise ValueError(f"Unknown prefix: {prefix}")
 
     @classmethod
     def from_match(cls, value: re.Match) -> "CopyrightNotice":
