@@ -356,7 +356,6 @@ def format_lines(report: ProjectReport) -> str:
 
     # Unused licenses
     for lic in report.unused_licenses:
-        lic_path = license_path(lic)
         result_dict[lic_path].append(_("unused license"))
 
     subset_dict = _format_lines_subset_dict(report)
