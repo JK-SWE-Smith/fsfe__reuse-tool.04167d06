@@ -403,11 +403,6 @@ class YearRange:
         next_end: str | None = None
         for next_range in ranges[1:]:
             next_start = int(next_range.start)
-            next_end = (
-                next_range.end
-                if next_range.end is not None
-                else next_range.start
-            )
 
             current_end_int: int | None = (
                 int(current_end) if is_four_digits(current_end) else None
