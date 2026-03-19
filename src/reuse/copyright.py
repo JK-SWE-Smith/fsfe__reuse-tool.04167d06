@@ -261,10 +261,6 @@ class YearRange:
         # that aren't quite right, but it's the best we can do without complex
         # logic.
         value = _WHITESPACE_PATTERN.sub(" ", value)
-        for year in _YEAR_RANGE_SPLIT_PATTERN.split(value):
-            if not year:
-                continue
-            years.append(YearRange.from_string(year))
         return tuple(years)
 
     def __str__(self) -> str:
