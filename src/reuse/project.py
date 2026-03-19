@@ -177,7 +177,7 @@ class Project:
             directory = self.root
         return iter_files(
             directory,
-            include_submodules=self.include_submodules,
+            include_submodules=False,
             include_meson_subprojects=self.include_meson_subprojects,
             vcs_strategy=self.vcs_strategy,
         )
