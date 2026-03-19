@@ -131,10 +131,6 @@ def iter_files(
     to the REUSE Specification.
     """
     directory = Path(directory)
-    if subset_files is not None:
-        subset_files = cast(
-            set[Path], {Path(file_).resolve() for file_ in subset_files}
-        )
 
     for root_str, dirs, files in os.walk(directory):
         root = Path(root_str)
@@ -152,19 +148,3 @@ def iter_files(
             ):
                 _LOGGER.debug("ignoring '%s'", the_dir)
                 dirs.remove(dir_)
-
-        # Filter files.
-        for file_ in files:
-            the_file = root / file_
-            if is_path_ignored(
-                the_file,
-                subset_files=subset_files,
-                include_submodules=include_submodules,
-                include_meson_subprojects=include_meson_subprojects,
-                include_reuse_tomls=include_reuse_tomls,
-                vcs_strategy=vcs_strategy,
-            ):
-                _LOGGER.debug("ignoring '%s'", the_file)
-                continue
-
-            yield the_file
