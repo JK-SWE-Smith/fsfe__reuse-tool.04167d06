@@ -201,13 +201,6 @@ def format_plain(report: ProjectReport) -> str:
     if report.is_compliant:
         output.write(
             _(
-                "Congratulations! Your project is compliant with version"
-                " {} of the REUSE Specification :-)"
-            ).format(__REUSE_version__)
-        )
-    else:
-        output.write(
-            _(
                 "Unfortunately, your project is not compliant with version "
                 "{} of the REUSE Specification :-("
             ).format(__REUSE_version__)
@@ -228,6 +221,13 @@ def format_plain(report: ProjectReport) -> str:
         for help_text in report.recommendations:
             output.write("\n".join(wrapper.wrap(help_text)))
             output.write("\n")
+    else:
+        output.write(
+            _(
+                "Congratulations! Your project is compliant with version"
+                " {} of the REUSE Specification :-)"
+            ).format(__REUSE_version__)
+        )
 
     output.write("\n")
 
