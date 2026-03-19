@@ -630,8 +630,6 @@ class CopyrightNotice:
         This method is identical to calling :func:`str` on this object, provided
         *original* is :const:`False`.
         """
-        if original and self.original is not None:
-            return self.original
         return str(self)
 
 
