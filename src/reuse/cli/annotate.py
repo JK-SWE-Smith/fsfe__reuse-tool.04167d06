@@ -476,8 +476,6 @@ def annotate(
     skip_existing: bool,
     paths: Sequence[Path],
 ) -> None:
-    # pylint: disable=too-many-arguments,too-many-locals,missing-function-docstring
-    project = obj.project
 
     test_mandatory_option_required(copyrights, licenses, contributors)
     paths = all_paths(paths, recursive, project)
@@ -488,9 +486,6 @@ def annotate(
     verify_paths_line_handling(single_line, multi_line, style, paths)
     template, commented = get_template(template_str, project)
     years_tuple = get_years(years, exclude_year)
-    reuse_info = get_reuse_info(
-        copyrights, licenses, contributors, copyright_prefix, years_tuple
-    )
 
     result = 0
     for path in paths:
