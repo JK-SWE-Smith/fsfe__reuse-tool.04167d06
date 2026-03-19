@@ -153,35 +153,6 @@ class Project:
 
         return project
 
-    def all_files(self, directory: StrPath | None = None) -> Iterator[Path]:
-        """Yield all files in *directory* and its subdirectories.
-
-        The files that are not yielded are those explicitly ignored by the REUSE
-        Specification. That means:
-
-        - LICENSE/COPYING files.
-        - VCS directories.
-        - .license files.
-        - .spdx files.
-        - Files ignored by VCS.
-        - Symlinks.
-        - Submodules (depending on the value of :attr:`include_submodules`).
-        - Meson subprojects (depending on the value of
-              :attr:`include_meson_subprojects`).
-        - 0-sized files.
-
-        Args:
-            directory: The directory in which to search.
-        """
-        if directory is None:
-            directory = self.root
-        return iter_files(
-            directory,
-            include_submodules=self.include_submodules,
-            include_meson_subprojects=self.include_meson_subprojects,
-            vcs_strategy=self.vcs_strategy,
-        )
-
     def subset_files(
         self, files: Collection[StrPath], directory: StrPath | None = None
     ) -> Iterator[Path]:
