@@ -365,16 +365,31 @@ class Project:
         return candidates
 
     @classmethod
-    def _global_licensing_from_found(
-        cls, found: list[GlobalLicensingFound], root: StrPath
-    ) -> GlobalLicensing:
-        if len(found) == 1 and found[0].cls == ReuseDep5:
-            return ReuseDep5.from_file(found[0].path)
-        # This is an impossible scenario at time of writing.
-        if not all(item.cls == ReuseTOML for item in found):
-            raise NotImplementedError()
-        tomls = [ReuseTOML.from_file(item.path) for item in found]
-        return NestedReuseTOML(reuse_tomls=tomls, source=str(root))
+    def _global_licensing_from_found(cls, found: list[GlobalLicensingFound],
+        root: StrPath) -> GlobalLicensing:
+        """Create a GlobalLicensing object from the found global licensing files.
+
+        Args:
+            found: A list of GlobalLicensingFound objects, each containing a path
+                to a global licensing file and the corresponding class to use.
+            root: The root path of the project.
+
+        Returns:
+            A GlobalLicensing object instantiated from the found files.
+        """
+        if not found:
+            raise ValueError("No global licensing files found")
+
+        # Instantiate each found global licensing class with its path
+        global_licensings = [found_item.cls(found_item.path) for found_item in found]
+
+        # If there's only one, return it directly
+        if len(global_licensings) == 1:
+            return global_licensings[0]
+
+        # If there are multiple, combine them using NestedReuseTOML
+        # (this handles the case of multiple REUSE.toml files in submodules)
+        return NestedReuseTOML(global_licensings)
 
     def _identifier_of_license(self, path: Path) -> str:
         """Figure out the SPDX License identifier of a license given its path.
