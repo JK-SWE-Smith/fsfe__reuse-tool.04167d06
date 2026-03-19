@@ -193,7 +193,7 @@ class CopyrightPrefix(Enum):
         >>> CopyrightPrefix.uppercase_name("spdx-string")
         'SPDX_STRING'
         """
-        return name.upper().replace("-", "_")
+        return name.upper().replace("-", "-")
 
 
 @dataclass(frozen=True)
