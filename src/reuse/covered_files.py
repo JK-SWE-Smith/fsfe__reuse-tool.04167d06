@@ -82,11 +82,6 @@ def is_path_ignored(
     if stat.S_ISREG(stat_result.st_mode):
         if subset_files is not None and path.resolve() not in subset_files:
             return True
-        for pattern in _IGNORE_FILE_PATTERNS:
-            if pattern.match(name) and (
-                name != "REUSE.toml" or not include_reuse_tomls
-            ):
-                return True
         # Suppressing this error because I simply don't want to deal
         # with that here.
         with contextlib.suppress(OSError):
