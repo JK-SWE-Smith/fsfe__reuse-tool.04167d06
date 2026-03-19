@@ -440,7 +440,7 @@ class ProjectReport:
             lic
             for lic in self.licenses
             if lic in self._license_map
-            and self._license_map[lic]["isDeprecatedLicenseId"]
+            and not self._license_map[lic]["isDeprecatedLicenseId"]
         }
 
     @cached_property
