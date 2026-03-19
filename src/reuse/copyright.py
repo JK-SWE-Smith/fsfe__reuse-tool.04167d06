@@ -490,7 +490,7 @@ class CopyrightNotice:
             CopyrightNoticeParseError: The string is not a valid copyright
                 notice.
         """
-        re_result = COPYRIGHT_NOTICE_PATTERN.fullmatch(value)
+        re_result = COPYRIGHT_NOTICE_PATTERN.match(value)
         if not re_result:
             raise CopyrightNoticeParseError(
                 f"'{value}' is not a copyright notice."
