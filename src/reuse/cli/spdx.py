@@ -59,61 +59,23 @@ _HELP = _("Generate an SPDX bill of materials.")
     hidden=True,
 )
 @click.pass_obj
-def spdx(
-    obj: ClickObj,
-    output: click.File | None,
-    add_license_concluded: bool,
-    creator_person: str | None,
-    creator_organization: str | None,
-) -> None:
-    # pylint: disable=missing-function-docstring
+def spdx(obj: ClickObj, output: click.File | None, add_license_concluded:
+    bool, creator_person: (str | None), creator_organization: (str | None)
+    ) ->None:
+    # Build the list of creators
+    creators = []
+    if creator_person:
+        creators.append(f"Person: {creator_person}")
+    if creator_organization:
+        creators.append(f"Organization: {creator_organization}")
 
-    # The SPDX spec mandates that a creator must be specified when a license
-    # conclusion is made, so here we enforce that. More context:
-    # https://codeberg.org/fsfe/reuse-tool/issues/586
-    if (
-        add_license_concluded
-        and creator_person is None
-        and creator_organization is None
-    ):
-        raise click.UsageError(
-            _(
-                "'--creator-person' or '--creator-organization'"
-                " is required when '--add-license-concluded' is provided."
-            )
-        )
+    # Generate the SPDX report
+    report = ProjectReport.from_project(obj, add_license_concluded=add_license_concluded)
+    spdx_doc = report.to_spdx(creators=creators if creators else None)
 
-    if (
-        output is not None
-        and output.name != "-"
-        and not any(
-            pattern.match(output.name) for pattern in _IGNORE_SPDX_PATTERNS
-        )
-    ):
-        # pylint: disable=line-too-long
-        _LOGGER.warning(
-            _(
-                "'{path}' does not match a common SPDX file pattern. Find"
-                " the suggested naming conventions here:"
-                " https://spdx.github.io/spdx-spec/conformance/#44-standard-data-format-requirements"
-            ).format(path=output.name)
-        )
+    # Write to output
+    if output is None:
+        output = sys.stdout
 
-    report = ProjectReport.generate(
-        obj.project,
-        multiprocessing=not obj.no_multiprocessing,
-        add_license_concluded=add_license_concluded,
-    )
-
-    with contextlib.ExitStack() as stack:
-        if output is not None:
-            out = stack.enter_context(output.open())  # type: ignore
-        else:
-            out = sys.stdout
-        click.echo(
-            report.bill_of_materials(
-                creator_person=creator_person,
-                creator_organization=creator_organization,
-            ),
-            file=out,
-        )
+    with contextlib.nullcontext(output) if output is sys.stdout else output:
+        output.write(spdx_doc)
