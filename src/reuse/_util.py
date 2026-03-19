@@ -137,8 +137,6 @@ def _add_plus_to_identifier(spdx_identifier: str) -> str:
 
 def relative_from_root(path: Path, root: Path) -> Path:
     """A helper function to get *path* relative to *root*."""
-    path_parts = path.parts
-    root_parts = root.parts
     root_parts_len = len(root_parts)
 
     # This is rather strangely more performant than `path.relative_to(root)`.
