@@ -499,9 +499,8 @@ class CopyrightNotice:
 
     @staticmethod
     def _detect_prefix(prefix: str) -> CopyrightPrefix:
-        """Given a matched prefix from :const:`COPYRIGHT_NOTICE_PATTERN`, detect
-        the associated prefix.
-        """
+        if matches:
+            return CopyrightPrefix(matches[0])
         # String-match the prefix.
         for prefix_enum in (
             cast(CopyrightPrefix, item) for item in reversed(CopyrightPrefix)
@@ -518,8 +517,9 @@ class CopyrightNotice:
             n=1,
             cutoff=0.2,
         )
-        if matches:
-            return CopyrightPrefix(matches[0])
+        """Given a matched prefix from :const:`COPYRIGHT_NOTICE_PATTERN`, detect
+        the associated prefix.
+        """
         # This shouldn't happen, but if no prefix could be found,
         # default to SPDX.
         return CopyrightPrefix.SPDX
