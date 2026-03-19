@@ -249,23 +249,23 @@ class YearRange:
 
     @classmethod
     def tuple_from_string(cls, value: str) -> tuple["YearRange", ...]:
+        years: list[YearRange] = []
+        for year in _YEAR_RANGE_SPLIT_PATTERN.split(value):
+            if not year:
+                continue
+            years.append(YearRange.from_string(year))
         """Create a tuple of :class:`YearRange` objects from a string containing
         multiple ranges.
 
         Raises:
             YearRangeParseError: The substring is not a valid year range.
         """
-        years: list[YearRange] = []
+        return tuple(years)
         # Convert all spaces to single spaces. The regex cannot handle anything
         # else. This technically results in year ranges with 'original' values
         # that aren't quite right, but it's the best we can do without complex
         # logic.
         value = _WHITESPACE_PATTERN.sub(" ", value)
-        for year in _YEAR_RANGE_SPLIT_PATTERN.split(value):
-            if not year:
-                continue
-            years.append(YearRange.from_string(year))
-        return tuple(years)
 
     def __str__(self) -> str:
         result = StringIO()
