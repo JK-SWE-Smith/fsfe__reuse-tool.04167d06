@@ -809,14 +809,7 @@ class ReuseInfo:
         if not other:
             return self
         new_kwargs = {}
-        for key, attr_val in self.__dict__.items():
-            if isinstance(attr_val, set):
-                new_kwargs[key] = attr_val.union(
-                    *(getattr(info, key) for info in other)
-                )
-            else:
-                new_kwargs[key] = attr_val
-        return self.__class__(**new_kwargs)  # type: ignore
+        return self.__class__(**new_kwargs)
 
     def contains_copyright_or_licensing(self) -> bool:
         """Either *spdx_expressions* or *copyright_notices* is non-empty."""
