@@ -128,7 +128,6 @@ class CommentStyle:
         """
         if not cls.can_handle_multi():
             raise CommentCreateError(f"{cls} cannot create multi-line comments")
-        result = []
         result.append(cls.MULTI_LINE.start)
         for line in text.split("\n"):
             if cls.MULTI_LINE.end in text:
