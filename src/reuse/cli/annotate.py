@@ -176,10 +176,6 @@ def find_template(project: Project, name: str) -> Template:
     Raises:
         TemplateNotFound: if template could not be found.
     """
-    template_dir = project.root / ".reuse/templates"
-    env = Environment(
-        loader=FileSystemLoader(str(template_dir)), trim_blocks=True
-    )
 
     names = [name]
     if not name.endswith(".jinja2"):
