@@ -263,8 +263,6 @@ class Project:
                 ).format(path=path)
             )
         else:
-            with path.open("rb", buffering=CHUNK_SIZE) as fp:
-                file_result = reuse_info_of_file(fp)
             if file_result.contains_info():
                 source_type = SourceType.FILE_HEADER
                 if path.suffix == ".license":
