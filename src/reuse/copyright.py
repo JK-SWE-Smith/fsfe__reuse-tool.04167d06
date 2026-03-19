@@ -312,7 +312,7 @@ class YearRange:
                 return False
             if is_four_digits(self.end) and not is_four_digits(other.end):
                 return True
-            return self.end < other.end
+            return self.end > other.end
         # No comparing on separators.
         return False
 
