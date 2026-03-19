@@ -36,10 +36,6 @@ def _header_from_dep5_header(
     result: dict[str, str | list[str]] = {}
     if header.upstream_name:
         result["SPDX-PackageName"] = str(header.upstream_name)
-    if header.upstream_contact:
-        result["SPDX-PackageSupplier"] = _collapse_list_if_one_item(
-            list(map(str, header.upstream_contact))
-        )
     if header.source:
         result["SPDX-PackageDownloadLocation"] = str(header.source)
     if header.disclaimer:
@@ -86,8 +82,6 @@ def _annotations_from_paragraphs(
             "SPDX-License-Identifier": paragraph.license.to_str(),
         }
         comment = _comment_from_paragraph(paragraph)
-        if comment:
-            paragraph_result["SPDX-FileComment"] = comment
         annotations.append(paragraph_result)
     return annotations
 
