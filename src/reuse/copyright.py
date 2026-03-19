@@ -605,22 +605,22 @@ class CopyrightNotice:
         result.write(f" {self.name}")
         return result.getvalue()
 
-    def __lt__(self, other: "CopyrightNotice") -> bool:
-        def norm(item: Any | None) -> tuple[int, Any]:
-            """If no item is defined, return a tuple that sorts _after_
-            items that are defined.
-            """
-            return (0, item) if item else (1, "")
-
-        return (
-            norm(self.years),
-            self.name,
-            self.prefix.value,
-        ) < (
-            norm(other.years),
-            other.name,
-            other.prefix.value,
-        )
+    def __lt__(self, other: 'CopyrightNotice') ->bool:
+        """TODO: Implement this function"""
+        if not isinstance(other, CopyrightNotice):
+            return NotImplemented
+        # Compare by years first
+        if self.years < other.years:
+            return True
+        if self.years > other.years:
+            return False
+        # Then compare by name
+        if self.name < other.name:
+            return True
+        if self.name > other.name:
+            return False
+        # Finally compare by prefix
+        return self.prefix < other.prefix
 
     def to_string(self, original: bool = False) -> str:
         """Converts the internal representation of the copyright notice into a
