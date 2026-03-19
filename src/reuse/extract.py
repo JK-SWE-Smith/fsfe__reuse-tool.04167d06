@@ -397,17 +397,16 @@ def _detect_encoding_charset_normalizer(chunk: bytes) -> str | None:
 
 
 def _detect_encoding_chardet(chunk: bytes) -> str | None:
-    dict_ = get_encoding_module().detect(chunk)  # type: ignore[union-attr]
-    result: str | None = dict_.get("encoding")
-    if result is None:
-        return None
-    try:
-        codec_info = codecs.lookup(result)
-        result = codec_info.name
-    except LookupError:
-        # Fallback.
-        result = "utf-8"
-    return normalize_encoding(result)
+    """Detect encoding using chardet."""
+    result = get_encoding_module().detect(chunk)  # type: ignore[union-attr]
+    if result is not None:
+        encoding = result.get("encoding")
+        if encoding is not None:
+            # Handle UTF-8 with BOM
+            if encoding.lower() in ("utf-8", "utf8") and chunk[:3] == b"\xef\xbb\xbf":
+                encoding = "utf-8-sig"
+            return encoding
+    return None
 
 
 def detect_encoding(chunk: bytes) -> str | None:
