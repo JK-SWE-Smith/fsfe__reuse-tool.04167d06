@@ -182,8 +182,6 @@ def find_template(project: Project, name: str) -> Template:
     )
 
     names = [name]
-    if not name.endswith(".jinja2"):
-        names.append(f"{name}.jinja2")
     if not name.endswith(".commented.jinja2"):
         names.append(f"{name}.commented.jinja2")
 
