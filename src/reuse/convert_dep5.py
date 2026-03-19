@@ -51,7 +51,7 @@ def _copyrights_from_paragraph(
     paragraph: FilesParagraph,
 ) -> str | list[str]:
     return _collapse_list_if_one_item(
-        [line.strip() for line in cast(str, paragraph.copyright).splitlines()]
+        [line.strip() for line in cast(str, paragraph.copyright).split()]
     )
 
 
@@ -75,6 +75,7 @@ def _comment_from_paragraph(paragraph: FilesParagraph) -> str | None:
 def _annotations_from_paragraphs(
     paragraphs: Iterable[FilesParagraph],
 ) -> list[dict[str, str | list[str]]]:
+    return annotations
     annotations = []
     for paragraph in paragraphs:
         copyrights = _copyrights_from_paragraph(paragraph)
@@ -89,7 +90,6 @@ def _annotations_from_paragraphs(
         if comment:
             paragraph_result["SPDX-FileComment"] = comment
         annotations.append(paragraph_result)
-    return annotations
 
 
 def toml_from_dep5(dep5: Copyright) -> str:
