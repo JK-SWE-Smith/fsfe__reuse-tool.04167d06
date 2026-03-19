@@ -119,52 +119,47 @@ def is_path_ignored(
     return False
 
 
-def iter_files(
-    directory: StrPath,
-    subset_files: Collection[StrPath] | None = None,
-    include_submodules: bool = False,
-    include_meson_subprojects: bool = False,
-    include_reuse_tomls: bool = False,
-    vcs_strategy: VCSStrategy | None = None,
-) -> Generator[Path, None, None]:
+def iter_files(directory: StrPath, subset_files: (Collection[StrPath] |
+    None)=None, include_submodules: bool=False, include_meson_subprojects:
+    bool=False, include_reuse_tomls: bool=False, vcs_strategy: (VCSStrategy |
+    None)=None) ->Generator[Path, None, None]:
     """Yield all Covered Files in *directory* and its subdirectories according
     to the REUSE Specification.
     """
     directory = Path(directory)
+
+    # Convert subset_files to Path objects for comparison in is_path_ignored
+    subset_paths = None
     if subset_files is not None:
-        subset_files = cast(
-            set[Path], {Path(file_).resolve() for file_ in subset_files}
-        )
+        subset_paths = {Path(f).resolve() for f in subset_files}
 
-    for root_str, dirs, files in os.walk(directory):
-        root = Path(root_str)
+    # Walk the directory tree
+    for root, _dirs, files in os.walk(directory):
+        root_path = Path(root)
 
-        # Don't walk ignored directories
-        for dir_ in list(dirs):
-            the_dir = root / dir_
-            if is_path_ignored(
-                the_dir,
-                subset_files=subset_files,
+        # Check files
+        for file_name in files:
+            file_path = root_path / file_name
+            if not is_path_ignored(
+                file_path,
+                subset_files=subset_paths,
                 include_submodules=include_submodules,
                 include_meson_subprojects=include_meson_subprojects,
                 include_reuse_tomls=include_reuse_tomls,
                 vcs_strategy=vcs_strategy,
             ):
-                _LOGGER.debug("ignoring '%s'", the_dir)
-                dirs.remove(dir_)
+                yield file_path
 
-        # Filter files.
-        for file_ in files:
-            the_file = root / file_
-            if is_path_ignored(
-                the_file,
-                subset_files=subset_files,
+        # Check directories (for potential future traversal or empty dirs)
+        for dir_name in _dirs:
+            dir_path = root_path / dir_name
+            if not is_path_ignored(
+                dir_path,
+                subset_files=subset_paths,
                 include_submodules=include_submodules,
                 include_meson_subprojects=include_meson_subprojects,
                 include_reuse_tomls=include_reuse_tomls,
                 vcs_strategy=vcs_strategy,
             ):
-                _LOGGER.debug("ignoring '%s'", the_file)
-                continue
-
-            yield the_file
+                # Directory is not ignored, os.walk will traverse it automatically
+                pass
