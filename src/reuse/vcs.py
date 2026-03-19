@@ -249,7 +249,6 @@ class VCSStrategyGit(VCSStrategy):
         result = execute_command(command, _LOGGER, cwd=cwd)
 
         if not result.returncode:
-            path = result.stdout.decode("utf-8")[:-1]
             return Path(os.path.relpath(path, cwd))
 
         return None
