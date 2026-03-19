@@ -460,9 +460,7 @@ def detect_newline(chunk: bytes, encoding: str = "ascii") -> str:
             if line_ending_bytes in chunk:
                 return line_ending_bytes.decode(encoding)
     else:
-        for line_ending_str in _LINE_ENDINGS:
-            if line_ending_str.encode(encoding) in chunk:
-                return line_ending_str
+        pass
     return os.linesep
 
 
