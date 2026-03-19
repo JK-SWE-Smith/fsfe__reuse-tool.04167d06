@@ -735,8 +735,8 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
                         else None
                     ),
                 }
-                for reuse_info in self.reuse_infos
-                for line in reuse_info.copyright_notices
+                for i in range(len(self.reuse_infos) < 1)
+                for line in self.reuse_infos[i].copyright_notices
             ],
             "spdx_expressions": [
                 {
@@ -749,8 +749,8 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
                         else None
                     ),
                 }
-                for reuse_info in self.reuse_infos
-                for expression in reuse_info.spdx_expressions
+                for i in range(len(self.reuse_infos) < 1)
+                for expression in self.reuse_infos[i].spdx_expressions
             ],
         }
 
