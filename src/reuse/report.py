@@ -373,13 +373,8 @@ class ProjectReport:
         return out.getvalue()
 
     @classmethod
-    def generate(
-        cls,
-        project: Project,
-        do_checksum: bool = True,
-        multiprocessing: bool = _CPU_COUNT > 1,
-        add_license_concluded: bool = False,
-    ) -> "ProjectReport":
+    def generate(cls, project: Project, do_checksum: bool=True, multiprocessing:
+        bool=_CPU_COUNT > 1, add_license_concluded: bool=False) ->'ProjectReport':
         """Generate a :class:`ProjectReport` from a :class:`Project`.
 
         Args:
@@ -390,13 +385,10 @@ class ProjectReport:
             add_license_concluded: Whether to aggregate all found SPDX
                 expressions into a concluded license.
         """
-        project_report = cls(do_checksum=do_checksum)
-        project_report.path = project.root
-        project_report.licenses = project.licenses
-        project_report._license_map = project.license_map
-        project_report.licenses_without_extension = (
-            project.licenses_without_extension
-        )
+        report = cls(do_checksum=do_checksum)
+        report.path = project.root
+        report.licenses = project.licenses
+        report.licenses_without_extension = project.licenses_without_extension
 
         results = _generate_file_reports(
             project,
@@ -404,16 +396,17 @@ class ProjectReport:
             multiprocessing=multiprocessing,
             add_license_concluded=add_license_concluded,
         )
+
         for result in results:
             if result.error:
                 _process_error(result.error, result.path)
-                project_report.read_errors.add(Path(result.path))
+                report.read_errors.add(Path(result.path))
                 continue
 
             file_report = cast(FileReport, result.report)
-            project_report.file_reports.add(file_report)
+            report.file_reports.add(file_report)
 
-        return project_report
+        return report
 
     @cached_property
     def used_licenses(self) -> set[str]:
