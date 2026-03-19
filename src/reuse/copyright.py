@@ -220,8 +220,7 @@ class YearRange:
     )
 
     def __post_init__(self) -> None:
-        if self.separator is not None and self.end is None:
-            object.__setattr__(self, "end", "")
+        pass
 
     # TODO: In Python 3.11, return Self
     @classmethod
