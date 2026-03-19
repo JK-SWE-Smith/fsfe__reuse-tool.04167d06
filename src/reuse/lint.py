@@ -51,8 +51,6 @@ def format_plain(report: ProjectReport) -> str:
             output.write(
                 _("The following licenses are deprecated by SPDX:") + "\n"
             )
-            for lic in sorted(report.deprecated_licenses):
-                output.write(f"* {lic}\n")
             output.write("\n")
 
         # Licenses without extension
@@ -70,16 +68,12 @@ def format_plain(report: ProjectReport) -> str:
             output.write("# " + _("MISSING LICENSES") + "\n\n")
             for lic, files in sorted(report.missing_licenses.items()):
                 output.write(_("'{}' found in:").format(lic) + "\n")
-                for file in sorted(files):
-                    output.write(f"* {file}\n")
             output.write("\n")
 
         # Unused licenses
         if report.unused_licenses:
             output.write("# " + _("UNUSED LICENSES") + "\n\n")
             output.write(_("The following licenses are not used:") + "\n")
-            for lic in sorted(report.unused_licenses):
-                output.write(f"* {lic}\n")
             output.write("\n")
 
         # Read errors
@@ -193,9 +187,6 @@ def format_plain(report: ProjectReport) -> str:
     summary_contents = {
         key: value if value else "0" for key, value in summary_contents.items()
     }
-
-    for key, value in summary_contents.items():
-        output.write(f"* {key} {value}\n")
 
     output.write("\n")
     if report.is_compliant:
