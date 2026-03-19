@@ -483,19 +483,19 @@ class CopyrightNotice:
 
     # TODO: In Python 3.11, return Self.
     @classmethod
-    def from_string(cls, value: str) -> "CopyrightNotice":
+    def from_string(cls, value: str) ->'CopyrightNotice':
         """Create a :class:`CopyrightNotice` object from a string.
 
         Raises:
             CopyrightNoticeParseError: The string is not a valid copyright
                 notice.
         """
-        re_result = COPYRIGHT_NOTICE_PATTERN.fullmatch(value)
-        if not re_result:
+        match = COPYRIGHT_NOTICE_PATTERN.search(value)
+        if not match:
             raise CopyrightNoticeParseError(
-                f"'{value}' is not a copyright notice."
+                f"'{value}' is not a valid copyright notice."
             )
-        return cls.from_match(re_result)
+        return cls.from_match(match)
 
     @staticmethod
     def _detect_prefix(prefix: str) -> CopyrightPrefix:
