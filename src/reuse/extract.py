@@ -482,31 +482,8 @@ def reuse_info_of_file(
     fp.seek(position)  # Reset position.
     encoding = detect_encoding(heuristics_chunk)
     filename = getattr(fp, "name", None)
-    if encoding is None:
-        if filename:
-            _LOGGER.info(
-                _(
-                    "'{path}' was detected as a binary file; not searching its"
-                    " contents for REUSE information."
-                ).format(path=filename)
-            )
-        return ReuseInfo()
 
     newline = detect_newline(heuristics_chunk, encoding=encoding)
-
-    if filename:
-        _LOGGER.debug(
-            _(
-                "extracting REUSE information from '{path}'"
-                " (encoding {encoding}, encoding module {module},"
-                " newline {newline})"
-            ).format(
-                path=filename,
-                encoding=repr(encoding),
-                module=repr(_get_encoding_module_name()),
-                newline=repr(newline),
-            )
-        )
     in_ignore_block = False
     reuse_infos: list[ReuseInfo] = []
     for chunk in _read_chunks(
