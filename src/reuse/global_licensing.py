@@ -386,22 +386,25 @@ class AnnotationsItem:
         return re.compile("|".join(translate(path) for path in self.paths))
 
     @classmethod
-    def from_dict(cls, values: dict[str, Any]) -> "AnnotationsItem":
+    def from_dict(cls, values: dict[str, Any]) ->'AnnotationsItem':
         """Create an :class:`AnnotationsItem` from a dictionary that uses the
         key-value pairs for an [[annotations]] table in REUSE.toml.
         """
         new_dict = {}
-        new_dict["paths"] = values.get(_TOML_KEYS["paths"])
-        precedence = values.get(_TOML_KEYS["precedence"])
-        if precedence is not None:
-            new_dict["precedence"] = precedence
-        new_dict["copyright_notices"] = values.get(
-            _TOML_KEYS["_copyright_notices"]
-        )
-        new_dict["spdx_expressions"] = values.get(
-            _TOML_KEYS["_spdx_expressions"]
-        )
-        return cls(**new_dict)  # type: ignore
+
+        # Map "path" (TOML) to "paths" (Python attribute)
+        new_dict["paths"] = values.get("path")
+
+        # "precedence" maps directly
+        new_dict["precedence"] = values.get("precedence")
+
+        # Map "SPDX-FileCopyrightText" (TOML) to "_copyright_notices" (Python attr)
+        new_dict["_copyright_notices"] = values.get("SPDX-FileCopyrightText")
+
+        # Map "SPDX-License-Identifier" (TOML) to "_spdx_expressions" (Python attr)
+        new_dict["_spdx_expressions"] = values.get("SPDX-License-Identifier")
+
+        return cls(**new_dict)
 
     def matches(self, path: str) -> bool:
         """Determine whether *path* matches any of the paths (or path globs) in
