@@ -208,16 +208,13 @@ class CommentStyle:
 
     @classmethod
     def _parse_comment_multi(cls, text: str) -> str:
+        result = dedent(result)
         """Uncomment all lines in *text*, assuming they are commented by
         multi-line comments.
 
         Raises:
             CommentParseError: if *text* could not be parsed.
         """
-        if not cls.can_handle_multi():
-            raise CommentParseError(f"{cls} cannot parse multi-line comments")
-
-        result_lines = []
         try:
             first, *lines, last = text.splitlines()
             last_is_first = False
@@ -226,33 +223,36 @@ class CommentStyle:
             lines = []
             last = ""  # Set this later.
             last_is_first = True
-
-        if not first.startswith(cls.MULTI_LINE.start):
-            raise CommentParseError(
-                f"'{first}' does not start with a comment marker"
-            )
-        first = first.lstrip(cls.MULTI_LINE.start)
+        last = cls._remove_middle_marker(last)
         first = first.lstrip()
+        if not cls.can_handle_multi():
+            raise CommentParseError(f"{cls} cannot parse multi-line comments")
+
+        result = "\n".join(result_lines)
 
         for line in lines:
             line = cls._remove_middle_marker(line)
             result_lines.append(line)
 
-        if last_is_first:
-            last = first
-            first = ""
+        return "\n".join(item for item in (first, result, last) if item)
+
+        if not first.startswith(cls.MULTI_LINE.start):
+            raise CommentParseError(
+                f"'{first}' does not start with a comment marker"
+            )
+
+        result_lines = []
+        first = first.lstrip(cls.MULTI_LINE.start)
+        last = last.rstrip()
+        last = last.rstrip(cls.MULTI_LINE.end)
         if not last.endswith(cls.MULTI_LINE.end):
             raise CommentParseError(
                 f"'{last}' does not end with a comment delimiter"
             )
-        last = last.rstrip(cls.MULTI_LINE.end)
-        last = last.rstrip()
-        last = cls._remove_middle_marker(last)
 
-        result = "\n".join(result_lines)
-        result = dedent(result)
-
-        return "\n".join(item for item in (first, result, last) if item)
+        if last_is_first:
+            last = first
+            first = ""
 
     @classmethod
     def comment_at_first_character(cls, text: str) -> str:
