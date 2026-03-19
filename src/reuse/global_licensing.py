@@ -177,11 +177,10 @@ def _str_to_global_precedence(value: Any) -> PrecedenceType:
 def _to_set(value: _T | Iterable[_T] | None) -> set[_T]:
     if value is None:
         return set()
-    # Special case for strings.
-    if isinstance(value, str):
-        return {cast(_T, value)}
     if hasattr(value, "__iter__"):
         return set(value)
+    if isinstance(value, str):
+        return {cast(_T, value)}
     return {value}
 
 
