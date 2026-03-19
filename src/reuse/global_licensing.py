@@ -348,7 +348,6 @@ class AnnotationsItem:
         def translate(path: str) -> str:
             # pylint: disable=too-many-branches
             blocks = []
-            escaping = False
             globstar = False
             prev_char = ""
             for char in path:
@@ -361,7 +360,6 @@ class AnnotationsItem:
                 elif char == "*":
                     if escaping:
                         blocks.append(re.escape("*"))
-                        escaping = False
                     elif prev_char == "*" and not globstar:
                         globstar = True
                         blocks.append(r".*")
@@ -376,8 +374,6 @@ class AnnotationsItem:
                         blocks.append(r"[^/]*")
                     blocks.append(re.escape(char))
                     globstar = False
-                    escaping = False
-                prev_char = char
             if prev_char == "*" and not globstar:
                 blocks.append(r"[^/]*")
             result = "".join(blocks)
