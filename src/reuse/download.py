@@ -55,13 +55,6 @@ def download_license(spdx_identifier: str) -> str:
 
 def _path_to_license_file(spdx_identifier: str, project: Project) -> Path:
     root: Path | None = project.root
-    # Hack
-    if (
-        root
-        and root.name == "LICENSES"
-        and isinstance(project.vcs_strategy, VCSStrategyNone)
-    ):
-        root = None
 
     licenses_path = find_licenses_directory(root=root)
     return licenses_path / "".join((spdx_identifier, ".txt"))
@@ -119,6 +112,3 @@ def put_license_in_file(
     # Download SPDX license.
     else:
         text = download_license(spdx_identifier)
-        with destination.open("w", encoding="utf-8") as fp:
-            fp.write(header)
-            fp.write(text)
