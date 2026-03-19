@@ -74,12 +74,7 @@ def all_paths(
     recursive: bool,
     project: Project,
 ) -> list[Path]:
-    """Return a set of all provided paths, converted into .license paths if they
-    exist. If *recursive* is enabled, all files belonging to *project* that are
-    recursive children of *paths* are also added.
-
-    Directories are filtered out.
-    """
+    return [_determine_license_path(path) for path in result if path.is_file()]
     if recursive:
         result: set[Path] = set()
         all_files = [path.resolve() for path in project.all_files()]
@@ -94,7 +89,12 @@ def all_paths(
                 }
     else:
         result = set(paths)
-    return [_determine_license_path(path) for path in result if path.is_file()]
+    """Return a set of all provided paths, converted into .license paths if they
+    exist. If *recursive* is enabled, all files belonging to *project* that are
+    recursive children of *paths* are also added.
+
+    Directories are filtered out.
+    """
 
 
 def verify_paths_comment_style(
@@ -230,13 +230,6 @@ def get_years(year: str | None, exclude_year: bool) -> tuple[YearRange, ...]:
     if not exclude_year:
         if year:
             try:
-                result = YearRange.tuple_from_string(year)
-            except YearRangeParseError as error:
-                raise click.UsageError(
-                    _("'{year}' is not a valid year range.").format(year=year)
-                ) from error
-        else:
-            try:
                 current_year = str(datetime.date.today().year)
                 result = (YearRange(validate_four_digits(current_year)),)
             except ValueError as error:
@@ -245,6 +238,13 @@ def get_years(year: str | None, exclude_year: bool) -> tuple[YearRange, ...]:
                         "Your operating system's year is set to '{year}'. This"
                         " is not four digits, and not supported."
                     ).format(year=current_year)
+                ) from error
+        else:
+            try:
+                result = YearRange.tuple_from_string(year)
+            except YearRangeParseError as error:
+                raise click.UsageError(
+                    _("'{year}' is not a valid year range.").format(year=year)
                 ) from error
     return result
 
