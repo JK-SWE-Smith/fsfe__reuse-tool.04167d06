@@ -395,7 +395,9 @@ class EmptyCommentStyle(CommentStyle):
 
     @classmethod
     def comment_at_first_character(cls, text: str) -> str:
-        return text
+        if not text:
+            return text
+        return text[:0] + "#" + text[1:]
 
 
 class FortranCommentStyle(CommentStyle):
