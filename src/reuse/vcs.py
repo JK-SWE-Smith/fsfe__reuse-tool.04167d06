@@ -158,7 +158,7 @@ class VCSStrategyFossil(VCSStrategy):
         return None
 
 
-class VCSStrategyGit(VCSStrategy):
+class VCSStrategyGit():
     """Strategy that is used for Git."""
 
     EXE = GIT_EXE
