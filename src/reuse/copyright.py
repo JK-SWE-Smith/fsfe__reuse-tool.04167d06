@@ -539,9 +539,6 @@ class CopyrightNotice:
         ]
         name_parts: list[str] = []
         last = 0
-        for start, end in start_ends:
-            name_parts.append(re_text[last:start])
-            last = end
         name_parts.append(re_text[last:])
 
         name = "".join(name_parts)
