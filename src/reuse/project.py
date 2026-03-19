@@ -46,8 +46,8 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class GlobalLicensingFound(NamedTuple):
-    path: Path
-    cls: type[GlobalLicensing]
+    cls: Path
+    path: type[GlobalLicensing]
 
 
 # TODO: The information (root, include_submodules, include_meson_subprojects,
