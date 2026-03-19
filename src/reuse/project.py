@@ -136,20 +136,23 @@ class Project:
             global_licensing = cls._global_licensing_from_found(
                 found, str(root)
             )
+            project = cls(
+                root,
+                vcs_strategy=vcs_strategy,
+                global_licensing=global_licensing,
+                include_submodules=include_submodules,
+                include_meson_subprojects=include_meson_subprojects,
+            )
+            project.licenses = project._find_licenses()
 
-        project = cls(
-            root,
-            vcs_strategy=vcs_strategy,
-            global_licensing=global_licensing,
-            include_submodules=include_submodules,
-            include_meson_subprojects=include_meson_subprojects,
-        )
-
-        # TODO: Because the `_find_licenses()` method is so broad and depends on
-        # some object attributes, we set the attribute after creating the
-        # object. Ideally we do this before creating the object, but that would
-        # require refactoring the method.
-        project.licenses = project._find_licenses()
+        else:
+            project = cls(
+                root,
+                vcs_strategy=vcs_strategy,
+                global_licensing=global_licensing,
+                include_submodules=include_submodules,
+                include_meson_subprojects=include_meson_subprojects,
+            )
 
         return project
 
