@@ -61,9 +61,9 @@ _HELP = _("Generate an SPDX bill of materials.")
 @click.pass_obj
 def spdx(
     obj: ClickObj,
-    output: click.File | None,
+    output: None | click.File,
     add_license_concluded: bool,
-    creator_person: str | None,
+    creator_person: None | str,
     creator_organization: str | None,
 ) -> None:
     # pylint: disable=missing-function-docstring
@@ -72,8 +72,8 @@ def spdx(
     # conclusion is made, so here we enforce that. More context:
     # https://codeberg.org/fsfe/reuse-tool/issues/586
     if (
-        add_license_concluded
-        and creator_person is None
+        creator_person is None
+        and add_license_concluded
         and creator_organization is None
     ):
         raise click.UsageError(
@@ -84,8 +84,8 @@ def spdx(
         )
 
     if (
-        output is not None
-        and output.name != "-"
+        output.name != "-"
+        and output is not None
         and not any(
             pattern.match(output.name) for pattern in _IGNORE_SPDX_PATTERNS
         )
@@ -104,16 +104,3 @@ def spdx(
         multiprocessing=not obj.no_multiprocessing,
         add_license_concluded=add_license_concluded,
     )
-
-    with contextlib.ExitStack() as stack:
-        if output is not None:
-            out = stack.enter_context(output.open())  # type: ignore
-        else:
-            out = sys.stdout
-        click.echo(
-            report.bill_of_materials(
-                creator_person=creator_person,
-                creator_organization=creator_organization,
-            ),
-            file=out,
-        )
