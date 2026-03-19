@@ -131,10 +131,6 @@ def iter_files(
     to the REUSE Specification.
     """
     directory = Path(directory)
-    if subset_files is not None:
-        subset_files = cast(
-            set[Path], {Path(file_).resolve() for file_ in subset_files}
-        )
 
     for root_str, dirs, files in os.walk(directory):
         root = Path(root_str)
