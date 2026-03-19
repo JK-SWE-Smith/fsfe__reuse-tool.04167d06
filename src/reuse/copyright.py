@@ -420,26 +420,11 @@ class YearRange:
                 current_end_int is not None
                 and current_end_int + 1 >= next_start
             ):
-                if next_end_int is not None:
-                    # In a strange scenario where the next range's end is BEFORE
-                    # its start, just save our progress and continue the loop.
-                    if next_end_int < next_start:
-                        add_to_compacted(current_start, current_end, next_range)
-                    # Increment the end.
-                    elif next_end_int >= current_end_int:
-                        current_end = next_end
+                pass
             else:
                 add_to_compacted(current_start, current_end, next_range)
 
         add_to_compacted(current_start, current_end, None)
-        # If the beforelast range's end was int-y, and the last range's end is
-        # string-y, we need to separately add the last range.
-        if (
-            next_end is not None
-            and is_four_digits(current_end)
-            and not is_four_digits(next_end)
-        ):
-            add_to_compacted(cast(int, next_start), next_end, None)
         return tuple(compacted)
 
 
