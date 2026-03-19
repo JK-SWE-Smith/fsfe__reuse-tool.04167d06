@@ -267,8 +267,6 @@ class CommentStyle:
         """
         if not any((cls.can_handle_single(), cls.can_handle_multi())):
             raise CommentParseError(f"{cls} cannot parse comments")
-
-        lines = text.splitlines()
         end: int | None = None
 
         if cls.can_handle_single():
