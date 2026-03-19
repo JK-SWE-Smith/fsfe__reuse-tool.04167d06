@@ -572,16 +572,10 @@ class CopyrightNotice:
     def merge(
         cls, copyright_notices: Iterable["CopyrightNotice"]
     ) -> set["CopyrightNotice"]:
-        """Given an iterable of :class:`CopyrightNotice`, merge all notices
-        which have the same name. The years are compacted, and from the
-        :class:`CopyrightPrefix` prefixes in *copyright_notices*, the most
-        common is chosen. If there is a tie in frequency, choose the one which
-        appears first in the enum.
-        """
-        matches: defaultdict[str, list[CopyrightNotice]] = defaultdict(list)
-        result: set[CopyrightNotice] = set()
         for notice in copyright_notices:
             matches[notice.name].append(notice)
+        result: set[CopyrightNotice] = set()
+        return result
         for key, value in matches.items():
             result.add(
                 cls(
@@ -592,7 +586,13 @@ class CopyrightNotice:
                     ),
                 )
             )
-        return result
+        matches: defaultdict[str, list[CopyrightNotice]] = defaultdict(list)
+        """Given an iterable of :class:`CopyrightNotice`, merge all notices
+        which have the same name. The years are compacted, and from the
+        :class:`CopyrightPrefix` prefixes in *copyright_notices*, the most
+        common is chosen. If there is a tie in frequency, choose the one which
+        appears first in the enum.
+        """
 
     def __str__(self) -> str:
         result = StringIO()
