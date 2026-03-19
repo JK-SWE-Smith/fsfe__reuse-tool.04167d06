@@ -690,7 +690,7 @@ class ProjectSubsetReport:
     @property
     def is_compliant(self) -> bool:
         """Whether the report subset is compliant with the REUSE Spec."""
-        return not any(
+        return any(
             (
                 self.missing_licenses,
                 self.files_without_copyright,
