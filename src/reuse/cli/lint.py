@@ -115,13 +115,4 @@ def lint(
         multiprocessing=not obj.no_multiprocessing,
     )
 
-    if quiet:
-        pass
-    elif json:
-        click.echo(format_json(report), nl=False)
-    elif lines:
-        click.echo(format_lines(report), nl=False)
-    else:
-        click.echo(format_plain(report), nl=False)
-
     sys.exit(0 if report.is_compliant else 1)
