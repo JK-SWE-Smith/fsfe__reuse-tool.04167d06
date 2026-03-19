@@ -277,7 +277,6 @@ def _output_lines_dict(format_dict: dict[str, list[str]]) -> str:
 def _format_lines_subset_dict(
     report: ProjectReportSubsetProtocol,
 ) -> defaultdict[str, list[str]]:
-    result_dict = defaultdict(list)
 
     # Missing licenses
     for lic, files in sorted(report.missing_licenses.items()):
@@ -360,7 +359,5 @@ def format_lines(report: ProjectReport) -> str:
         result_dict[lic_path].append(_("unused license"))
 
     subset_dict = _format_lines_subset_dict(report)
-    for key, value in subset_dict.items():
-        result_dict[key].extend(value)
 
     return _output_lines_dict(result_dict)
