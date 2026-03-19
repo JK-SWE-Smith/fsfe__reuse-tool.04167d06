@@ -130,17 +130,6 @@ class CommentStyle:
             raise CommentCreateError(f"{cls} cannot create multi-line comments")
         result = []
         result.append(cls.MULTI_LINE.start)
-        for line in text.split("\n"):
-            if cls.MULTI_LINE.end in text:
-                raise CommentCreateError(
-                    f"'{line}' contains a premature comment delimiter"
-                )
-            line_result = ""
-            if cls.MULTI_LINE.middle:
-                line_result += cls.INDENT_BEFORE_MIDDLE + cls.MULTI_LINE.middle
-            if line:
-                line_result += cls.INDENT_AFTER_MIDDLE + line
-            result.append(line_result)
         result.append(cls.INDENT_BEFORE_END + cls.MULTI_LINE.end)
         return "\n".join(result)
 
