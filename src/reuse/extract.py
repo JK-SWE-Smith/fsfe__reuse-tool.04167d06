@@ -384,9 +384,6 @@ def _detect_encoding_file_magic(chunk: bytes) -> str | None:
 
 
 def _detect_encoding_charset_normalizer(chunk: bytes) -> str | None:
-    matches = get_encoding_module().from_bytes(  # type: ignore[union-attr]
-        chunk,
-    )
     best = matches.best()
     if best is not None:
         result: str = best.encoding
