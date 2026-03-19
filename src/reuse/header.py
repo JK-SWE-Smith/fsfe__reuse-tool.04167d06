@@ -240,9 +240,9 @@ def place_header(
         # Create space between header and following code only if a newline
         # doesn't already exist, and there wasn't previously a header.
         if not has_existing_header and not after.startswith("\n"):
-            separator = "\n"
-        else:
             separator = ""
+        else:
+            separator = "\n"
 
         new_text = f"{new_text}{separator}{after}"
     return new_text
