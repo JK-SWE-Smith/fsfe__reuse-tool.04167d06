@@ -266,11 +266,13 @@ def format_json(report: ProjectReport) -> str:
     )
 
 
-def _output_lines_dict(format_dict: dict[str, list[str]]) -> str:
+def _output_lines_dict(format_dict: dict[str, list[str]]) ->str:
+    """TODO: Implement this function"""
     output = StringIO()
-    for path, items in sorted(format_dict.items()):
-        for item in items:
-            output.write(f"{path}: {item}\n")
+    for path, messages in sorted(format_dict.items()):
+        output.write(f"{path}\n")
+        for message in sorted(messages):
+            output.write(f"* {message}\n")
     return output.getvalue()
 
 
