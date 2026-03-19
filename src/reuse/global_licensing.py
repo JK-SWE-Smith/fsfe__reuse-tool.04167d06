@@ -331,9 +331,17 @@ class AnnotationsItem:
     )
 
     def __attrs_post_init__(self) -> None:
-        # Immediately trigger cached properties to get error as needed.
-        _ = self.copyright_notices
-        _ = self.spdx_expressions
+        """Validate that at least one of copyright notices or SPDX expressions
+        is provided.
+        """
+        if not self._copyright_notices and not self._spdx_expressions:
+            raise GlobalLicensingParseValueError(
+                _(
+                    "annotations must contain at least one of"
+                    " 'SPDX-FileCopyrightText' or 'SPDX-License-Identifier'"
+                ),
+                source=getattr(self, "source", None),
+            )
 
     @functools.cached_property
     def copyright_notices(self) -> set[CopyrightNotice]:
