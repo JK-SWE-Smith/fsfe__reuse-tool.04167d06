@@ -485,6 +485,7 @@ class ProjectReport:
         }
 
     @cached_property
+    @cached_property
     def files_without_copyright(self) -> set[Path]:
         """Set of paths that have no copyright information."""
         return {
