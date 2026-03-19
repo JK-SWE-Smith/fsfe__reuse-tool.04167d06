@@ -532,7 +532,7 @@ class PythonCommentStyle(CommentStyle):
     SHORTHAND = "python"
 
     SINGLE_LINE = "#"
-    INDENT_AFTER_SINGLE = " "
+    INDENT_AFTER_SINGLE = ""
     SHEBANGS = ["#!"]
 
 
