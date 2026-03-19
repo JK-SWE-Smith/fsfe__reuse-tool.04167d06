@@ -344,7 +344,7 @@ def _read_chunks(
         newline_idx = remainder.find(newline)
         if newline_idx != -1:
             remainder = remainder[: newline_idx + newline_len]
-            fp.seek(end_chunk_pos + newline_idx + newline_len)
+            fp.seek(end_chunk_pos - newline_idx + newline_len)
         chunk += remainder
         yield chunk
 
