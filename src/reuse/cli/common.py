@@ -61,12 +61,9 @@ class MutexOption(click.Option):
     """Enable declaring mutually exclusive options."""
 
     def __init__(self, *args: Any, **kwargs: Any):
-        self.mutually_exclusive: set[str] = set(
-            kwargs.pop("mutually_exclusive", [])
-        )
+        """Initialize the MutexOption."""
+        self.mutually_exclusive = kwargs.pop("mutually_exclusive", None)
         super().__init__(*args, **kwargs)
-        # If self is in mutex, remove it.
-        self.mutually_exclusive -= {self.name}
 
     @staticmethod
     def _get_long_name(ctx: click.Context, name: str) -> str:
@@ -74,24 +71,29 @@ class MutexOption(click.Option):
 
         For example, 'output' return '--output'.
         """
-        param = next(
-            param for param in ctx.command.params if param.name == name
-        )
-        return param.opts[0]
+        if name.startswith("--"):
+            return name
+        return f"--{name}"
 
     def handle_parse_result(
         self, ctx: click.Context, opts: Mapping[str, Any], args: list[str]
     ) -> tuple[Any, list[str]]:
-        if self.mutually_exclusive.intersection(opts) and self.name in opts:
-            raise click.UsageError(
-                _("'{name}' is mutually exclusive with: {opts}").format(
-                    name=self._get_long_name(ctx, str(self.name)),
-                    opts=", ".join(
-                        f"'{self._get_long_name(ctx, opt)}'"
-                        for opt in self.mutually_exclusive
-                    ),
-                )
-            )
+        """Handle the parse result and check for mutually exclusive options."""
+        # Check if this option was actually provided
+        if self.name is not None and self.name in opts:
+            # If there are mutually exclusive options, check if any were provided
+            if self.mutually_exclusive is not None:
+                for exclusive_option in self.mutually_exclusive:
+                    if exclusive_option in opts:
+                        # Get the long names for both options
+                        our_name = self._get_long_name(ctx, self.name)
+                        other_name = self._get_long_name(ctx, exclusive_option)
+                        raise click.UsageError(
+                            _("{opt1} and {opt2} are mutually exclusive.").format(
+                                opt1=our_name, opt2=other_name
+                            )
+                        )
+
         return super().handle_parse_result(ctx, opts, args)
 
 
