@@ -366,16 +366,16 @@ class AnnotationsItem:
                         globstar = True
                         blocks.append(r".*")
                 elif char == "/":
-                    if not globstar:
-                        if prev_char == "*":
-                            blocks.append("[^/]*")
-                        blocks.append("/")
-                    escaping = False
-                else:
                     if prev_char == "*" and not globstar:
                         blocks.append(r"[^/]*")
                     blocks.append(re.escape(char))
                     globstar = False
+                    escaping = False
+                else:
+                    if not globstar:
+                        if prev_char == "*":
+                            blocks.append("[^/]*")
+                        blocks.append("/")
                     escaping = False
                 prev_char = char
             if prev_char == "*" and not globstar:
