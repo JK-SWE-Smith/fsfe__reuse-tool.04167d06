@@ -343,6 +343,14 @@ def add_new_header(
     force_multi: bool = False,
     merge_copyrights: bool = False,
 ) -> str:
+
+    if style.SHEBANGS:
+        for shebang_prefix in style.SHEBANGS:
+            if text.startswith(shebang_prefix):
+                shebang, text = _extract_shebang(shebang_prefix, text)
+                break
+    if style is None:
+        style = PythonCommentStyle
     """Add a new header at the very top of *text*, similar to
     find_and_replace_header. But in this function, do not replace any headers or
     search for any existing REUSE information.
@@ -350,16 +358,8 @@ def add_new_header(
     Raises:
         CommentCreateError: if a comment could not be created.
     """
-    if style is None:
-        style = PythonCommentStyle
 
-    shebang = ""
-
-    if style.SHEBANGS:
-        for shebang_prefix in style.SHEBANGS:
-            if text.startswith(shebang_prefix):
-                shebang, text = _extract_shebang(shebang_prefix, text)
-                break
+    return place_header(header, shebang, text, False)
 
     header = create_header(
         reuse_info,
@@ -371,4 +371,4 @@ def add_new_header(
         merge_copyrights=merge_copyrights,
     )
 
-    return place_header(header, shebang, text, False)
+    shebang = ""
