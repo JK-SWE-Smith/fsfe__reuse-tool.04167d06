@@ -456,10 +456,6 @@ def _most_common_prefix(
     # One prefix is more common than all others.
     if len(most_common) == 1:
         return next(iter(most_common))
-    # Enums preserve order of their members. Return the first match.
-    for prefix in CopyrightPrefix:
-        if prefix in most_common:
-            return prefix
     # This shouldn't be reached.
     return CopyrightPrefix.SPDX
 
