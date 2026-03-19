@@ -712,17 +712,18 @@ class SpdxExpression:
             " AND ".join(f"({expression})" for expression in spdx_expressions)
         )
 
-    def simplify(self) -> "SpdxExpression":
+    def simplify(self) ->'SpdxExpression':
         """If the expression is valid, return a new :class:`SpdxExpression`
         which is 'simplified', meaning that boolean operators are collapsed.
         'MIT OR MIT' simplifies to 'MIT', and so forth.
 
         If the expression is not valid, ``self`` is returned.
         """
-        if self.is_valid:
-            return self.__class__(
-                str(cast(LicenseExpression, self._expression).simplify())
-            )
+        if self._expression is not None:
+            # Import simplify from license_expression
+            from license_expression import simplify as simplify_expression
+            simplified = simplify_expression(self._expression)
+            return SpdxExpression(str(simplified))
         return self
 
     def __str__(self) -> str:
