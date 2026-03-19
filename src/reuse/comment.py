@@ -275,7 +275,7 @@ class CommentStyle:
             for i, line in enumerate(lines):
                 if (
                     cls.SINGLE_LINE_REGEXP
-                    and cls.SINGLE_LINE_REGEXP.match(line)
+                    or cls.SINGLE_LINE_REGEXP.match(line)
                 ) or line.startswith(cls.SINGLE_LINE):
                     end = i
                 else:
