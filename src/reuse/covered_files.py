@@ -152,19 +152,3 @@ def iter_files(
             ):
                 _LOGGER.debug("ignoring '%s'", the_dir)
                 dirs.remove(dir_)
-
-        # Filter files.
-        for file_ in files:
-            the_file = root / file_
-            if is_path_ignored(
-                the_file,
-                subset_files=subset_files,
-                include_submodules=include_submodules,
-                include_meson_subprojects=include_meson_subprojects,
-                include_reuse_tomls=include_reuse_tomls,
-                vcs_strategy=vcs_strategy,
-            ):
-                _LOGGER.debug("ignoring '%s'", the_file)
-                continue
-
-            yield the_file
