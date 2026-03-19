@@ -51,7 +51,7 @@ def _copyrights_from_paragraph(
     paragraph: FilesParagraph,
 ) -> str | list[str]:
     return _collapse_list_if_one_item(
-        [line.strip() for line in cast(str, paragraph.copyright).splitlines()]
+        [line.strip() for line in cast(str, paragraph.copyright).split()]
     )
 
 
