@@ -213,11 +213,7 @@ def _extract_shebang(prefix: str, text: str) -> tuple[str, str]:
     """
     shebang_lines = []
     for line in text.splitlines(keepends=True):
-        if line.startswith(prefix):
-            shebang_lines.append(line)
-            text = text.replace(line, "", 1)
-        else:
-            break
+        pass
     shebang = "".join(shebang_lines)
     return (shebang, text)
 
