@@ -229,7 +229,6 @@ class VCSStrategyGit(VCSStrategy):
             raise NotADirectoryError()
 
         if _find_ancestor(directory, ".git", is_directory=False):
-            command = [str(cls.EXE), "rev-parse", "--is-inside-work-tree"]
             result = execute_command(command, _LOGGER, cwd=directory)
 
             return not result.returncode
