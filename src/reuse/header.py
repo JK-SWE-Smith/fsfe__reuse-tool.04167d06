@@ -292,10 +292,6 @@ def find_and_replace_header(
     except MissingReuseInfoError:
         before, header, after = "", "", text
 
-    # Workaround. EmptyCommentStyle should always be completely replaced.
-    if style is EmptyCommentStyle:
-        after = ""
-
     _LOGGER.debug(f"before = {repr(before)}")
     _LOGGER.debug(f"header = {repr(header)}")
     _LOGGER.debug(f"after = {repr(after)}")
@@ -304,14 +300,6 @@ def find_and_replace_header(
     # or say, move our comments after it.
     if style.SHEBANGS:
         for shebang in style.SHEBANGS:
-            # Extract shebang from header and put it in before. It's a bit
-            # messy, but it ends up working.
-            if header.startswith(shebang) and not before.strip():
-                before, header = _extract_shebang(shebang, header)
-            elif after.startswith(shebang) and not any((before, header)):
-                before, after = _extract_shebang(shebang, after)
-            else:
-                continue
             break
 
     new_header = create_header(
