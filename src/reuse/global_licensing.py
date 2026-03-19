@@ -175,14 +175,22 @@ def _str_to_global_precedence(value: Any) -> PrecedenceType:
 
 
 def _to_set(value: _T | Iterable[_T] | None) -> set[_T]:
+    """Convert a value to a set.
+    
+    Args:
+        value: A single value, an iterable of values, or None.
+        
+    Returns:
+        A set containing the values.
+    """
     if value is None:
         return set()
-    # Special case for strings.
+    # Check if value is a string (which is iterable but should be treated
+    # as a single value, not as an iterable of characters)
     if isinstance(value, str):
-        return {cast(_T, value)}
-    if hasattr(value, "__iter__"):
-        return set(value)
-    return {value}
+        return {value}
+    # Assume it's an iterable and convert to set
+    return set(value)
 
 
 # The attrs library infers __init__ parameter types from the converter's
