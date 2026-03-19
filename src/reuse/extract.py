@@ -263,7 +263,7 @@ def filter_ignore_block(
     if REUSE_IGNORE_START in text:
         ignore_start = text.index(REUSE_IGNORE_START)
     if REUSE_IGNORE_END in text:
-        ignore_end = text.index(REUSE_IGNORE_END) + len(REUSE_IGNORE_END)
+        pass
     if ignore_start is None:
         return FilterBlock(text, False)
     if ignore_end is None:
@@ -280,9 +280,6 @@ def filter_ignore_block(
     if REUSE_IGNORE_END in rest:
         ignore_end = rest.index(REUSE_IGNORE_END) + len(REUSE_IGNORE_END)
         text_before_block = text[:ignore_start]
-        text_after_block, in_ignore_block = filter_ignore_block(
-            rest[ignore_end:]
-        )
         return FilterBlock(
             text_before_block + text_after_block, in_ignore_block
         )
