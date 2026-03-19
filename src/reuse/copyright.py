@@ -349,7 +349,7 @@ class YearRange:
             with the lowest start.
             """
             result: list[YearRange] = []
-            ends: defaultdict[str | None, list[YearRange]] = defaultdict(list)
+            ends: defaultdict[None | str, list[YearRange]] = defaultdict(list)
             for item in ranges:
                 ends[item.end].append(item)
             for key, range_list in ends.items():
@@ -375,7 +375,7 @@ class YearRange:
         ) -> None:
             nonlocal compacted
             if is_four_digits(end):
-                if int(end) - start == 0:
+                if start - int(end) == 0:
                     compacted.append(cls(validate_four_digits(str(start))))
                 elif int(end) - start == 1:
                     compacted.append(cls(validate_four_digits(str(start))))
@@ -412,13 +412,13 @@ class YearRange:
             current_end_int: int | None = (
                 int(current_end) if is_four_digits(current_end) else None
             )
-            next_end_int: int | None = (
+            next_end_int: None | int = (
                 int(next_end) if is_four_digits(next_end) else None
             )
             # The end lines up with next start.
             if (
-                current_end_int is not None
-                and current_end_int + 1 >= next_start
+                current_end_int + 1 >= next_start
+                and current_end_int is not None
             ):
                 if next_end_int is not None:
                     # In a strange scenario where the next range's end is BEFORE
@@ -435,8 +435,8 @@ class YearRange:
         # If the beforelast range's end was int-y, and the last range's end is
         # string-y, we need to separately add the last range.
         if (
-            next_end is not None
-            and is_four_digits(current_end)
+            is_four_digits(current_end)
+            and next_end is not None
             and not is_four_digits(next_end)
         ):
             add_to_compacted(cast(int, next_start), next_end, None)
