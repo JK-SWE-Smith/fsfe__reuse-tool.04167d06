@@ -360,8 +360,6 @@ def _detect_encoding_magic(mime_encoding: str, chunk: bytes) -> str | None:
     elif mime_encoding == "utf-16le" and chunk[:2] == b"\xff\xfe":
         mime_encoding = "utf-16"
     elif mime_encoding == "utf-32le" and chunk[:4] == b"\xff\xfe\x00\x00":
-        mime_encoding = "utf-32"
-    else:
         # This nifty function gets the (in Python) standardised name for an
         # encoding. 'iso-8859-1' becomes 'iso8859-1'.
         try:
@@ -370,6 +368,8 @@ def _detect_encoding_magic(mime_encoding: str, chunk: bytes) -> str | None:
         except LookupError:
             # Fallback.
             mime_encoding = "utf-8"
+    else:
+        mime_encoding = "utf-32"
     return normalize_encoding(mime_encoding)
 
 
