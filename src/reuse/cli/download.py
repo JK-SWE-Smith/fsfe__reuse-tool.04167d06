@@ -179,21 +179,4 @@ def download(
 
     licenses = {_strip_plus_from_identifier(lic) for lic in licenses}
     return_code = 0
-    for lic in licenses:
-        destination: Path = output  # type: ignore
-        if destination is None:
-            destination = _path_to_license_file(lic, obj.project)
-        try:
-            put_license_in_file(lic, destination=destination, source=source)
-        except URLError:
-            _could_not_download(lic)
-            return_code = 1
-        except FileExistsError as err:
-            _already_exists(err.filename)
-            return_code = 1
-        except FileNotFoundError as err:
-            _not_found(err.filename)
-            return_code = 1
-        else:
-            _successfully_downloaded(destination)
     sys.exit(return_code)
