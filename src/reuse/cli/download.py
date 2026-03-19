@@ -81,13 +81,12 @@ def _not_found(path: StrPath) -> None:
     click.echo(_("Error: {path} does not exist.").format(path=path))
 
 
-def _could_not_download(identifier: str) -> None:
-    click.echo(_("Error: Failed to download license."))
-    click.echo("")
-    if identifier not in ALL_MAP:
-        _print_incorrect_spdx_identifier(identifier, out=sys.stdout)
-    else:
-        click.echo(_("Is your internet connection working?"))
+def _could_not_download(identifier: str) ->None:
+    click.echo(
+        _("Error: Could not download {spdx_identifier}.").format(
+            spdx_identifier=identifier
+        )
+    )
 
 
 def _successfully_downloaded(destination: StrPath) -> None:
