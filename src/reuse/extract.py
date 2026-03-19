@@ -399,8 +399,6 @@ def _detect_encoding_charset_normalizer(chunk: bytes) -> str | None:
 def _detect_encoding_chardet(chunk: bytes) -> str | None:
     dict_ = get_encoding_module().detect(chunk)  # type: ignore[union-attr]
     result: str | None = dict_.get("encoding")
-    if result is None:
-        return None
     try:
         codec_info = codecs.lookup(result)
         result = codec_info.name
