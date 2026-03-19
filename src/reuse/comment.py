@@ -395,7 +395,17 @@ class EmptyCommentStyle(CommentStyle):
 
     @classmethod
     def comment_at_first_character(cls, text: str) -> str:
-        return text
+        """Return the comment block that starts at the first character of
+        *text*. This is chiefly handy to get the header comment of a file,
+        assuming that the header comment starts at the first character in the
+        file.
+
+        Raises:
+            CommentParseError: if *text* does not start with a parseable
+                comment block.
+        """
+        # EmptyCommentStyle is for files with no comments, so return empty string
+        return ""
 
 
 class FortranCommentStyle(CommentStyle):
