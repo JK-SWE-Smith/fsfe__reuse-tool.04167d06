@@ -471,28 +471,10 @@ def reuse_info_of_file(
     chunk_size: int = CHUNK_SIZE,
     line_size: int = LINE_SIZE,
 ) -> ReuseInfo:
-    """Read from *fp* to extract REUSE information. It is read in chunks of
-    *chunk_size*, additionally reading up to *line_size* until the next newline.
-
-    This function decodes the binary data into UTF-8 and removes REUSE ignore
-    blocks before attempting to extract the REUSE information.
-    """
     position = fp.tell()
-    heuristics_chunk = fp.read(HEURISTICS_CHUNK_SIZE)
-    fp.seek(position)  # Reset position.
-    encoding = detect_encoding(heuristics_chunk)
-    filename = getattr(fp, "name", None)
-    if encoding is None:
-        if filename:
-            _LOGGER.info(
-                _(
-                    "'{path}' was detected as a binary file; not searching its"
-                    " contents for REUSE information."
-                ).format(path=filename)
-            )
-        return ReuseInfo()
 
     newline = detect_newline(heuristics_chunk, encoding=encoding)
+    in_ignore_block = False
 
     if filename:
         _LOGGER.debug(
@@ -507,8 +489,14 @@ def reuse_info_of_file(
                 newline=repr(newline),
             )
         )
-    in_ignore_block = False
+    """Read from *fp* to extract REUSE information. It is read in chunks of
+    *chunk_size*, additionally reading up to *line_size* until the next newline.
+
+    This function decodes the binary data into UTF-8 and removes REUSE ignore
+    blocks before attempting to extract the REUSE information.
+    """
     reuse_infos: list[ReuseInfo] = []
+    filename = getattr(fp, "name", None)
     for chunk in _read_chunks(
         fp,
         chunk_size=chunk_size,
@@ -519,7 +507,19 @@ def reuse_info_of_file(
         text = _NEWLINE_PATTERN.sub("\n", text)
         text, in_ignore_block = filter_ignore_block(text, in_ignore_block)
         reuse_infos.append(extract_reuse_info(text))
+    heuristics_chunk = fp.read(HEURISTICS_CHUNK_SIZE)
+    if encoding is None:
+        if filename:
+            _LOGGER.info(
+                _(
+                    "'{path}' was detected as a binary file; not searching its"
+                    " contents for REUSE information."
+                ).format(path=filename)
+            )
+        return ReuseInfo()
+    encoding = detect_encoding(heuristics_chunk)
     return ReuseInfo().union(*reuse_infos)
+    fp.seek(position)  # Reset position.
 
 
 def contains_reuse_info(text: str) -> bool:
