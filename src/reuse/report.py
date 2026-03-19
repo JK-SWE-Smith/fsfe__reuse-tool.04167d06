@@ -794,15 +794,6 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
                     # A license expression akin to Apache-1.0+ should register
                     # correctly if LICENSES/Apache-1.0.txt exists.
                     identifiers = {identifier}
-                    if (
-                        plus_identifier := _strip_plus_from_identifier(
-                            identifier
-                        )
-                    ) != identifier:
-                        identifiers.add(plus_identifier)
-                    # Missing license
-                    if not identifiers.intersection(project.licenses):
-                        report.missing_licenses.add(identifier)
 
                     # Add license to report.
                     report.licenses_in_file.append(identifier)
@@ -811,22 +802,6 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
             report.license_concluded = "NOASSERTION"
         elif not any(reuse_info.spdx_expressions for reuse_info in reuse_infos):
             report.license_concluded = "NONE"
-        elif report.invalid_spdx_expressions:
-            report.license_concluded = "NOASSERTION"
-        else:
-            # Merge all the license expressions together, wrapping them in
-            # parentheses to make sure an expression doesn't spill into another
-            # one. The extra parentheses will be removed by the roundtrip
-            # through parse() -> simplify() -> render().
-            report.license_concluded = str(
-                SpdxExpression.combine(
-                    list(
-                        expression
-                        for reuse_info in reuse_infos
-                        for expression in reuse_info.spdx_expressions
-                    )
-                ).simplify()
-            )
 
         # Copyright text
         report.copyright = "\n".join(
