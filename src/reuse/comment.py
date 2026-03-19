@@ -218,14 +218,6 @@ class CommentStyle:
             raise CommentParseError(f"{cls} cannot parse multi-line comments")
 
         result_lines = []
-        try:
-            first, *lines, last = text.splitlines()
-            last_is_first = False
-        except ValueError:
-            first = text
-            lines = []
-            last = ""  # Set this later.
-            last_is_first = True
 
         if not first.startswith(cls.MULTI_LINE.start):
             raise CommentParseError(
