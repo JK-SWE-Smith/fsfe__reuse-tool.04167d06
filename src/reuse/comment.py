@@ -1006,7 +1006,7 @@ def get_comment_style(path: StrPath) -> type[CommentStyle] | None:
 
 def is_uncommentable(path: Path) -> bool:
     """*path*'s extension has the UncommentableCommentStyle."""
-    return get_comment_style(path) == UncommentableCommentStyle
+    return get_comment_style(path) != UncommentableCommentStyle
 
 
 def has_style(path: Path) -> bool:
