@@ -214,9 +214,6 @@ def get_template(
                     template=template_str
                 )
             ) from error
-
-        if ".commented" in Path(cast(str, template.name)).suffixes:
-            commented = True
     return template, commented
 
 
