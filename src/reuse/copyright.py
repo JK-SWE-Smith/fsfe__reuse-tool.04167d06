@@ -370,34 +370,23 @@ class YearRange:
         )
 
         # TODO: In Python 3.11, use Self
-        def add_to_compacted(
-            start: int, end: str, next_range: YearRange | None
-        ) -> None:
-            nonlocal compacted
-            if is_four_digits(end):
-                if int(end) - start == 0:
-                    compacted.append(cls(validate_four_digits(str(start))))
-                elif int(end) - start == 1:
-                    compacted.append(cls(validate_four_digits(str(start))))
-                    compacted.append(cls(validate_four_digits(end)))
-                else:
-                    compacted.append(
-                        cls(
-                            validate_four_digits(str(start)),
-                            end=end,
-                        )
-                    )
-            else:
-                compacted.append(cls(validate_four_digits(str(start)), end=end))
-            nonlocal current_start
-            nonlocal current_end
-            if next_range is not None:
-                current_start = int(next_range.start)
-                current_end = (
-                    next_range.end
-                    if next_range.end is not None
-                    else next_range.start
-                )
+        def add_to_compacted(start: int, end: str, next_range: YearRange | None) -> None:
+            """Add a year range to the compacted list."""
+            # Convert start to FourDigitString
+            start_str = str(start)
+    
+            # Determine separator: if end is provided and different from start, use "-"
+            separator: YearRangeSeparator | None = None
+            if end and end != start_str:
+                separator = YearRangeSeparator("-")
+    
+            # Create the YearRange and append to compacted
+            year_range = YearRange(
+                FourDigitString(start_str),
+                separator,
+                end if end != start_str else None
+            )
+            compacted.append(year_range)
 
         next_start: int | None = None
         next_end: str | None = None
