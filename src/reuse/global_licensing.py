@@ -277,31 +277,70 @@ class ReuseDep5(GlobalLicensing):
                 str(error), source=str(path)
             ) from error
 
-    def reuse_info_of(
-        self, path: StrPath
-    ) -> dict[PrecedenceType, list[ReuseInfo]]:
-        path = PurePath(path).as_posix()
-        result = self.dep5_copyright.find_files_paragraph(path)
+    def reuse_info_of(self, path: StrPath) -> dict[PrecedenceType, list[ReuseInfo]]:
+        """Find the REUSE information of *path* defined in the dep5 file.
+        The path must be relative to the root of a
+        :class:`reuse.project.Project`.
+        """
+        path_str = PurePath(path).as_posix()
+    
+        # The dep5_copyright.files contains entries with path patterns
+        # Each entry has 'path', 'copyright', and 'license' attributes
+        for file_entry in self.dep5_copyright.files:
+            # Check if the path matches the file pattern
+            # The path in debian/copyright can be a glob pattern
+            if self._path_matches(file_entry.path, path_str):
+                copyright_notices = set()
+                spdx_expressions = set()
+            
+                # Handle copyright notices (can be str or list)
+                if file_entry.copyright:
+                    if isinstance(file_entry.copyright, str):
+                        copyright_notices.add(file_entry.copyright)
+                    else:
+                        copyright_notices.update(file_entry.copyright)
+            
+                # Handle license (can be str or list)
+                if file_entry.license:
+                    if isinstance(file_entry.license, str):
+                        spdx_expressions.add(file_entry.license)
+                    else:
+                        spdx_expressions.update(file_entry.license)
+            
+                # Convert to CopyrightNotice and SpdxExpression objects
+                notices = set()
+                for notice in copyright_notices:
+                    try:
+                        notices.add(CopyrightNotice.from_string(notice))
+                    except CopyrightNoticeParseError:
+                        notices.add(
+                            CopyrightNotice.from_string(
+                                f"SPDX-FileCopyrightText: {notice}"
+                            )
+                        )
+            
+                expressions = set()
+                for expr in spdx_expressions:
+                    expressions.add(SpdxExpression(expr))
+            
+                return {
+                    PrecedenceType.CLOSEST: [
+                        ReuseInfo(
+                            spdx_expressions=expressions,
+                            copyright_notices=notices,
+                            path=path_str,
+                            source_path=self.source,
+                            source_type=SourceType.DEP5,
+                        )
+                    ]
+                }
+    
+        return {}
 
-        if result is None:
-            return {}
-
-        return {
-            PrecedenceType.AGGREGATE: [
-                ReuseInfo(
-                    spdx_expressions=_to_set_of_expr(result.license.synopsis),
-                    copyright_notices=_to_set_of_notice(
-                        map(str.strip, result.copyright.splitlines())
-                    ),
-                    path=path,
-                    source_type=SourceType.DEP5,
-                    # This is hardcoded. It must be a relative path from the
-                    # project root. self.source is not (guaranteed) a relative
-                    # path.
-                    source_path=".reuse/dep5",
-                )
-            ]
-        }
+    def _path_matches(self, pattern: str, path: str) -> bool:
+        """Check if path matches the given pattern from debian/copyright."""
+        import fnmatch
+        return fnmatch.fnmatch(path, pattern)
 
 
 @attrs.define(frozen=True)
