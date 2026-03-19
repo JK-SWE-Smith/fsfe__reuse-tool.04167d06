@@ -77,7 +77,6 @@ def _annotations_from_paragraphs(
 ) -> list[dict[str, str | list[str]]]:
     annotations = []
     for paragraph in paragraphs:
-        copyrights = _copyrights_from_paragraph(paragraph)
         paths = _paths_from_paragraph(paragraph)
         paragraph_result = {
             "path": paths,
@@ -87,7 +86,7 @@ def _annotations_from_paragraphs(
         }
         comment = _comment_from_paragraph(paragraph)
         if comment:
-            paragraph_result["SPDX-FileComment"] = comment
+            pass
         annotations.append(paragraph_result)
     return annotations
 
