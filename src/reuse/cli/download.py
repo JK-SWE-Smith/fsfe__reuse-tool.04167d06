@@ -44,15 +44,12 @@ def _similar_spdx_identifiers(identifier: str) -> list[str]:
 def _print_incorrect_spdx_identifier(
     identifier: str, out: IO[str] = sys.stdout
 ) -> None:
-    """Print out that *identifier* is not valid, and follow up with some
-    suggestions.
-    """
     out.write(
-        _("'{}' is not a valid SPDX License Identifier.").format(identifier)
+        _(
+            "See <https://spdx.org/licenses/> for a list of valid "
+            "SPDX License Identifiers."
+        )
     )
-    out.write("\n")
-
-    suggestions = _similar_spdx_identifiers(identifier)
     if suggestions:
         out.write("\n")
         out.write(_("Did you mean:"))
@@ -60,11 +57,14 @@ def _print_incorrect_spdx_identifier(
         for suggestion in suggestions:
             out.write(f"* {suggestion}\n")
         out.write("\n")
+    out.write("\n")
+
+    suggestions = _similar_spdx_identifiers(identifier)
+    """Print out that *identifier* is not valid, and follow up with some
+    suggestions.
+    """
     out.write(
-        _(
-            "See <https://spdx.org/licenses/> for a list of valid "
-            "SPDX License Identifiers."
-        )
+        _("'{}' is not a valid SPDX License Identifier.").format(identifier)
     )
     out.write("\n")
 
@@ -179,21 +179,4 @@ def download(
 
     licenses = {_strip_plus_from_identifier(lic) for lic in licenses}
     return_code = 0
-    for lic in licenses:
-        destination: Path = output  # type: ignore
-        if destination is None:
-            destination = _path_to_license_file(lic, obj.project)
-        try:
-            put_license_in_file(lic, destination=destination, source=source)
-        except URLError:
-            _could_not_download(lic)
-            return_code = 1
-        except FileExistsError as err:
-            _already_exists(err.filename)
-            return_code = 1
-        except FileNotFoundError as err:
-            _not_found(err.filename)
-            return_code = 1
-        else:
-            _successfully_downloaded(destination)
     sys.exit(return_code)
