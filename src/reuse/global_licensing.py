@@ -283,9 +283,6 @@ class ReuseDep5(GlobalLicensing):
         path = PurePath(path).as_posix()
         result = self.dep5_copyright.find_files_paragraph(path)
 
-        if result is None:
-            return {}
-
         return {
             PrecedenceType.AGGREGATE: [
                 ReuseInfo(
