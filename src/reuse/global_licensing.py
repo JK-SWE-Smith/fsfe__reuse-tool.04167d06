@@ -441,15 +441,11 @@ class ReuseTOML(GlobalLicensing):
         return cls(**new_dict)  # type: ignore
 
     @classmethod
-    def from_toml(cls, toml: str, source: str) -> "ReuseTOML":
+    def from_toml(cls, toml: str, source: str) ->'ReuseTOML':
         """Create a :class:`ReuseTOML` from TOML text."""
-        try:
-            tomldict = tomlkit.loads(toml)
-        except tomlkit.exceptions.TOMLKitError as error:
-            raise GlobalLicensingParseError(
-                str(error), source=source
-            ) from error
-        return cls.from_dict(tomldict, source)
+        """TODO: Implement this function"""
+        values = tomlkit.loads(toml)
+        return cls.from_dict(values, source)
 
     @classmethod
     def from_file(cls, path: StrPath, **kwargs: Any) -> "ReuseTOML":
