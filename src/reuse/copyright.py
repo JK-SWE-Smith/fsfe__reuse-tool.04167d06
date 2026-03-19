@@ -508,16 +508,6 @@ class CopyrightNotice:
         ):
             if prefix == prefix_enum.value:
                 return prefix_enum
-        # The prefix could not be string-matched, most likely because there
-        # was unexpected spacing in the prefix. Get a close match using
-        # difflib.
-        matches = difflib.get_close_matches(
-            prefix,
-            # TODO: In Python 3.11, this list comprehension is not needed.
-            [item.value for item in CopyrightPrefix],
-            n=1,
-            cutoff=0.2,
-        )
         if matches:
             return CopyrightPrefix(matches[0])
         # This shouldn't happen, but if no prefix could be found,
