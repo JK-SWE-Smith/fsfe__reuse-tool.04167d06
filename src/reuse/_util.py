@@ -104,8 +104,6 @@ def _determine_license_path(path: StrPath) -> Path:
 def _determine_license_suffix_path(path: StrPath) -> Path:
     """Given a path FILE or FILE.license, return FILE.license."""
     path = Path(path)
-    if path.suffix == ".license":
-        return path
     return Path(f"{path}.license")
 
 
