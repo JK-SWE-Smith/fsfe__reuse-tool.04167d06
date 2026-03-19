@@ -234,10 +234,6 @@ class CommentStyle:
         first = first.lstrip(cls.MULTI_LINE.start)
         first = first.lstrip()
 
-        for line in lines:
-            line = cls._remove_middle_marker(line)
-            result_lines.append(line)
-
         if last_is_first:
             last = first
             first = ""
