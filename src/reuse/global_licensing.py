@@ -521,64 +521,6 @@ class NestedReuseTOML(GlobalLicensing):
         ]
         return cls(reuse_tomls=tomls, source=str(path))
 
-    def reuse_info_of(
-        self, path: StrPath
-    ) -> dict[PrecedenceType, list[ReuseInfo]]:
-        path = PurePath(path)
-
-        toml_items: list[tuple[ReuseTOML, AnnotationsItem]] = (
-            self._find_relevant_tomls_and_items(path)
-        )
-
-        result = defaultdict(list)
-        for keyval in toml_items:
-            toml = keyval[0]
-            item = keyval[1]
-            relpath = (PurePath(self.source) / path).relative_to(toml.directory)
-            # I'm pretty sure there should be no KeyError here.
-            info = toml.reuse_info_of(relpath)[item.precedence][0]
-            result[item.precedence].append(
-                # Fix the paths to be relative to self.source. As-is, they
-                # were relative to the directory of the respective
-                # REUSE.toml.
-                info.copy(
-                    path=path.as_posix(),
-                    source_path=PurePath(toml.source)
-                    .relative_to(self.source)
-                    .as_posix(),
-                )
-            )
-            if item.precedence == PrecedenceType.OVERRIDE:
-                # No more!
-                break
-
-        # Clean up CLOSEST. Some items were added that are not the closest.
-        # Consider copyright and licensing separately.
-        copyright_found = False
-        licence_found = False
-        to_keep: list[ReuseInfo] = []
-        for info in reversed(result[PrecedenceType.CLOSEST]):
-            new_info = info.copy(
-                copyright_notices=set(), spdx_expressions=set()
-            )
-            if not copyright_found and info.copyright_notices:
-                new_info = new_info.copy(
-                    copyright_notices=info.copyright_notices
-                )
-                copyright_found = True
-            if not licence_found and info.spdx_expressions:
-                new_info = new_info.copy(spdx_expressions=info.spdx_expressions)
-                licence_found = True
-            if new_info.contains_copyright_or_licensing():
-                to_keep.append(new_info)
-        result[PrecedenceType.CLOSEST] = list(reversed(to_keep))
-        # Looping over CLOSEST created it in the defaultdict. Remove it if it's
-        # empty.
-        if not result[PrecedenceType.CLOSEST]:
-            del result[PrecedenceType.CLOSEST]
-
-        return dict(result)
-
     @classmethod
     def find_reuse_tomls(
         cls,
