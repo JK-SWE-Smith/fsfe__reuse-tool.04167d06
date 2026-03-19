@@ -295,26 +295,35 @@ class YearRange:
         return str(self)
 
     def __lt__(self, other: Any) -> bool:
-        # pylint: disable=too-many-return-statements
-        if not isinstance(other, YearRange):
-            return NotImplemented
-        # Start year determines most of the storting.
-        if self.start < other.start:
-            return True
-        if self.start > other.start:
-            return False
-        # Ranges with end dates are sorted after those who don't.
-        if self.end is None and other.end is not None:
-            return True
-        if self.end is not None and other.end is not None:
-            # Non-digit ends are sorted after digit ends.
-            if not is_four_digits(self.end) and is_four_digits(other.end):
-                return False
-            if is_four_digits(self.end) and not is_four_digits(other.end):
+            if not isinstance(other, YearRange):
+                return NotImplemented
+            # Compare start years first
+            self_start = int(self.start)
+            other_start = int(other.start)
+            if self_start != other_start:
+                return self_start < other_start
+            # If start years are equal, compare end years
+            # A range without end (infinity) should come after a range with end
+            self_end = self.end
+            other_end = other.end
+            # Both have ends
+            if self_end is not None and other_end is not None:
+                # Try to compare as integers
+                try:
+                    self_end_int = int(self_end)
+                    other_end_int = int(other_end)
+                    return self_end_int < other_end_int
+                except ValueError:
+                    # If can't convert to int, compare as strings
+                    return str(self_end) < str(other_end)
+            # self has end, other doesn't (other is "infinity")
+            if self_end is not None and other_end is None:
                 return True
-            return self.end < other.end
-        # No comparing on separators.
-        return False
+            # self doesn't have end, other does (self is "infinity")
+            if self_end is None and other_end is not None:
+                return False
+            # Both have no end (equal)
+            return False
 
     # TODO: In Python 3.11, use Self
     @classmethod
