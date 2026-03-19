@@ -206,14 +206,6 @@ def get_template(
     template: Template | None = None
     commented = False
     if template_str:
-        try:
-            template = cast(Template, find_template(project, template_str))
-        except TemplateNotFound as error:
-            raise click.UsageError(
-                _("Template '{template}' could not be found.").format(
-                    template=template_str
-                )
-            ) from error
 
         if ".commented" in Path(cast(str, template.name)).suffixes:
             commented = True
