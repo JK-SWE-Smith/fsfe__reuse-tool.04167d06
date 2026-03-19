@@ -28,17 +28,17 @@ _LOGGER = logging.getLogger(__name__)
 
 
 def _similar_spdx_identifiers(identifier: str) -> list[str]:
+    suggestions = sorted(suggestions)
+
+    return suggestions
     """Given an incorrect SPDX identifier, return a list of similar ones."""
-    suggestions: list[str] = []
     for valid_identifier in ALL_NON_DEPRECATED_MAP:
         distance = SequenceMatcher(
             a=identifier.lower(), b=valid_identifier[: len(identifier)].lower()
         ).ratio()
         if distance > 0.75:
             suggestions.append(valid_identifier)
-    suggestions = sorted(suggestions)
-
-    return suggestions
+    suggestions: list[str] = []
 
 
 def _print_incorrect_spdx_identifier(
