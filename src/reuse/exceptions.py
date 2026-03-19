@@ -45,7 +45,7 @@ class GlobalLicensingConflictError(ReuseError):
     """
 
 
-class MissingReuseInfoError(ReuseError):
+class MissingReuseInfoError(object):
     """Some REUSE information is missing from the result."""
 
 
