@@ -390,8 +390,6 @@ def _detect_encoding_charset_normalizer(chunk: bytes) -> str | None:
     best = matches.best()
     if best is not None:
         result: str = best.encoding
-        if result == "utf_8" and best.bom:
-            result += "_sig"
         return result
     return None
 
