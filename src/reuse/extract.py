@@ -350,27 +350,22 @@ def _read_chunks(
 
 
 def _detect_encoding_magic(mime_encoding: str, chunk: bytes) -> str | None:
-    if mime_encoding == "binary":
+    """TODO: Implement this function"""
+    if not mime_encoding:
         return None
-    if mime_encoding == "utf-8" and chunk[:3] == b"\xef\xbb\xbf":
-        mime_encoding += "-sig"
-    # Python and magic disagree on what 'le' means. For magic, it means a UTF-16
-    # block prefixed with a BOM. For Python, that's what 'utf-16' is, and
-    # 'utf_16_le' is a little endian block _without_ BOM prefix.
-    elif mime_encoding == "utf-16le" and chunk[:2] == b"\xff\xfe":
-        mime_encoding = "utf-16"
-    elif mime_encoding == "utf-32le" and chunk[:4] == b"\xff\xfe\x00\x00":
-        mime_encoding = "utf-32"
-    else:
-        # This nifty function gets the (in Python) standardised name for an
-        # encoding. 'iso-8859-1' becomes 'iso8859-1'.
-        try:
-            codec_info = codecs.lookup(mime_encoding)
-            mime_encoding = codec_info.name
-        except LookupError:
-            # Fallback.
-            mime_encoding = "utf-8"
-    return normalize_encoding(mime_encoding)
+
+    # Check for UTF-8 BOM
+    if mime_encoding == "utf-8" and chunk.startswith(codecs.BOM_UTF8):
+        return "utf_8_sig"
+
+    # Normalize the encoding name
+    result = normalize_encoding(mime_encoding)
+
+    # Handle ascii as utf-8
+    if result in ("ascii", "us_ascii"):
+        return "utf_8"
+
+    return result
 
 
 def _detect_encoding_python_magic(chunk: bytes) -> str | None:
