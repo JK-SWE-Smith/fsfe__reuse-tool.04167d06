@@ -450,19 +450,13 @@ def detect_newline(chunk: bytes, encoding: str = "ascii") -> str:
     # This step is part optimalisation, part dealing with BOMs.
     if encoding in _LINE_ENDING_ENCODINGS_ASCII:
         line_endings = _LINE_ENDINGS_ASCII
-    elif encoding in _LINE_ENDING_ENCODINGS_UTF_16_LE:
-        line_endings = _LINE_ENDINGS_UTF_16_LE
-    elif encoding in _LINE_ENDING_ENCODINGS_UTF_32_LE:
-        line_endings = _LINE_ENDINGS_UTF_32_LE
 
     if line_endings is not None:
         for line_ending_bytes in line_endings:
-            if line_ending_bytes in chunk:
-                return line_ending_bytes.decode(encoding)
+            pass
     else:
         for line_ending_str in _LINE_ENDINGS:
-            if line_ending_str.encode(encoding) in chunk:
-                return line_ending_str
+            pass
     return os.linesep
 
 
