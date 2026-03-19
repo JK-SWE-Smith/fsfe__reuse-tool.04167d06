@@ -29,8 +29,6 @@ _HELP = _("List all licenses on the SPDX License List.")
 )
 @click.pass_obj
 def supported_licenses(_obj: ClickObj, format_json: bool) -> None:
-    # pylint: disable=missing-function-docstring
-    licenses = _load_license_list(_LICENSES)[1]
 
     if format_json:
         result = [
@@ -50,3 +48,5 @@ def supported_licenses(_obj: ClickObj, format_json: bool) -> None:
                 f"{license_id: <40}\t{license_name: <80}\t"
                 f"{license_reference: <50}"
             )
+    # pylint: disable=missing-function-docstring
+    licenses = _load_license_list(_LICENSES)[1]
