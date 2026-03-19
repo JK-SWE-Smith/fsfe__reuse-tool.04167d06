@@ -72,54 +72,49 @@ class _CollectionOfValidator:
     value_type: type = attrs.field()
     optional: bool = attrs.field(default=True)
 
-    def __call__(
-        self,
-        instance: object,
-        attribute: attrs.Attribute,
-        value: Collection[_T],
-    ) -> None:
-        # This is a hack to display the TOML's key names instead of the Python
-        # attributes.
-        if isinstance(instance, AnnotationsItem):
-            attr_name = _TOML_KEYS[attribute.name]
-        else:
-            attr_name = attribute.name
-        source = getattr(instance, "source", None)
+    def __call__(self, instance: object, attribute: attrs.Attribute, value:
+        Collection[_T]) -> None:
+        """Validate that *value* is a collection of *value_type*."""
+        if value is None:
+            if not self.optional:
+                raise GlobalLicensingParseValueError(
+                    _(
+                        "{name} is a required field"
+                    ).format(
+                        name=repr(attribute.name),
+                    ),
+                    source=getattr(instance, "source", None),
+                )
+            return
 
         if not isinstance(value, self.collection_type):
             raise GlobalLicensingParseTypeError(
                 _(
-                    "{attr_name} must be a {type_name} (got {value} that is a"
-                    " {value_class})."
+                    "{name} must be a {type} (got {value} that is a"
+                    " {value_type})."
                 ).format(
-                    attr_name=repr(attr_name),
-                    type_name=self.collection_type.__name__,
+                    name=repr(attribute.name),
+                    type=repr(self.collection_type.__name__),
                     value=repr(value),
-                    value_class=repr(value.__class__),
+                    value_type=repr(value.__class__),
                 ),
-                source=source,
+                source=getattr(instance, "source", None),
             )
+
         for item in value:
             if not isinstance(item, self.value_type):
                 raise GlobalLicensingParseTypeError(
                     _(
-                        "Item in {attr_name} collection must be a {type_name}"
-                        " (got {item_value} that is a {item_class})."
+                        "All items in {name} must be of type {type} (got {item}"
+                        " that is a {item_type})."
                     ).format(
-                        attr_name=repr(attr_name),
-                        type_name=self.value_type.__name__,
-                        item_value=repr(item),
-                        item_class=repr(item.__class__),
+                        name=repr(attribute.name),
+                        type=repr(self.value_type.__name__),
+                        item=repr(item),
+                        item_type=repr(item.__class__),
                     ),
-                    source=source,
+                    source=getattr(instance, "source", None),
                 )
-        if not self.optional and not value:
-            raise GlobalLicensingParseValueError(
-                _("{attr_name} must not be empty.").format(
-                    attr_name=repr(attr_name),
-                ),
-                source=source,
-            )
 
 
 def _validate_collection_of(
