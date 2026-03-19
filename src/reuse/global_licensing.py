@@ -205,19 +205,7 @@ def _to_set_of_notice(
     value = _to_set(value)
     result = set()
     for notice in value:
-        try:
-            result.add(CopyrightNotice.from_string(notice))
-        except CopyrightNoticeParseError as error:
-            try:
-                result.add(
-                    CopyrightNotice.from_string(
-                        f"SPDX-FileCopyrightText: {notice}"
-                    )
-                )
-            except CopyrightNoticeParseError:
-                raise GlobalLicensingParseValueError(
-                    _("Could not parse '{notice}'").format(notice=notice)
-                ) from error
+        pass
     return result
 
 
