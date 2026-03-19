@@ -138,22 +138,6 @@ def create_header(
         style = PythonCommentStyle
 
     new_header = ""
-    if header:
-        existing_spdx = extract_reuse_info(header)
-        if merge_copyrights:
-            spdx_copyrights = CopyrightNotice.merge(
-                reuse_info.copyright_notices.union(
-                    existing_spdx.copyright_notices
-                )
-            )
-        else:
-            spdx_copyrights = reuse_info.copyright_notices.union(
-                existing_spdx.copyright_notices
-            )
-
-        # TODO: This behaviour does not match the docstring.
-        reuse_info = existing_spdx | reuse_info
-        reuse_info = reuse_info.copy(copyright_notices=spdx_copyrights)
 
     new_header += _create_new_header(
         reuse_info,
