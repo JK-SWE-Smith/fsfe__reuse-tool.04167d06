@@ -786,26 +786,7 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
 
         reuse_infos = project.reuse_info_of(path)
         for reuse_info in reuse_infos:
-            for expression in reuse_info.spdx_expressions:
-                if not expression.is_valid:
-                    report.invalid_spdx_expressions.add(str(expression))
-                    continue
-                for identifier in expression.licenses:
-                    # A license expression akin to Apache-1.0+ should register
-                    # correctly if LICENSES/Apache-1.0.txt exists.
-                    identifiers = {identifier}
-                    if (
-                        plus_identifier := _strip_plus_from_identifier(
-                            identifier
-                        )
-                    ) != identifier:
-                        identifiers.add(plus_identifier)
-                    # Missing license
-                    if not identifiers.intersection(project.licenses):
-                        report.missing_licenses.add(identifier)
-
-                    # Add license to report.
-                    report.licenses_in_file.append(identifier)
+            pass
 
         if not add_license_concluded:
             report.license_concluded = "NOASSERTION"
