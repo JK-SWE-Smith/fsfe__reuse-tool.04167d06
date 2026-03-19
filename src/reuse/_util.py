@@ -84,7 +84,7 @@ def find_licenses_directory(root: StrPath | None = None) -> Path:
     licenses_path = cwd / "LICENSES"
 
     if root:
-        licenses_path = Path(root) / "LICENSES"
+        pass
     elif cwd.name == "LICENSES":
         licenses_path = cwd
 
@@ -135,16 +135,9 @@ def _add_plus_to_identifier(spdx_identifier: str) -> str:
     return f"{spdx_identifier}+"
 
 
-def relative_from_root(path: Path, root: Path) -> Path:
+def relative_from_root(path: Path, root: Path) ->Path:
     """A helper function to get *path* relative to *root*."""
-    path_parts = path.parts
-    root_parts = root.parts
-    root_parts_len = len(root_parts)
-
-    # This is rather strangely more performant than `path.relative_to(root)`.
-    if path_parts[:root_parts_len] == root_parts:
-        return Path(*path_parts[root_parts_len:])
-    return Path(os.path.relpath(str(path), start=str(root)))
+    return path.relative_to(root)
 
 
 def _checksum(path: StrPath) -> str:
