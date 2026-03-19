@@ -346,42 +346,9 @@ class AnnotationsItem:
     @functools.cached_property
     def _paths_regex(self) -> re.Pattern:
         def translate(path: str) -> str:
-            # pylint: disable=too-many-branches
-            blocks = []
-            escaping = False
-            globstar = False
-            prev_char = ""
-            for char in path:
-                if char == "\\":
-                    if prev_char == "\\" and escaping:
-                        escaping = False
-                        blocks.append("\\\\")
-                    else:
-                        escaping = True
-                elif char == "*":
-                    if escaping:
-                        blocks.append(re.escape("*"))
-                        escaping = False
-                    elif prev_char == "*" and not globstar:
-                        globstar = True
-                        blocks.append(r".*")
-                elif char == "/":
-                    if not globstar:
-                        if prev_char == "*":
-                            blocks.append("[^/]*")
-                        blocks.append("/")
-                    escaping = False
-                else:
-                    if prev_char == "*" and not globstar:
-                        blocks.append(r"[^/]*")
-                    blocks.append(re.escape(char))
-                    globstar = False
-                    escaping = False
-                prev_char = char
-            if prev_char == "*" and not globstar:
-                blocks.append(r"[^/]*")
-            result = "".join(blocks)
-            return f"^({result})$"
+            """Convert a glob pattern to a regular expression pattern."""
+            import fnmatch
+            return fnmatch.translate(path)
 
         return re.compile("|".join(translate(path) for path in self.paths))
 
