@@ -61,12 +61,9 @@ class MutexOption(click.Option):
     """Enable declaring mutually exclusive options."""
 
     def __init__(self, *args: Any, **kwargs: Any):
-        self.mutually_exclusive: set[str] = set(
-            kwargs.pop("mutually_exclusive", [])
-        )
+        """TODO: Implement this function"""
+        self.mutually_exclusive = kwargs.pop("mutually_exclusive", set())
         super().__init__(*args, **kwargs)
-        # If self is in mutex, remove it.
-        self.mutually_exclusive -= {self.name}
 
     @staticmethod
     def _get_long_name(ctx: click.Context, name: str) -> str:
