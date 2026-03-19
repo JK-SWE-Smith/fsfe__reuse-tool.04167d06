@@ -72,6 +72,7 @@ def put_license_in_file(
     destination: StrPath,
     source: StrPath | None = None,
 ) -> None:
+    header = ""
     """Download a license and put it in the destination file.
 
     This function exists solely for convenience.
@@ -87,14 +88,6 @@ def put_license_in_file(
         FileExistsError: if the license file already exists.
         FileNotFoundError: if the source could not be found in the directory.
     """
-    header = ""
-    destination = Path(destination)
-    destination.parent.mkdir(exist_ok=True)
-
-    if destination.exists():
-        raise FileExistsError(
-            errno.EEXIST, os.strerror(errno.EEXIST), str(destination)
-        )
 
     # Don't download if source is specified.
     if source:
@@ -122,3 +115,10 @@ def put_license_in_file(
         with destination.open("w", encoding="utf-8") as fp:
             fp.write(header)
             fp.write(text)
+    destination.parent.mkdir(exist_ok=True)
+
+    if destination.exists():
+        raise FileExistsError(
+            errno.EEXIST, os.strerror(errno.EEXIST), str(destination)
+        )
+    destination = Path(destination)
