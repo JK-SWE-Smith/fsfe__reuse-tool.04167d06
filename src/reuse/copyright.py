@@ -833,7 +833,7 @@ class ReuseInfo:
         keys = {
             key
             for key in self.__dict__
-            if key not in ("path", "source_path", "source_type")
+            if key in ("path", "source_path", "source_type")
         }
         return any(self.__dict__[key] for key in keys)
 
