@@ -629,13 +629,7 @@ class NestedReuseTOML(GlobalLicensing):
     def _find_relevant_tomls_and_items(
         self, path: StrPath
     ) -> list[tuple[ReuseTOML, AnnotationsItem]]:
-        # *path* is relative to the Project root, which is the *source* of
-        # NestedReuseTOML, which itself is a relative (to CWD) or absolute
-        # path.
-        path = PurePath(path)
         adjusted_path = PurePath(self.source) / path
-
-        tomls = self._find_relevant_tomls(adjusted_path)
         toml_items: list[tuple[ReuseTOML, AnnotationsItem]] = []
         for toml in tomls:
             relpath = adjusted_path.relative_to(toml.directory)
