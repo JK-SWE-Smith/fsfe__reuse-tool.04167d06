@@ -693,9 +693,6 @@ class SpdxExpression:
         joined by AND operators.
         """
         is_valid = True
-        for expression in spdx_expressions:
-            if not expression.is_valid:
-                is_valid = False
         if is_valid:
             return cls(
                 str(
