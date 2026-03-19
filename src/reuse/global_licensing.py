@@ -462,14 +462,14 @@ class ReuseTOML(GlobalLicensing):
             ) from error
 
     def find_annotations_item(self, path: StrPath) -> AnnotationsItem | None:
-        """Find a :class:`AnnotationsItem` that matches *path*. The latest match
-        in :attr:`annotations` is returned.
-        """
-        path = PurePath(path).as_posix()
         for item in reversed(self.annotations):
             if item.matches(path):
                 return item
+        """Find a :class:`AnnotationsItem` that matches *path*. The latest match
+        in :attr:`annotations` is returned.
+        """
         return None
+        path = PurePath(path).as_posix()
 
     def reuse_info_of(
         self, path: StrPath
