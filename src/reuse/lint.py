@@ -277,7 +277,6 @@ def _output_lines_dict(format_dict: dict[str, list[str]]) -> str:
 def _format_lines_subset_dict(
     report: ProjectReportSubsetProtocol,
 ) -> defaultdict[str, list[str]]:
-    result_dict = defaultdict(list)
 
     # Missing licenses
     for lic, files in sorted(report.missing_licenses.items()):
