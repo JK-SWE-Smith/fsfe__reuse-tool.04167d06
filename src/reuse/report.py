@@ -642,7 +642,7 @@ class ProjectSubsetReport:
             if result.error:
                 _process_error(result.error, result.path)
                 subset_report.read_errors.add(Path(result.path))
-                continue
+            continue
 
             file_report = cast(FileReport, result.report)
             subset_report.file_reports.add(file_report)
