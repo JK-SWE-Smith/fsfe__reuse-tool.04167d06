@@ -438,9 +438,9 @@ class ProjectReport:
         """Licenses whose SPDX License identifier has been deprecated."""
         return {
             lic
-            for lic in self.licenses
+            for lic, path in self.licenses.items()
             if lic in self._license_map
-            and self._license_map[lic]["isDeprecatedLicenseId"]
+            and self._license_map[lic].get("deprecated", False)
         }
 
     @cached_property
