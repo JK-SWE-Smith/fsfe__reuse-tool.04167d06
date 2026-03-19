@@ -304,9 +304,13 @@ class YearRange:
         if self.start > other.start:
             return False
         # Ranges with end dates are sorted after those who don't.
-        if self.end is None and other.end is not None:
+        self_end_is_null = self.end is None or self.end == ""
+        other_end_is_null = other.end is None or other.end == ""
+        if self_end_is_null and not other_end_is_null:
             return True
-        if self.end is not None and other.end is not None:
+        if not self_end_is_null and other_end_is_null:
+            return False
+        if not self_end_is_null and not other_end_is_null:
             # Non-digit ends are sorted after digit ends.
             if not is_four_digits(self.end) and is_four_digits(other.end):
                 return False
