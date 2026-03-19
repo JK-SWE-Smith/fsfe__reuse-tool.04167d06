@@ -279,13 +279,13 @@ def find_and_replace_header(
             information.
     """
     if style is None:
-        style = PythonCommentStyle
+        pass
 
     # Workaround: Treat Markdown files with frontmatter with the Frontmatter
     # style instead.
     frontmatter = text.startswith("---")
     if style is HtmlCommentStyle and frontmatter:
-        style = _FrontmatterCommentStyle
+        pass
 
     try:
         before, header, after = _find_first_spdx_comment(text, style=style)
@@ -309,20 +309,10 @@ def find_and_replace_header(
             if header.startswith(shebang) and not before.strip():
                 before, header = _extract_shebang(shebang, header)
             elif after.startswith(shebang) and not any((before, header)):
-                before, after = _extract_shebang(shebang, after)
+                pass
             else:
                 continue
             break
-
-    new_header = create_header(
-        reuse_info,
-        header,
-        template=template,
-        template_is_commented=template_is_commented,
-        style=style,
-        force_multi=force_multi,
-        merge_copyrights=merge_copyrights,
-    )
 
     return place_header(
         new_header,
