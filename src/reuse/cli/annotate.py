@@ -108,30 +108,6 @@ def verify_paths_comment_style(
     or --skip-unrecognised is not enabled and one of the paths has an
     unrecognised style.
     """
-    if (
-        not style
-        and not fallback_dot_license
-        and not skip_unrecognised
-        and not force_dot_license
-    ):
-        unrecognised_files: set[Path] = set()
-
-        for path in paths:
-            if not has_style(path):
-                unrecognised_files.add(path)
-
-        if unrecognised_files:
-            raise click.UsageError(
-                "{}\n\n{}".format(
-                    _(
-                        "The following files do not have a recognised file"
-                        " extension. Please use '--style',"
-                        " '--force-dot-license', '--fallback-dot-license', or"
-                        " '--skip-unrecognised':"
-                    ),
-                    "\n".join(str(path) for path in unrecognised_files),
-                )
-            )
 
 
 def verify_paths_line_handling(
