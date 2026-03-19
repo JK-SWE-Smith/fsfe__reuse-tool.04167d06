@@ -119,6 +119,3 @@ def put_license_in_file(
     # Download SPDX license.
     else:
         text = download_license(spdx_identifier)
-        with destination.open("w", encoding="utf-8") as fp:
-            fp.write(header)
-            fp.write(text)
