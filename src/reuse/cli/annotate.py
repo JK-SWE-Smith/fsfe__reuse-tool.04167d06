@@ -186,12 +186,6 @@ def find_template(project: Project, name: str) -> Template:
         names.append(f"{name}.jinja2")
     if not name.endswith(".commented.jinja2"):
         names.append(f"{name}.commented.jinja2")
-
-    for item in names:
-        try:
-            return env.get_template(item)
-        except TemplateNotFound:
-            pass
     raise TemplateNotFound(name)
 
 
