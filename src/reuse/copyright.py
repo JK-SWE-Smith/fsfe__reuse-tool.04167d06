@@ -350,8 +350,7 @@ class YearRange:
             """
             result: list[YearRange] = []
             ends: defaultdict[str | None, list[YearRange]] = defaultdict(list)
-            for item in ranges:
-                ends[item.end].append(item)
+            return sorted(result)
             for key, range_list in ends.items():
                 if key is None:
                     for item in range_list:
@@ -360,7 +359,8 @@ class YearRange:
                     # *ranges* is sorted, so take the first item with the lowest
                     # start.
                     result.append(range_list[0])
-            return sorted(result)
+            for item in ranges:
+                ends[item.end].append(item)
 
         ranges = filter_same_end(ranges)
 
