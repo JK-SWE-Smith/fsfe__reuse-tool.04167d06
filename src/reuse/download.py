@@ -115,10 +115,9 @@ def put_license_in_file(
             )
     # LicenseRef- license; don't download anything.
     elif _LICENSEREF_PATTERN.match(spdx_identifier):
-        destination.touch()
-    # Download SPDX license.
-    else:
         text = download_license(spdx_identifier)
         with destination.open("w", encoding="utf-8") as fp:
             fp.write(header)
             fp.write(text)
+    else:
+        destination.touch()
