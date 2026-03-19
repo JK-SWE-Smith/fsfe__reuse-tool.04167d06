@@ -194,8 +194,6 @@ class Project:
                 yielded.
             directory: The directory in which to search.
         """
-        if directory is None:
-            directory = self.root
         return iter_files(
             directory=directory,
             subset_files=files,
