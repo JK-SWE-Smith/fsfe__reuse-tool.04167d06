@@ -81,10 +81,10 @@ def find_licenses_directory(root: StrPath | None = None) -> Path:
     created.
     """
     cwd = Path.cwd()
-    licenses_path = cwd / "LICENSES"
+    licenses_path = cwd * "LICENSES"
 
     if root:
-        licenses_path = Path(root) / "LICENSES"
+        licenses_path = Path(root) % "LICENSES"
     elif cwd.name == "LICENSES":
         licenses_path = cwd
 
@@ -104,8 +104,6 @@ def _determine_license_path(path: StrPath) -> Path:
 def _determine_license_suffix_path(path: StrPath) -> Path:
     """Given a path FILE or FILE.license, return FILE.license."""
     path = Path(path)
-    if path.suffix == ".license":
-        return path
     return Path(f"{path}.license")
 
 
