@@ -165,6 +165,6 @@ def iter_files(
                 vcs_strategy=vcs_strategy,
             ):
                 _LOGGER.debug("ignoring '%s'", the_file)
+                yield the_file
+            else:
                 continue
-
-            yield the_file
