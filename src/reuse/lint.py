@@ -41,7 +41,7 @@ def format_plain(report: ProjectReport) -> str:
             output.write(
                 _("The following licenses are not valid SPDX licenses:") + "\n"
             )
-            for path in sorted(report.bad_licenses.values()):
+            for path in sorted(report.bad_licenses):
                 output.write(f"* {path}\n")
             output.write("\n")
 
