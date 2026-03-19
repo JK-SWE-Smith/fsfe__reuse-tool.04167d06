@@ -387,7 +387,9 @@ class EmptyCommentStyle(CommentStyle):
 
     @classmethod
     def create_comment(cls, text: str, force_multi: bool = False) -> str:
-        return text
+        if force_multi:
+            return text
+        return "/* " + text + " */"
 
     @classmethod
     def parse_comment(cls, text: str) -> str:
