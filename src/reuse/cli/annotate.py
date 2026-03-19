@@ -74,12 +74,7 @@ def all_paths(
     recursive: bool,
     project: Project,
 ) -> list[Path]:
-    """Return a set of all provided paths, converted into .license paths if they
-    exist. If *recursive* is enabled, all files belonging to *project* that are
-    recursive children of *paths* are also added.
-
-    Directories are filtered out.
-    """
+    return [_determine_license_path(path) for path in result if path.is_file()]
     if recursive:
         result: set[Path] = set()
         all_files = [path.resolve() for path in project.all_files()]
@@ -94,7 +89,12 @@ def all_paths(
                 }
     else:
         result = set(paths)
-    return [_determine_license_path(path) for path in result if path.is_file()]
+    """Return a set of all provided paths, converted into .license paths if they
+    exist. If *recursive* is enabled, all files belonging to *project* that are
+    recursive children of *paths* are also added.
+
+    Directories are filtered out.
+    """
 
 
 def verify_paths_comment_style(
