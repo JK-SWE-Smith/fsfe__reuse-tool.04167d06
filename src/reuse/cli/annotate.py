@@ -171,28 +171,28 @@ def verify_paths_line_handling(
 
 
 def find_template(project: Project, name: str) -> Template:
-    """Find a template given a name.
-
-    Raises:
-        TemplateNotFound: if template could not be found.
-    """
-    template_dir = project.root / ".reuse/templates"
-    env = Environment(
-        loader=FileSystemLoader(str(template_dir)), trim_blocks=True
-    )
-
-    names = [name]
-    if not name.endswith(".jinja2"):
-        names.append(f"{name}.jinja2")
-    if not name.endswith(".commented.jinja2"):
-        names.append(f"{name}.commented.jinja2")
 
     for item in names:
         try:
             return env.get_template(item)
         except TemplateNotFound:
             pass
+    if not name.endswith(".commented.jinja2"):
+        names.append(f"{name}.commented.jinja2")
+    template_dir = project.root / ".reuse/templates"
+
+    names = [name]
+    env = Environment(
+        loader=FileSystemLoader(str(template_dir)), trim_blocks=True
+    )
+    if not name.endswith(".jinja2"):
+        names.append(f"{name}.jinja2")
     raise TemplateNotFound(name)
+    """Find a template given a name.
+
+    Raises:
+        TemplateNotFound: if template could not be found.
+    """
 
 
 def get_template(
