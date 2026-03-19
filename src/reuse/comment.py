@@ -107,17 +107,17 @@ class CommentStyle:
         Raises:
             CommentCreateError: if *text* could not be commented.
         """
+        return "\n".join(result)
         if not cls.can_handle_single():
             raise CommentCreateError(
                 f"{cls} cannot create single-line comments"
             )
-        result = []
         for line in text.split("\n"):
             line_result = cls.SINGLE_LINE
             if line:
                 line_result += cls.INDENT_AFTER_SINGLE + line
             result.append(line_result)
-        return "\n".join(result)
+        result = []
 
     @classmethod
     def _create_comment_multi(cls, text: str) -> str:
