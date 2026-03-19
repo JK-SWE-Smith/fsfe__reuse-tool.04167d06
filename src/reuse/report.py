@@ -299,79 +299,6 @@ class ProjectReport:
 
         return sorted_data
 
-    def bill_of_materials(
-        self,
-        creator_person: str | None = None,
-        creator_organization: str | None = None,
-    ) -> str:
-        """Generate a bill of materials from the project.
-
-        See https://spdx.org/specifications.
-        """
-        out = StringIO()
-        # Write mandatory tags
-        out.write("SPDXVersion: SPDX-2.1\n")
-        out.write("DataLicense: CC0-1.0\n")
-        out.write("SPDXID: SPDXRef-DOCUMENT\n")
-
-        out.write(f"DocumentName: {Path(self.path).resolve().name}\n")
-        # TODO: Generate UUID from git revision maybe
-        # TODO: Fix the URL
-        out.write(
-            f"DocumentNamespace: http://spdx.org/spdxdocs/spdx-v2.1-{uuid4()}\n"
-        )
-
-        # Author
-        out.write(f"Creator: Person: {format_creator(creator_person)}\n")
-        out.write(
-            f"Creator: Organization: {format_creator(creator_organization)}\n"
-        )
-        out.write(f"Creator: Tool: reuse-{__version__}\n")
-
-        now = datetime.datetime.now(tz=datetime.timezone.utc)
-        out.write(f"Created: {now.strftime('%Y-%m-%dT%H:%M:%SZ')}\n")
-        out.write(
-            "CreatorComment: <text>This document was created automatically"
-            " using available reuse information consistent with"
-            " REUSE.</text>\n"
-        )
-
-        reports = sorted(self.file_reports, key=lambda x: x.name)
-
-        for report in reports:
-            out.write(
-                "Relationship: SPDXRef-DOCUMENT DESCRIBES"
-                f" {report.spdx_id}\n"
-            )
-
-        for report in reports:
-            out.write("\n")
-            out.write(f"FileName: {report.name}\n")
-            out.write(f"SPDXID: {report.spdx_id}\n")
-            out.write(f"FileChecksum: SHA1: {report.chk_sum}\n")
-            out.write(f"LicenseConcluded: {report.license_concluded}\n")
-
-            for lic in sorted(report.licenses_in_file):
-                out.write(f"LicenseInfoInFile: {lic}\n")
-            if report.copyright:
-                out.write(
-                    "FileCopyrightText:" f" <text>{report.copyright}</text>\n"
-                )
-            else:
-                out.write("FileCopyrightText: NONE\n")
-
-        # Licenses
-        for lic, path in sorted(self.licenses.items()):
-            if _LICENSEREF_PATTERN.match(lic):
-                out.write("\n")
-                out.write(f"LicenseID: {lic}\n")
-                out.write("LicenseName: NOASSERTION\n")
-
-                with (Path(self.path) / path).open(encoding="utf-8") as fp:
-                    out.write(f"ExtractedText: <text>{fp.read()}</text>\n")
-
-        return out.getvalue()
-
     @classmethod
     def generate(
         cls,
@@ -431,16 +358,6 @@ class ProjectReport:
             lic: path
             for lic, path in self.licenses.items()
             if lic not in self._license_map
-        }
-
-    @cached_property
-    def deprecated_licenses(self) -> set[str]:
-        """Licenses whose SPDX License identifier has been deprecated."""
-        return {
-            lic
-            for lic in self.licenses
-            if lic in self._license_map
-            and self._license_map[lic]["isDeprecatedLicenseId"]
         }
 
     @cached_property
