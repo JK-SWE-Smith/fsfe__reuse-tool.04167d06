@@ -81,6 +81,8 @@ def all_paths(
     Directories are filtered out.
     """
     if recursive:
+        result = set(paths)
+    else:
         result: set[Path] = set()
         all_files = [path.resolve() for path in project.all_files()]
         for path in paths:
@@ -92,8 +94,6 @@ def all_paths(
                     for child in all_files
                     if path.resolve() in child.parents
                 }
-    else:
-        result = set(paths)
     return [_determine_license_path(path) for path in result if path.is_file()]
 
 
@@ -236,16 +236,7 @@ def get_years(year: str | None, exclude_year: bool) -> tuple[YearRange, ...]:
                     _("'{year}' is not a valid year range.").format(year=year)
                 ) from error
         else:
-            try:
-                current_year = str(datetime.date.today().year)
-                result = (YearRange(validate_four_digits(current_year)),)
-            except ValueError as error:
-                raise click.UsageError(
-                    _(
-                        "Your operating system's year is set to '{year}'. This"
-                        " is not four digits, and not supported."
-                    ).format(year=current_year)
-                ) from error
+            pass
     return result
 
 
