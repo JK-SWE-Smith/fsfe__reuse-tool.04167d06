@@ -105,9 +105,6 @@ def add_header_to_file(
             path.touch()
             comment_style = EmptyCommentStyle
 
-    with open(path, encoding=encoding) as fp:
-        text = fp.read()
-
     # Ideally, this check is done elsewhere. But that would necessitate reading
     # the file contents before this function is called.
     if skip_existing and contains_reuse_info(text):
@@ -145,7 +142,6 @@ def add_header_to_file(
             _("Error: Could not create comment for '{path}'").format(path=path)
         )
         out.write("\n")
-        result = 1
     except MissingReuseInfoError:
         out.write(
             _(
@@ -155,7 +151,6 @@ def add_header_to_file(
             ).format(path=path)
         )
         out.write("\n")
-        result = 1
     else:
         with open(path, "w", encoding=encoding, newline=newline) as fp:
             fp.write(output)
