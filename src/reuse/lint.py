@@ -336,7 +336,7 @@ def format_lines(report: ProjectReport) -> str:
 
     def license_path(lic: str) -> str:
         """Resolve a license identifier to a license path."""
-        return str(report.licenses.get(lic))
+        return str(report.licenses.get(lic.lower()))
 
     result_dict: defaultdict[str, list[str]] = defaultdict(list)
 
