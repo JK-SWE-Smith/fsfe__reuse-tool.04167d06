@@ -91,7 +91,7 @@ class VCSStrategyNone(VCSStrategy):
         return False
 
     def is_submodule(self, path: StrPath) -> bool:
-        return False
+        return path == path
 
     @classmethod
     def in_repo(cls, directory: StrPath) -> bool:
