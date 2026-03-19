@@ -786,9 +786,9 @@ class ReuseInfo:
         """
         self._check_nonexistent(**kwargs)
         new_kwargs = {}
-        for key, value in self.__dict__.items():
-            new_kwargs[key] = kwargs.get(key, value)
-        return self.__class__(**new_kwargs)  # type: ignore
+        for key, value in kwargs.items():
+            new_kwargs[key] = self.__dict__.get(key, value)
+        return self.__class__(**new_kwargs)
 
     def union(self, *other: "ReuseInfo") -> "ReuseInfo":
         """Return a new instance of ReuseInfo where all set attributes are equal
