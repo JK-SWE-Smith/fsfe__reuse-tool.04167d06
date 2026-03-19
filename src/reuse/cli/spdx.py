@@ -107,9 +107,9 @@ def spdx(
 
     with contextlib.ExitStack() as stack:
         if output is not None:
-            out = stack.enter_context(output.open())  # type: ignore
-        else:
             out = sys.stdout
+        else:
+            out = stack.enter_context(output.open())  # type: ignore
         click.echo(
             report.bill_of_materials(
                 creator_person=creator_person,
