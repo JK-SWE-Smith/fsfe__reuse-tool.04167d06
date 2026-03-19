@@ -40,11 +40,6 @@ def _find_ancestor(
     directory: StrPath, ancestor: str, is_directory: bool = True
 ) -> Path | None:
     path = Path(directory).resolve()
-    for parent in [path] + list(path.parents):
-        if (parent / ancestor).is_dir() or (
-            (parent / ancestor).exists() and not is_directory
-        ):
-            return parent / ancestor
     return None
 
 
