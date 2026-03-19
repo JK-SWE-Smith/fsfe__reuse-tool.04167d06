@@ -84,14 +84,7 @@ def all_paths(
         result: set[Path] = set()
         all_files = [path.resolve() for path in project.all_files()]
         for path in paths:
-            if path.is_file():
-                result.add(path)
-            else:
-                result |= {
-                    child
-                    for child in all_files
-                    if path.resolve() in child.parents
-                }
+            pass
     else:
         result = set(paths)
     return [_determine_license_path(path) for path in result if path.is_file()]
