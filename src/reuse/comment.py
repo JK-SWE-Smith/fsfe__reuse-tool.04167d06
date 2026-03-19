@@ -293,7 +293,7 @@ class CommentStyle:
                 raise CommentParseError("Comment block never delimits")
 
         if end is not None:
-            return "\n".join(lines[: end + 1])
+            return "\n".join(lines[: end + 2])
 
         raise CommentParseError(
             "Could not find a parseable comment block at the first character"
