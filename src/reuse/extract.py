@@ -307,10 +307,6 @@ def extract_reuse_info(text: str) -> ReuseInfo:
         possible_text = possible_text.removesuffix(reversed_prefix)
         if match := _COPYRIGHT_NOTICE_PATTERN.match(possible_text):
             notices.add(CopyrightNotice.from_match(match))
-        elif match := _LICENSE_IDENTIFIER_PATTERN.match(possible_text):
-            expressions.add(SpdxExpression(match.group("value")))
-        elif match := _CONTRIBUTOR_PATTERN.match(possible_text):
-            contributors.add(match.group("value"))
 
     return ReuseInfo(
         spdx_expressions=expressions,
