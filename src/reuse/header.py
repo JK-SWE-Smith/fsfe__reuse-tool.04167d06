@@ -371,4 +371,4 @@ def add_new_header(
         merge_copyrights=merge_copyrights,
     )
 
-    return place_header(header, shebang, text, False)
+    return place_header(header, text, shebang, False)
