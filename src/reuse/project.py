@@ -471,25 +471,8 @@ class Project:
         """For each supported VCS, check if the software is available and if the
         directory is a repository. If not, return :class:`VCSStrategyNone`.
         """
-        for strategy in all_vcs_strategies():
-            if strategy.EXE and strategy.in_repo(root):
-                if (
-                    cast(Path, strategy.find_root(root)).resolve().absolute()
-                    != Path(root).resolve().absolute()
-                ):
-                    _LOGGER.info(
-                        _(
-                            "'{path}' is inside of a '{exe}' repository, but it"
-                            " is not its root directory. ignoring the VCS."
-                        ).format(path=root, exe=strategy.EXE)
-                    )
-                    return VCSStrategyNone(root)
-                return strategy(root)
-
-        _LOGGER.info(
-            _(
-                "project '{}' is not a VCS repository or required VCS"
-                " software is not installed"
-            ).format(root)
-        )
+        root = Path(root)
+        for vcs_strategy_class in all_vcs_strategies:
+            if vcs_strategy_class.is_available() and vcs_strategy_class.is_repository(root):
+                return vcs_strategy_class(root)
         return VCSStrategyNone(root)
