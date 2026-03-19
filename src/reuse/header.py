@@ -189,22 +189,122 @@ def _find_first_spdx_comment(
     Raises:
         MissingReuseInfoError: if no REUSE info can be found in any comment.
     """
+    # If no style is provided, try all known styles
     if style is None:
-        style = PythonCommentStyle
+        styles_to_try: list[type[CommentStyle]] = [
+            PythonCommentStyle,
+            HtmlCommentStyle,
+            EmptyCommentStyle,
+        ]
+    else:
+        styles_to_try = [style]
 
-    indices = _indices_of_newlines(text)
+    for style_to_try in styles_to_try:
+        result = _find_first_spdx_comment_with_style(text, style_to_try)
+        if result is not None:
+            return result
 
-    for index in indices:
-        try:
-            comment = style.comment_at_first_character(text[index:])
-        except CommentParseError:
-            continue
-        if contains_reuse_info(comment):
-            return _TextSections(
-                text[:index], comment + "\n", text[index + len(comment) + 1 :]
-            )
-
+    # If no comment with REUSE info was found, raise an error
     raise MissingReuseInfoError()
+
+
+def _find_first_spdx_comment_with_style(
+    text: str, style: type[CommentStyle]
+) -> _TextSections | None:
+    """Try to find the first SPDX comment using a specific style."""
+    # Get comment delimiters from the style
+    comment_start = getattr(style, "START", None)
+    comment_end = getattr(style, "END", None)
+    single_line = getattr(style, "SINGLE_LINE", None)
+
+    if comment_start is None:
+        return None
+
+    # Search for single-line comments
+    if single_line:
+        result = _find_single_line_comment(
+            text, single_line, comment_start, style
+        )
+        if result is not None:
+            return result
+
+    # Search for multi-line comments
+    if comment_end:
+        result = _find_multi_line_comment(
+            text, comment_start, comment_end, style
+        )
+        if result is not None:
+            return result
+
+    return None
+
+
+def _find_single_line_comment(
+    text: str,
+    single_line: str,
+    comment_start: str,
+    style: type[CommentStyle],
+) -> _TextSections | None:
+    """Find a single-line comment that contains REUSE info."""
+    indent_after_single = getattr(style, "INDENT_AFTER_SINGLE", " ")
+
+    # Pattern to match single-line comments
+    # The comment can be at the start of the file or after whitespace/newlines
+    pattern = re.compile(
+        r"(^|\n)("
+        + re.escape(single_line)
+        + r")("
+        + re.escape(indent_after_single)
+        + r".*?)?(\n|$)",
+        re.MULTILINE,
+    )
+
+    matches = list(pattern.finditer(text))
+    for match in matches:
+        # Extract the comment content
+        start_pos = match.start()
+        end_pos = match.end()
+
+        # Get the comment text (including the comment marker)
+        comment_text = text[start_pos:end_pos]
+
+        # Check if this comment contains REUSE info
+        if contains_reuse_info(comment_text):
+            before = text[:start_pos]
+            after = text[end_pos:]
+            return _TextSections(before=before, middle=comment_text, after=after)
+
+    return None
+
+
+def _find_multi_line_comment(
+    text: str,
+    comment_start: str,
+    comment_end: str,
+    style: type[CommentStyle],
+) -> _TextSections | None:
+    """Find a multi-line comment that contains REUSE info."""
+    # Pattern to match multi-line comments
+    pattern = re.compile(
+        re.escape(comment_start) + r".*?" + re.escape(comment_end),
+        re.DOTALL,
+    )
+
+    matches = list(pattern.finditer(text))
+    for match in matches:
+        start_pos = match.start()
+        end_pos = match.end()
+
+        # Extract the comment text
+        comment_text = text[start_pos:end_pos]
+
+        # Check if this comment contains REUSE info
+        if contains_reuse_info(comment_text):
+            before = text[:start_pos]
+            after = text[end_pos:]
+            return _TextSections(before=before, middle=comment_text, after=after)
+
+    return None
 
 
 def _extract_shebang(prefix: str, text: str) -> tuple[str, str]:
