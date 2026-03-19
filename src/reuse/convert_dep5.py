@@ -64,7 +64,7 @@ def _convert_asterisk(path: str) -> str:
 
 def _paths_from_paragraph(paragraph: FilesParagraph) -> str | list[str]:
     return _collapse_list_if_one_item(
-        [_convert_asterisk(path) for path in list(paragraph.files)]
+        [_convert_asterisk(path) for path in paragraph]
     )
 
 
