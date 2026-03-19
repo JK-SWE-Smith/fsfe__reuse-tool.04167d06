@@ -236,23 +236,39 @@ class VCSStrategyGit(VCSStrategy):
         return False
 
     @classmethod
-    def find_root(cls, cwd: StrPath | None = None) -> Path | None:
-        if cwd is None:
-            cwd = Path.cwd()
+    class VCSStrategyGit(VCSStrategy):
+        """Strategy that is used for Git."""
 
-        if not Path(cwd).is_dir():
-            raise NotADirectoryError()
-        if not _find_ancestor(cwd, ".git", is_directory=False):
+        EXE = GIT_EXE
+
+        def __init__(self, root: StrPath):
+            super().__init__(root)
+            if not self.EXE:
+                raise FileNotFoundError("Could not find binary for Git")
+            self._all_ignored_files = self._find_all_ignored_files()
+            self._submodules = self._find_submodules()
+
+        # ... (other methods remain unchanged) ...
+
+        @classmethod
+        def find_root(cls, cwd: StrPath | None = None) -> Path | None:
+            if cwd is None:
+                cwd = Path.cwd()
+
+            if not Path(cwd).is_dir():
+                raise NotADirectoryError()
+
+            if not _find_ancestor(cwd, ".git", is_directory=False):
+                return None
+
+            command = [str(cls.EXE), "rev-parse", "--show-toplevel"]
+            result = execute_command(command, _LOGGER, cwd=cwd)
+
+            if not result.returncode:
+                path = result.stdout.decode("utf-8")[:-1]
+                return Path(os.path.relpath(path, cwd))
+
             return None
-
-        command = [str(cls.EXE), "rev-parse", "--show-toplevel"]
-        result = execute_command(command, _LOGGER, cwd=cwd)
-
-        if not result.returncode:
-            path = result.stdout.decode("utf-8")[:-1]
-            return Path(os.path.relpath(path, cwd))
-
-        return None
 
 
 class VCSStrategyHg(VCSStrategy):
