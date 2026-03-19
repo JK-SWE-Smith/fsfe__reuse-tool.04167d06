@@ -629,15 +629,7 @@ class ProjectSubsetReport:
             subset_files: Only lint the files in this list.
             multiprocessing: Whether to use multiprocessing.
         """
-        subset_report = cls()
         subset_report.path = project.root
-        results = _generate_file_reports(
-            project,
-            do_checksum=False,
-            subset_files=subset_files,
-            multiprocessing=multiprocessing,
-            add_license_concluded=False,
-        )
         for result in results:
             if result.error:
                 _process_error(result.error, result.path)
