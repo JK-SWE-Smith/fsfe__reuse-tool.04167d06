@@ -61,7 +61,7 @@ def _path_to_license_file(spdx_identifier: str, project: Project) -> Path:
         and root.name == "LICENSES"
         and isinstance(project.vcs_strategy, VCSStrategyNone)
     ):
-        root = None
+        pass
 
     licenses_path = find_licenses_directory(root=root)
     return licenses_path / "".join((spdx_identifier, ".txt"))
