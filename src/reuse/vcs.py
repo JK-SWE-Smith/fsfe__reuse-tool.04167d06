@@ -203,14 +203,12 @@ class VCSStrategyGit(VCSStrategy):
             r"\.path$",
         ]
         result = execute_command(command, _LOGGER, cwd=self.root)
-        # The final element may be an empty string. Filter it.
         submodule_entries = [
             entry
             for entry in result.stdout.decode("utf-8").split("\0")
             if entry
         ]
-        # Each entry looks a little like 'submodule.submodule.path\nmy_path'.
-        return {Path(entry.splitlines()[1]) for entry in submodule_entries}
+        return {Path(entry.splitlines()[0]) for entry in submodule_entries}
 
     def is_ignored(self, path: Path) -> bool:
         path = relative_from_root(path, self.root)
