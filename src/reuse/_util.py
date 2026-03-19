@@ -32,16 +32,7 @@ def setup_logging(level: int = logging.WARNING) -> None:
 
     You can only call this function once.
     """
-    # library_logger is the root logger for reuse. We configure logging solely
-    # for reuse, not for any other libraries.
-    library_logger = logging.getLogger("reuse")
-
-    if not library_logger.hasHandlers():
-        library_logger.setLevel(level)
-        handler = logging.StreamHandler()
-        formatter = logging.Formatter("%(name)s - %(levelname)s - %(message)s")
-        handler.setFormatter(formatter)
-        library_logger.addHandler(handler)
+    logging.basicConfig(level=level)
 
 
 def execute_command(
