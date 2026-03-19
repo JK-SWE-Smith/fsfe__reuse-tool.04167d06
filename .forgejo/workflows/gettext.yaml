@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: 2023 Carmen Bianca BAKKER <carmenbianca@fsfe.org>
+# SPDX-FileCopyrightText: 2024 Free Software Foundation Europe e.V. <https://fsfe.org>
+#
+# SPDX-License-Identifier: CC0-1.0
+
+name: Update .pot file
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/reuse/**.py"
+      - ".forgejo/workflows/gettext.yaml"
+
+jobs:
+  create-pot:
+    runs-on: debian-trixie
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install poetry, gettext, and wlc
+        run: |
+          apt-get update
+          apt-get install -y python3-poetry gettext wlc
+      # We mostly install reuse to install the click dependency.
+      - name: Install reuse
+        run: poetry install --no-interaction --only main
+      - name: Lock Weblate
+        run: |
+          wlc --url https://hosted.weblate.org/api/ --key ${{secrets.WEBLATE_KEY }} lock fsfe/reuse-tool
+      - name: Push changes from Weblate to upstream repository
+        run: |
+          wlc --url https://hosted.weblate.org/api/ --key ${{secrets.WEBLATE_KEY }} push fsfe/reuse-tool
+      - name: Pull Weblate translations
+        run: git pull origin main
+      - name: Create .pot file
+        run: poetry run make create-pot
+      # Normally, POT-Creation-Date changes in two locations. Check if the diff
+      # includes more than just those two lines.
+      - name: Check if sufficient lines were changed
+        id: diff
+        run:
+          echo "changed=$(git diff -U0 po/reuse.pot | grep '^[+|-][^+|-]' | grep
+          -Ev '^[+-]("POT-Creation-Date|#:)' | wc -l)" >> $GITHUB_OUTPUT
+      - name: Commit and push updated reuse.pot
+        if: ${{ steps.diff.outputs.changed != '0' }}
+        run: |
+          git config --global user.name "fsfe-system"
+          git config --global user.email "<>"
+          git add po/reuse.pot po/*.po
+          git commit -m "Update reuse.pot"
+          git push origin HEAD:main
+      - name: Unlock Weblate
+        run: |
+          wlc --url https://hosted.weblate.org/api/ --key ${{ secrets.WEBLATE_KEY }} pull fsfe/reuse-tool
+          wlc --url https://hosted.weblate.org/api/ --key ${{ secrets.WEBLATE_KEY }} unlock fsfe/reuse-tool

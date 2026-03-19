@@ -1,0 +1,63 @@
+# SPDX-FileCopyrightText: 2023 DB Systel GmbH
+# SPDX-FileCopyrightText: 2023 Carmen Bianca BAKKER <carmenbianca@fsfe.org>
+#
+# SPDX-License-Identifier: CC0-1.0
+
+# Build reuse-tool and lint 3rd party repositories for which we know that they
+# are reliably REUSE compliant, rather complex, use several annotation
+# strategies, and are quite popular. This shall prevent that we introduce
+# unforeseen and unintended breaking changes.
+
+name: Lint 3rd party repositories
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  third-party-lint:
+    runs-on: debian-trixie
+    container: "nikolaik/python-nodejs:python3.10-nodejs24-slim"
+    strategy:
+      # do not abort the whole test job if one combination in the matrix fails
+      fail-fast: false
+      matrix:
+        repo:
+          [
+            "https://github.com/fsfe/reuse-example",
+            "https://github.com/curl/curl",
+          ]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install dependencies
+        run: |
+          poetry install --no-interaction
+          apt-get update
+          apt-get install -y git
+      # Clone and lint repositories
+      - name: Clone and lint repositories
+        run:
+          poetry run python .forgejo/workflows/third_party_lint.py --json ${{
+          matrix.repo }}
+
+  third-party-lint-expect-failure:
+    runs-on: debian-trixie
+    container: "nikolaik/python-nodejs:python3.10-nodejs24-slim"
+    strategy:
+      # do not abort the whole test job if one combination in the matrix fails
+      fail-fast: false
+      matrix:
+        repo: ["https://github.com/spdx/license-list-XML"]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install dependencies
+        run: |
+          poetry install --no-interaction
+          apt-get update
+          apt-get install -y git
+      # Clone and lint repositories
+      - name: Clone and lint repositories
+        run:
+          poetry run python .forgejo/workflows/third_party_lint.py --json
+          --expect-failure ${{ matrix.repo }}

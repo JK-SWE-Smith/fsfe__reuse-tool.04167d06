@@ -1,0 +1,120 @@
+..
+  SPDX-FileCopyrightText: 2019 Free Software Foundation Europe e.V. <https://fsfe.org>
+  SPDX-FileCopyrightText: © 2020 Liferay, Inc. <https://liferay.com>
+  SPDX-FileCopyrightText: 2024 Emil Velikov <emil.l.velikov@gmail.com>
+
+  SPDX-License-Identifier: CC-BY-SA-4.0
+
+reuse
+=====
+
+Synopsis
+--------
+
+**reuse** [*options*] <command>
+
+Description
+-----------
+
+:program:`reuse` is a helper tool for the REUSE initiative. Its main
+functionality in :manpage:`reuse-lint(1)` is to verify whether a project is
+compliant with the REUSE Specification. It also contains an array of convenience
+functions to enable developers to become compliant.
+
+For more information on how to use reuse beyond a reference of the command-line
+options, see the accompanying documentation or read it at
+`<https://reuse.readthedocs.io>`_. For further information about REUSE, see
+`<https://reuse.software>`_.
+
+Details
+-------
+
+When searching for copyright and licensing tags inside of files, the tool does
+not strictly limit itself to the header comment as prescribed by the
+specification. It searches the entire file for REUSE information, whether in
+comments or not. This makes sure that the tool can parse any type of plain-text
+file, even if the comment style is not recognised.
+
+The tool does not verify the correctness of copyright notices. If it finds any
+line containing '©', 'Copyright', or 'SPDX-FileCopyrightText:', then the tag and
+everything following it is considered a valid copyright notice, even if the
+copyright notice is not compliant with the specification.
+
+Options
+-------
+
+.. option:: --debug
+
+  Enable debug logging.
+
+.. option:: --suppress-deprecation
+
+  Hide deprecation warnings.
+
+.. option:: --include-submodules
+
+  Do not ignore Git submodules; they are treated as though they are part of the
+  project. This is not strictly compliant with the specification.
+
+.. option:: --include-meson-subprojects
+
+  Do not ignore Meson subprojects (i.e. the ``subprojects`` directory in the
+  root of the project); they are treated as though they are part of the project.
+  This is not strictly compliant with the specification.
+
+.. option:: --no-multiprocessing
+
+  Disable multiprocessing performance enhancer. This may be useful when
+  debugging.
+
+.. option:: --root PATH
+
+  Set the root of the project to ``PATH``. Normally this defaults to the root of
+  the current working directory's VCS repository, or to the current working
+  directory.
+
+  If ``PATH`` is a child directory of a VCS repository's root, then reuse's VCS
+  logic will not be enabled.
+
+.. option::  --help
+
+  Display help and exit. If no command is provided, this option is implied.
+
+.. option:: --version
+
+  Display the version and exit.
+
+Environment
+-----------
+
+:program:`reuse` respects the following environment variables.
+
+.. describe:: REUSE_ENCODING_MODULE
+
+  Instead of automatically picking the best module to detect the encodings of
+  files, :program:`reuse` will use the module defined here. Its value must be
+  ``python-magic``, ``file-magic``, ``charset_normalizer``, or ``chardet``.
+
+Commands
+--------
+
+:manpage:`reuse-annotate(1)`
+  Add REUSE information to files.
+
+:manpage:`reuse-convert-dep5(1)`
+  Convert ``.reuse/dep5`` to ``REUSE.toml``.
+
+:manpage:`reuse-download(1)`
+  Download license files.
+
+:manpage:`reuse-lint(1)`
+  Verify whether a project is compliant with the REUSE Specification.
+
+:manpage:`reuse-lint-file(1)`
+  Verify whether individual files are compliant with the REUSE Specification.
+
+:manpage:`reuse-spdx(1)`
+  Generate SPDX bill of materials.
+
+:manpage:`reuse-supported-licenses(1)`
+  Print a list of supported licenses.
