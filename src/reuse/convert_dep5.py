@@ -72,24 +72,37 @@ def _comment_from_paragraph(paragraph: FilesParagraph) -> str | None:
     return cast(Optional[str], paragraph.comment)
 
 
-def _annotations_from_paragraphs(
-    paragraphs: Iterable[FilesParagraph],
-) -> list[dict[str, str | list[str]]]:
-    annotations = []
+def _annotations_from_paragraphs(paragraphs: Iterable[FilesParagraph]) ->list[
+    dict[str, str | list[str]]]:
+    """Convert FilesParagraphs to annotation dictionaries for REUSE.toml."""
+    result: list[dict[str, str | list[str]]] = []
     for paragraph in paragraphs:
-        copyrights = _copyrights_from_paragraph(paragraph)
+        annotation: dict[str, str | list[str]] = {}
+
+        # Add path
         paths = _paths_from_paragraph(paragraph)
-        paragraph_result = {
-            "path": paths,
-            "precedence": "aggregate",
-            "SPDX-FileCopyrightText": copyrights,
-            "SPDX-License-Identifier": paragraph.license.to_str(),
-        }
+        annotation["path"] = paths
+
+        # Add copyright
+        copyrights = _copyrights_from_paragraph(paragraph)
+        annotation["copyright"] = copyrights
+
+        # Add license
+        license_info = paragraph.license
+        if license_info:
+            if isinstance(license_info, list):
+                annotation["license"] = _collapse_list_if_one_item(license_info)
+            else:
+                annotation["license"] = license_info
+
+        # Add comment if present
         comment = _comment_from_paragraph(paragraph)
         if comment:
-            paragraph_result["SPDX-FileComment"] = comment
-        annotations.append(paragraph_result)
-    return annotations
+            annotation["comment"] = comment
+
+        result.append(annotation)
+
+    return result
 
 
 def toml_from_dep5(dep5: Copyright) -> str:
