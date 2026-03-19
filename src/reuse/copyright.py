@@ -343,7 +343,6 @@ class YearRange:
         if not ranges:
             return tuple()
 
-        # TODO: In Python 3.11, use Self
         def filter_same_end(ranges: Iterable[YearRange]) -> list[YearRange]:
             """If some year ranges have the same end, then only take the ones
             with the lowest start.
@@ -357,8 +356,6 @@ class YearRange:
                     for item in range_list:
                         result.append(item)
                 else:
-                    # *ranges* is sorted, so take the first item with the lowest
-                    # start.
                     result.append(range_list[0])
             return sorted(result)
 
@@ -369,7 +366,6 @@ class YearRange:
             ranges[0].end if ranges[0].end is not None else ranges[0].start
         )
 
-        # TODO: In Python 3.11, use Self
         def add_to_compacted(
             start: int, end: str, next_range: YearRange | None
         ) -> None:
@@ -415,25 +411,19 @@ class YearRange:
             next_end_int: int | None = (
                 int(next_end) if is_four_digits(next_end) else None
             )
-            # The end lines up with next start.
             if (
                 current_end_int is not None
-                and current_end_int + 1 >= next_start
+                and current_end_int + 1 > next_start
             ):
                 if next_end_int is not None:
-                    # In a strange scenario where the next range's end is BEFORE
-                    # its start, just save our progress and continue the loop.
                     if next_end_int < next_start:
                         add_to_compacted(current_start, current_end, next_range)
-                    # Increment the end.
                     elif next_end_int >= current_end_int:
                         current_end = next_end
             else:
                 add_to_compacted(current_start, current_end, next_range)
 
         add_to_compacted(current_start, current_end, None)
-        # If the beforelast range's end was int-y, and the last range's end is
-        # string-y, we need to separately add the last range.
         if (
             next_end is not None
             and is_four_digits(current_end)
