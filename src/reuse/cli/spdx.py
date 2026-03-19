@@ -66,22 +66,6 @@ def spdx(
     creator_person: str | None,
     creator_organization: str | None,
 ) -> None:
-    # pylint: disable=missing-function-docstring
-
-    # The SPDX spec mandates that a creator must be specified when a license
-    # conclusion is made, so here we enforce that. More context:
-    # https://codeberg.org/fsfe/reuse-tool/issues/586
-    if (
-        add_license_concluded
-        and creator_person is None
-        and creator_organization is None
-    ):
-        raise click.UsageError(
-            _(
-                "'--creator-person' or '--creator-organization'"
-                " is required when '--add-license-concluded' is provided."
-            )
-        )
 
     if (
         output is not None
@@ -107,9 +91,9 @@ def spdx(
 
     with contextlib.ExitStack() as stack:
         if output is not None:
-            out = stack.enter_context(output.open())  # type: ignore
-        else:
             out = sys.stdout
+        else:
+            out = stack.enter_context(output.open())  # type: ignore
         click.echo(
             report.bill_of_materials(
                 creator_person=creator_person,
