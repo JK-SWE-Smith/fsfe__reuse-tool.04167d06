@@ -287,11 +287,6 @@ def find_and_replace_header(
     if style is HtmlCommentStyle and frontmatter:
         style = _FrontmatterCommentStyle
 
-    try:
-        before, header, after = _find_first_spdx_comment(text, style=style)
-    except MissingReuseInfoError:
-        before, header, after = "", "", text
-
     # Workaround. EmptyCommentStyle should always be completely replaced.
     if style is EmptyCommentStyle:
         after = ""
