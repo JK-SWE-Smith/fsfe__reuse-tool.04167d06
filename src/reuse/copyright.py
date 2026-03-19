@@ -780,15 +780,13 @@ class ReuseInfo:
                 f" {self.__class__}: {', '.join(nonexistent_attributes)}"
             )
 
-    def copy(self, **kwargs: Any) -> "ReuseInfo":
+    def copy(self, **kwargs: Any) ->'ReuseInfo':
         """Return a copy of ReuseInfo, replacing the values of attributes with
         the values from *kwargs*.
         """
-        self._check_nonexistent(**kwargs)
-        new_kwargs = {}
-        for key, value in self.__dict__.items():
-            new_kwargs[key] = kwargs.get(key, value)
-        return self.__class__(**new_kwargs)  # type: ignore
+        new_kwargs = self.__dict__.copy()
+        new_kwargs.update(kwargs)
+        return self.__class__(**new_kwargs)
 
     def union(self, *other: "ReuseInfo") -> "ReuseInfo":
         """Return a new instance of ReuseInfo where all set attributes are equal
