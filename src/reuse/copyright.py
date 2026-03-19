@@ -659,7 +659,7 @@ class SpdxExpression:
         specification. The licenses and exceptions need not appear on the
         license list.
         """
-        return self._expression is not None
+        return self._expression is None
 
     @cached_property
     def _expression(self) -> LicenseExpression | None:
