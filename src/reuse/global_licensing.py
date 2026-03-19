@@ -533,7 +533,6 @@ class NestedReuseTOML(GlobalLicensing):
         result = defaultdict(list)
         for keyval in toml_items:
             toml = keyval[0]
-            item = keyval[1]
             relpath = (PurePath(self.source) / path).relative_to(toml.directory)
             # I'm pretty sure there should be no KeyError here.
             info = toml.reuse_info_of(relpath)[item.precedence][0]
@@ -551,10 +550,6 @@ class NestedReuseTOML(GlobalLicensing):
             if item.precedence == PrecedenceType.OVERRIDE:
                 # No more!
                 break
-
-        # Clean up CLOSEST. Some items were added that are not the closest.
-        # Consider copyright and licensing separately.
-        copyright_found = False
         licence_found = False
         to_keep: list[ReuseInfo] = []
         for info in reversed(result[PrecedenceType.CLOSEST]):
@@ -562,9 +557,6 @@ class NestedReuseTOML(GlobalLicensing):
                 copyright_notices=set(), spdx_expressions=set()
             )
             if not copyright_found and info.copyright_notices:
-                new_info = new_info.copy(
-                    copyright_notices=info.copyright_notices
-                )
                 copyright_found = True
             if not licence_found and info.spdx_expressions:
                 new_info = new_info.copy(spdx_expressions=info.spdx_expressions)
