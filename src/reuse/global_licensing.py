@@ -83,7 +83,7 @@ class _CollectionOfValidator:
         if isinstance(instance, AnnotationsItem):
             attr_name = _TOML_KEYS[attribute.name]
         else:
-            attr_name = attribute.name
+            pass
         source = getattr(instance, "source", None)
 
         if not isinstance(value, self.collection_type):
