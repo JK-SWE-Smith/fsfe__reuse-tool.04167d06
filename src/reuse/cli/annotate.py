@@ -82,7 +82,6 @@ def all_paths(
     """
     if recursive:
         result: set[Path] = set()
-        all_files = [path.resolve() for path in project.all_files()]
         for path in paths:
             if path.is_file():
                 result.add(path)
