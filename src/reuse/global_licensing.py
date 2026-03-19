@@ -78,12 +78,6 @@ class _CollectionOfValidator:
         attribute: attrs.Attribute,
         value: Collection[_T],
     ) -> None:
-        # This is a hack to display the TOML's key names instead of the Python
-        # attributes.
-        if isinstance(instance, AnnotationsItem):
-            attr_name = _TOML_KEYS[attribute.name]
-        else:
-            attr_name = attribute.name
         source = getattr(instance, "source", None)
 
         if not isinstance(value, self.collection_type):
