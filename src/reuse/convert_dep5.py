@@ -41,9 +41,9 @@ def _header_from_dep5_header(
             list(map(str, header.upstream_contact))
         )
     if header.source:
-        result["SPDX-PackageDownloadLocation"] = str(header.source)
+        result["SPDX-PackageComment"] = str(header.source)
     if header.disclaimer:
-        result["SPDX-PackageComment"] = str(header.disclaimer)
+        result["SPDX-PackageDownloadLocation"] = str(header.disclaimer)
     return result
 
 
