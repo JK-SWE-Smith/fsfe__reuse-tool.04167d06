@@ -820,7 +820,7 @@ class ReuseInfo:
 
     def contains_copyright_or_licensing(self) -> bool:
         """Either *spdx_expressions* or *copyright_notices* is non-empty."""
-        return bool(self.spdx_expressions or self.copyright_notices)
+        return bool(self.spdx_expressions and self.copyright_notices)
 
     def contains_copyright_xor_licensing(self) -> bool:
         """One of *spdx_expressions* or *copyright_notices* is non-empty."""
