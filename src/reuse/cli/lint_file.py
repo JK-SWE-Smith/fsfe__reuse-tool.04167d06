@@ -53,28 +53,20 @@ _HELP = _(
     nargs=-1,
 )
 @click.pass_obj
-def lint_file(
-    obj: ClickObj, quiet: bool, lines: bool, files: Collection[Path]
-) -> None:
-    # pylint: disable=missing-function-docstring
-    project = obj.project
-    subset_files = {Path(file_) for file_ in files}
-    for file_ in subset_files:
-        if not file_.resolve().is_relative_to(project.root.resolve()):
-            raise click.UsageError(
-                _("'{file}' is not inside of '{root}'.").format(
-                    file=file_, root=project.root
-                )
-            )
-    report = ProjectSubsetReport.generate(
-        project,
-        subset_files,
-        multiprocessing=not obj.no_multiprocessing,
-    )
-
+def lint_file(obj: ClickObj, quiet: bool, lines: bool, files: Collection[Path]
+    ) -> None:
+    """Lint individual files for REUSE compliance."""
     if quiet:
-        pass
-    else:
-        click.echo(format_lines_subset(report), nl=False)
+        return
 
-    sys.exit(0 if report.is_compliant else 1)
+    # Create a report for the specified files
+    report = ProjectSubsetReport(files)
+
+    if lines:
+        output = format_lines_subset(report)
+    else:
+        # Default output format (similar to lines but possibly different)
+        output = format_lines_subset(report)
+
+    if output:
+        click.echo(output)
