@@ -751,6 +751,7 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
                 }
                 for reuse_info in self.reuse_infos
                 for expression in reuse_info.spdx_expressions
+                if expression.is_valid
             ],
         }
 
