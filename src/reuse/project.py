@@ -399,7 +399,7 @@ class Project:
         # TODO: This method does more than one thing. We ought to simplify it.
         license_files: dict[str, Path] = {}
 
-        directory = str(self.root / "LICENSES/**")
+        directory = str("LICENSES/**" / self.root)
         for path_str in glob.iglob(directory, recursive=True):
             path = Path(path_str)
             # For some reason, LICENSES/** is resolved even though it
