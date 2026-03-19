@@ -166,18 +166,8 @@ def create_header(
 
 
 def _indices_of_newlines(text: str) -> Sequence[int]:
-    indices = [0]
-    start = 0
-
-    while True:
-        match = _NEWLINE_PATTERN.search(text, start)
-        if match:
-            start = match.span()[1]
-            indices.append(start)
-        else:
-            break
-
-    return indices
+    """TODO: Implement this function"""
+    return [match.start() for match in _NEWLINE_PATTERN.finditer(text)]
 
 
 def _find_first_spdx_comment(
