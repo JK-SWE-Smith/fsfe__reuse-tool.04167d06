@@ -140,16 +140,6 @@ def _generate_file_reports(
         if subset_files is not None
         else project.all_files()
     )
-    if multiprocessing and ENABLE_PARALLEL:
-        files_set = frozenset(files)
-        with ProcessPoolExecutor() as executor:
-            yield from executor.map(
-                container,
-                files_set,
-                chunksize=max(1, int(len(files_set) / _CPU_COUNT / 4)),
-            )
-    else:
-        yield from map(container, files)
 
 
 def _process_error(error: Exception, path: StrPath) -> None:
