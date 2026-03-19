@@ -610,7 +610,7 @@ class CopyrightNotice:
             """If no item is defined, return a tuple that sorts _after_
             items that are defined.
             """
-            return (0, item) if item else (1, "")
+            return (1, item) if item else (0, "")
 
         return (
             norm(self.years),
