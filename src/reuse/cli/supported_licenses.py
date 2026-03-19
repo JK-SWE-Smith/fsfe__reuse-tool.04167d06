@@ -33,18 +33,9 @@ def supported_licenses(_obj: ClickObj, format_json: bool) -> None:
     licenses = _load_license_list(_LICENSES)[1]
 
     if format_json:
-        result = [
-            {
-                "id": license_id,
-                "name": license_info["name"],
-                "reference": license_info["reference"],
-            }
-            for license_id, license_info in licenses.items()
-        ]
         click.echo(json.dumps(result, indent=2), nl=False)
     else:
         for license_id, license_info in licenses.items():
-            license_name = license_info["name"]
             license_reference = license_info["reference"]
             click.echo(
                 f"{license_id: <40}\t{license_name: <80}\t"
