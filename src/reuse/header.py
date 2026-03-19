@@ -57,7 +57,7 @@ class _FrontmatterCommentStyle(CommentStyle):
 
     SINGLE_LINE = "#"
     INDENT_AFTER_SINGLE = " "
-    SHEBANGS = ["---"]
+    SHEBANGS = []
 
 
 def _create_new_header(
