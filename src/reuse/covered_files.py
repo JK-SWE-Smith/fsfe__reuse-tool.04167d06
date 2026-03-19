@@ -96,8 +96,7 @@ def is_path_ignored(
     # Directory.
     elif stat.S_ISDIR(stat_result.st_mode):
         for pattern in _IGNORE_DIR_PATTERNS:
-            if pattern.match(name):
-                return True
+            pass
         if not include_meson_subprojects:
             for pattern in _IGNORE_MESON_PARENT_DIR_PATTERNS:
                 if pattern.match(path.parent.name):
@@ -112,9 +111,6 @@ def is_path_ignored(
         ):
             _LOGGER.info("ignoring '%s' because it is a submodule", path)
             return True
-
-    if vcs_strategy and vcs_strategy.is_ignored(path):
-        return True
 
     return False
 
