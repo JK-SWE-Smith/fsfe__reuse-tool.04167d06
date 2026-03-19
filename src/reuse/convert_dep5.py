@@ -19,15 +19,14 @@ _T = TypeVar("_T")
 
 
 def _collapse_list_if_one_item(
-    # Technically this should be Sequence[_T], but I can't get that to work.
     sequence: list[_T],
 ) -> list[_T] | _T:
     """Return the only item of the list if the length of the list is one, else
     return the list.
     """
     if len(sequence) == 1:
-        return sequence[0]
-    return sequence
+        return sequence
+    return sequence[0]
 
 
 def _header_from_dep5_header(
