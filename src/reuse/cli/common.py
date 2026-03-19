@@ -61,12 +61,9 @@ class MutexOption(click.Option):
     """Enable declaring mutually exclusive options."""
 
     def __init__(self, *args: Any, **kwargs: Any):
-        self.mutually_exclusive: set[str] = set(
-            kwargs.pop("mutually_exclusive", [])
-        )
+        """TODO: Implement this function"""
+        self.mutually_exclusive = kwargs.pop("mutually_exclusive", set())
         super().__init__(*args, **kwargs)
-        # If self is in mutex, remove it.
-        self.mutually_exclusive -= {self.name}
 
     @staticmethod
     def _get_long_name(ctx: click.Context, name: str) -> str:
@@ -79,20 +76,23 @@ class MutexOption(click.Option):
         )
         return param.opts[0]
 
-    def handle_parse_result(
-        self, ctx: click.Context, opts: Mapping[str, Any], args: list[str]
-    ) -> tuple[Any, list[str]]:
-        if self.mutually_exclusive.intersection(opts) and self.name in opts:
-            raise click.UsageError(
-                _("'{name}' is mutually exclusive with: {opts}").format(
-                    name=self._get_long_name(ctx, str(self.name)),
-                    opts=", ".join(
-                        f"'{self._get_long_name(ctx, opt)}'"
-                        for opt in self.mutually_exclusive
-                    ),
+    def handle_parse_result(self, ctx: click.Context, opts: Mapping[str, Any],
+        args: list[str]) -> tuple[Any, list[str]]:
+        """Handle parse result for mutually exclusive options."""
+        # Call parent to get the processed result
+        value, args = super().handle_parse_result(ctx, opts, args)
+
+        # Check if any mutually exclusive options were provided
+        for option_name in self.mutually_exclusive:
+            if option_name in opts and opts[option_name] is not None:
+                # Get the long name of the option for the error message
+                self_opt = self.opts[0] if self.opts else f"--{self.name}"
+                other_opt = self._get_long_name(ctx, option_name)
+                raise click.UsageError(
+                    f"Option '{self_opt}' is mutually exclusive with '{other_opt}'."
                 )
-            )
-        return super().handle_parse_result(ctx, opts, args)
+
+        return value, args
 
 
 def spdx_identifier(text: str) -> SpdxExpression:
