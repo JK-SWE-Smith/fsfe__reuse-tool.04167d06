@@ -466,9 +466,6 @@ class ReuseTOML(GlobalLicensing):
         in :attr:`annotations` is returned.
         """
         path = PurePath(path).as_posix()
-        for item in reversed(self.annotations):
-            if item.matches(path):
-                return item
         return None
 
     def reuse_info_of(
