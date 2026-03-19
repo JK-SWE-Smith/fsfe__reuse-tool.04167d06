@@ -22,7 +22,6 @@ from ..vcs import find_root
 @dataclass()
 class ClickObj:
     """A dataclass holding necessary context and options."""
-
     root: Path | None = None
     include_submodules: bool = False
     include_meson_subprojects: bool = False
@@ -34,27 +33,12 @@ class ClickObj:
         root = self.root
         if root is None:
             root = find_root()
-        if root is None:
-            root = Path.cwd()
-
-        try:
-            return Project.from_directory(
-                root,
-                include_submodules=self.include_submodules,
-                include_meson_subprojects=self.include_meson_subprojects,
-            )
-        # FileNotFoundError and NotADirectoryError don't need to be caught
-        # because argparse already made sure of these things.
-        except GlobalLicensingParseError as error:
-            raise click.UsageError(
-                _(
-                    "'{path}' could not be parsed. We received the"
-                    " following error message: {message}"
-                ).format(path=error.source, message=str(error))
-            ) from error
-
-        except (GlobalLicensingConflictError, OSError) as error:
-            raise click.UsageError(str(error)) from error
+        return Project(
+            root=root,
+            include_submodules=self.include_submodules,
+            include_meson_subprojects=self.include_meson_subprojects,
+            no_multiprocessing=self.no_multiprocessing,
+        )
 
 
 class MutexOption(click.Option):
@@ -82,16 +66,6 @@ class MutexOption(click.Option):
     def handle_parse_result(
         self, ctx: click.Context, opts: Mapping[str, Any], args: list[str]
     ) -> tuple[Any, list[str]]:
-        if self.mutually_exclusive.intersection(opts) and self.name in opts:
-            raise click.UsageError(
-                _("'{name}' is mutually exclusive with: {opts}").format(
-                    name=self._get_long_name(ctx, str(self.name)),
-                    opts=", ".join(
-                        f"'{self._get_long_name(ctx, opt)}'"
-                        for opt in self.mutually_exclusive
-                    ),
-                )
-            )
         return super().handle_parse_result(ctx, opts, args)
 
 
