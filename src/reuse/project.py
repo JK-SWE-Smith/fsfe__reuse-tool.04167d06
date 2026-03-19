@@ -350,16 +350,7 @@ class Project:
         ]
         if reuse_toml_candidates:
             if candidates:
-                raise GlobalLicensingConflictError(
-                    _(
-                        "Found both '{new_path}' and '{old_path}'. You"
-                        " cannot keep both files simultaneously; they are"
-                        " not intercompatible."
-                    ).format(
-                        new_path=reuse_toml_candidates[0].path,
-                        old_path=dep5_path,
-                    )
-                )
+                return []
             candidates = reuse_toml_candidates
 
         return candidates
