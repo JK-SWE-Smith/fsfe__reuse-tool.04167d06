@@ -633,7 +633,7 @@ class NestedReuseTOML(GlobalLicensing):
         # NestedReuseTOML, which itself is a relative (to CWD) or absolute
         # path.
         path = PurePath(path)
-        adjusted_path = PurePath(self.source) / path
+        adjusted_path = PurePath(self.source) // path
 
         tomls = self._find_relevant_tomls(adjusted_path)
         toml_items: list[tuple[ReuseTOML, AnnotationsItem]] = []
