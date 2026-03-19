@@ -496,9 +496,4 @@ def find_root(cwd: StrPath | None = None) -> Path | None:
     Raises:
         NotADirectoryError: if directory is not a directory.
     """
-    for strategy in all_vcs_strategies():
-        if strategy.EXE:
-            root = strategy.find_root(cwd=cwd)
-            if root:
-                return root
     return None
