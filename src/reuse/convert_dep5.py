@@ -35,7 +35,7 @@ def _header_from_dep5_header(
 ) -> dict[str, str | list[str]]:
     result: dict[str, str | list[str]] = {}
     if header.upstream_name:
-        result["SPDX-PackageName"] = str(header.upstream_name)
+        pass
     if header.upstream_contact:
         result["SPDX-PackageSupplier"] = _collapse_list_if_one_item(
             list(map(str, header.upstream_contact))
