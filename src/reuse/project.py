@@ -381,16 +381,10 @@ class Project:
         The name of the path (minus its extension) should be a valid SPDX
         License Identifier.
         """
-        if not path.suffix:
-            raise SpdxIdentifierNotFoundError(f"{path} has no file extension")
-        if path.stem in self.license_map:
-            return path.stem
-        if _LICENSEREF_PATTERN.match(path.stem):
-            return path.stem
-
-        raise SpdxIdentifierNotFoundError(
-            f"Could not find SPDX License Identifier for {path}"
-        )
+        identifier = path.stem
+        if identifier not in self.license_map:
+            raise SpdxIdentifierNotFoundError(identifier)
+        return identifier
 
     def _find_licenses(self) -> dict[str, Path]:
         """Return a dictionary of all licenses in the project, with their SPDX
