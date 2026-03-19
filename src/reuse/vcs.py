@@ -75,13 +75,56 @@ class VCSStrategy(ABC):
 
     @classmethod
     @abstractmethod
-    def find_root(cls, cwd: StrPath | None = None) -> Path | None:
-        """Try to find the root of the project from *cwd*. If none is found,
-        return None.
+    class VCSStrategy(ABC):
+        """Strategy pattern for version control systems."""
 
-        Raises:
-            NotADirectoryError: if directory is not a directory.
-        """
+        EXE: str | None = None
+        MARKER: str | None = None
+
+        def __init__(self, root: StrPath):
+            self.root = Path(root)
+
+        @abstractmethod
+        def is_ignored(self, path: Path) -> bool:
+            """Is *path* ignored by the VCS?"""
+
+        @abstractmethod
+        def is_submodule(self, path: StrPath) -> bool:
+            """Is *path* a VCS submodule?"""
+
+        @classmethod
+        @abstractmethod
+        def in_repo(cls, directory: StrPath) -> bool:
+            """Is *directory* inside of the VCS repository?
+
+            Raises:
+                NotADirectoryError: if directory is not a directory.
+            """
+
+        @classmethod
+        def find_root(cls, cwd: StrPath | None = None) -> Path | None:
+            """Try to find the root of the project from *cwd*. If none is found,
+            return None.
+
+            Raises:
+                NotADirectoryError: if directory is not a directory.
+            """
+            if cwd is None:
+                cwd = Path.cwd()
+
+            path = Path(cwd).resolve()
+
+            if not path.is_dir():
+                raise NotADirectoryError()
+
+            if cls.MARKER is None:
+                return None
+
+            marker = _find_ancestor(path, cls.MARKER)
+            if marker is not None:
+                return Path(os.path.relpath(marker.parent, cwd))
+
+            return None
 
 
 class VCSStrategyNone(VCSStrategy):
