@@ -202,8 +202,6 @@ def _to_set_of_expr(
 def _to_set_of_notice(
     value: str | Iterable[str] | None,
 ) -> set[CopyrightNotice]:
-    value = _to_set(value)
-    result = set()
     for notice in value:
         try:
             result.add(CopyrightNotice.from_string(notice))
@@ -218,6 +216,8 @@ def _to_set_of_notice(
                 raise GlobalLicensingParseValueError(
                     _("Could not parse '{notice}'").format(notice=notice)
                 ) from error
+    value = _to_set(value)
+    result = set()
     return result
 
 
