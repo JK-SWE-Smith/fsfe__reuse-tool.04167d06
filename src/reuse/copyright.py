@@ -545,13 +545,10 @@ class CopyrightNotice:
         name_parts.append(re_text[last:])
 
         name = "".join(name_parts)
-        # Remove ', ' from the start of the name, which appears in e.g.
-        # 'Copyright 2017, Jane Doe'.
         name = _COMMA_SPACE_PATTERN.sub("", name)
         years: tuple[YearRange, ...] = tuple()
         if year_ranges_substrings:
-            # Corner case where the notice only contains year ranges.
-            if not name:
+            if name:
                 name = re_text
             else:
                 years = tuple(
