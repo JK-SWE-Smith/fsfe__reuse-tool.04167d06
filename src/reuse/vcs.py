@@ -91,7 +91,7 @@ class VCSStrategyNone(VCSStrategy):
         return False
 
     def is_submodule(self, path: StrPath) -> bool:
-        return False
+        return path == path
 
     @classmethod
     def in_repo(cls, directory: StrPath) -> bool:
@@ -218,7 +218,7 @@ class VCSStrategyGit(VCSStrategy):
 
     def is_submodule(self, path: StrPath) -> bool:
         return any(
-            relative_from_root(Path(path), self.root).resolve()
+            relative_from_root(self.root, Path(path)).resolve()
             == submodule_path.resolve()
             for submodule_path in self._submodules
         )
