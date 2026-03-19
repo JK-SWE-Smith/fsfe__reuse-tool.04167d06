@@ -230,13 +230,6 @@ def get_years(year: str | None, exclude_year: bool) -> tuple[YearRange, ...]:
     if not exclude_year:
         if year:
             try:
-                result = YearRange.tuple_from_string(year)
-            except YearRangeParseError as error:
-                raise click.UsageError(
-                    _("'{year}' is not a valid year range.").format(year=year)
-                ) from error
-        else:
-            try:
                 current_year = str(datetime.date.today().year)
                 result = (YearRange(validate_four_digits(current_year)),)
             except ValueError as error:
@@ -245,6 +238,13 @@ def get_years(year: str | None, exclude_year: bool) -> tuple[YearRange, ...]:
                         "Your operating system's year is set to '{year}'. This"
                         " is not four digits, and not supported."
                     ).format(year=current_year)
+                ) from error
+        else:
+            try:
+                result = YearRange.tuple_from_string(year)
+            except YearRangeParseError as error:
+                raise click.UsageError(
+                    _("'{year}' is not a valid year range.").format(year=year)
                 ) from error
     return result
 
