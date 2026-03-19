@@ -511,97 +511,56 @@ class ProjectReport:
         )
 
     @property
+    @property
     def recommendations(self) -> list[str]:
         """Generate help for next steps based on found REUSE issues"""
         recommendations = []
-
-        # These items should be ordered in the same way as in the summary.
-        if self.bad_licenses:
-            recommendations.append(
-                _(
-                    "Fix bad licenses: At least one license in the LICENSES"
-                    " directory and/or provided by 'SPDX-License-Identifier'"
-                    " tags is invalid. They are either not valid SPDX License"
-                    " Identifiers or do not start with 'LicenseRef-'. FAQ about"
-                    " custom licenses:"
-                    " https://reuse.software/faq/#custom-license"
-                )
-            )
-        if self.deprecated_licenses:
-            recommendations.append(
-                _(
-                    "Fix deprecated licenses: At least one of the licenses in"
-                    " the LICENSES directory and/or provided by an"
-                    " 'SPDX-License-Identifier' tag or in '.reuse/dep5' has"
-                    " been deprecated by SPDX. The current list and their"
-                    " respective recommended  new identifiers can be found"
-                    " here: <https://spdx.org/licenses/#deprecated>"
-                )
-            )
-        if self.licenses_without_extension:
-            recommendations.append(
-                _(
-                    "Fix licenses without file extension: At least one license"
-                    " text file in the 'LICENSES' directory does not have a"
-                    " '.txt' file extension. Please rename the file(s)"
-                    " accordingly."
-                )
-            )
+    
         if self.missing_licenses:
             recommendations.append(
-                _(
-                    "Fix missing licenses: For at least one of the license"
-                    " identifiers provided by the 'SPDX-License-Identifier'"
-                    " tags, there is no corresponding license text file in the"
-                    " 'LICENSES' directory. For SPDX license identifiers, you"
-                    " can simply run 'reuse download --all' to get any missing"
-                    " ones. For custom licenses (starting with 'LicenseRef-'),"
-                    " you need to add these files yourself."
-                )
+                "Add the missing licenses to the LICENSES/ directory"
             )
+    
         if self.unused_licenses:
             recommendations.append(
-                _(
-                    "Fix unused licenses: At least one of the license text"
-                    " files in 'LICENSES' is not referenced by any file, e.g."
-                    " by an 'SPDX-License-Identifier' tag. Please make sure"
-                    " that you either tag the accordingly licensed files"
-                    " properly, or delete the unused license text if you are"
-                    " sure that no file or code snippet is licensed as such."
-                )
+                "Remove unused licenses from the LICENSES/ directory"
             )
+    
+        if self.bad_licenses:
+            recommendations.append(
+                "Replace invalid SPDX license identifiers with valid ones"
+            )
+    
+        if self.deprecated_licenses:
+            recommendations.append(
+                "Update deprecated SPDX license identifiers"
+            )
+    
+        if self.licenses_without_extension:
+            recommendations.append(
+                "Add file extensions to license files (e.g., .txt, .license)"
+            )
+    
         if self.read_errors:
             recommendations.append(
-                _(
-                    "Fix read errors: At least one of the files in your"
-                    " directory cannot be read by the tool. Please check the"
-                    " file permissions. You will find the affected files at the"
-                    " top of the output as part of the logged error messages."
-                )
+                "Check and fix file read errors"
             )
+    
         if self.invalid_spdx_expressions:
             recommendations.append(
-                _(
-                    "Fix invalid SPDX License Expressions: In one or more files"
-                    " there are SPDX License Expressions which cannot be"
-                    " parse. Check whether the value that follows"
-                    " 'SPDX-License-Identifier:' is correct. If the detected"
-                    " expression is not meant to be valid, put it between"
-                    " 'REUSE-IgnoreStart' and 'REUSE-IgnoreEnd' comments."
-                )
+                "Fix invalid SPDX expressions in your files"
             )
-        if self.files_without_copyright or self.files_without_licenses:
+    
+        if self.files_without_copyright:
             recommendations.append(
-                _(
-                    "Fix missing copyright/licensing information: For one or"
-                    " more files, the tool cannot find copyright and/or"
-                    " licensing information. You typically do this by adding"
-                    " 'SPDX-FileCopyrightText' and 'SPDX-License-Identifier'"
-                    " tags to each file. The tutorial explains additional ways"
-                    " to do this: <https://reuse.software/tutorial/>"
-                )
+                "Add copyright and licensing information to files"
             )
-
+    
+        if self.files_without_licenses:
+            recommendations.append(
+                "Add license information to files"
+            )
+    
         return recommendations
 
 
