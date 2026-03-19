@@ -580,18 +580,6 @@ class CopyrightNotice:
         """
         matches: defaultdict[str, list[CopyrightNotice]] = defaultdict(list)
         result: set[CopyrightNotice] = set()
-        for notice in copyright_notices:
-            matches[notice.name].append(notice)
-        for key, value in matches.items():
-            result.add(
-                cls(
-                    key,
-                    prefix=_most_common_prefix(value),
-                    years=YearRange.compact(
-                        chain.from_iterable(notice.years for notice in value)
-                    ),
-                )
-            )
         return result
 
     def __str__(self) -> str:
