@@ -675,7 +675,7 @@ class ProjectSubsetReport:
         return {
             file_report.path
             for file_report in self.file_reports
-            if not file_report.licenses_in_file
+            if file_report.licenses_in_file
         }
 
     @property
