@@ -59,38 +59,29 @@ class Project:
     """Simple object that holds the project's root, which is necessary for many
     interactions.
     """
-
     root: Path = attrs.field(converter=Path)
     include_submodules: bool = False
     include_meson_subprojects: bool = False
     vcs_strategy: VCSStrategy = attrs.field()
     global_licensing: GlobalLicensing | None = None
-
-    # TODO: I want to get rid of these, or somehow refactor this mess.
     license_map: dict[str, dict] = attrs.field()
     licenses: dict[str, Path] = attrs.field(factory=dict)
-
-    licenses_without_extension: dict[str, Path] = attrs.field(
-        init=False, factory=dict
-    )
+    licenses_without_extension: dict[str, Path] = attrs.field(init=False,
+        factory=dict)
 
     @vcs_strategy.default
-    def _default_vcs_strategy(self) -> VCSStrategy:
-        return VCSStrategyNone(self.root)
+    def _default_vcs_strategy(self) ->VCSStrategy:
+        """TODO: Implement this function"""
+        return self._detect_vcs_strategy(self.root)
 
     @license_map.default
-    def _default_license_map(self) -> dict[str, dict]:
-        license_map = LICENSE_MAP.copy()
-        license_map.update(EXCEPTION_MAP)
-        return license_map
+    def _default_license_map(self) ->dict[str, dict]:
+        """TODO: Implement this function"""
+        return LICENSE_MAP
 
     @classmethod
-    def from_directory(
-        cls,
-        root: StrPath,
-        include_submodules: bool = False,
-        include_meson_subprojects: bool = False,
-    ) -> "Project":
+    def from_directory(cls, root: StrPath, include_submodules: bool=False,
+        include_meson_subprojects: bool=False) ->'Project':
         """A factory method that reads various files in the *root* directory to
         correctly build the :class:`Project` object.
 
@@ -109,51 +100,36 @@ class Project:
             GlobalLicensingConflictError: if more than one global licensing
                 config file is present.
         """
-        root = Path(root)
-        if not root.exists():
-            raise FileNotFoundError(
-                errno.ENOENT,
-                os.strerror(errno.ENOENT),
-                str(root),
-            )
-        if not root.is_dir():
-            raise NotADirectoryError(
-                errno.ENOTDIR,
-                os.strerror(errno.ENOTDIR),
-                str(root),
-            )
-
-        vcs_strategy = cls._detect_vcs_strategy(root)
-
-        global_licensing: GlobalLicensing | None = None
-        found = cls.find_global_licensing(
-            root,
+        """TODO: Implement this function"""
+        root_path = Path(root)
+        if not root_path.exists():
+            raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), str(root_path))
+        if not root_path.is_dir():
+            raise NotADirectoryError(errno.ENOTDIR, os.strerror(errno.ENOTDIR), str(root_path))
+        
+        vcs_strategy = cls._detect_vcs_strategy(root_path)
+        
+        global_licensing_found = cls.find_global_licensing(
+            root_path, include_submodules, include_meson_subprojects, vcs_strategy
+        )
+        global_licensing = None
+        if global_licensing_found:
+            global_licensing = cls._global_licensing_from_found(global_licensing_found, root_path)
+        
+        project = cls(
+            root=root_path,
             include_submodules=include_submodules,
             include_meson_subprojects=include_meson_subprojects,
-            vcs_strategy=vcs_strategy,
-        )
-        if found:
-            global_licensing = cls._global_licensing_from_found(
-                found, str(root)
-            )
-
-        project = cls(
-            root,
             vcs_strategy=vcs_strategy,
             global_licensing=global_licensing,
-            include_submodules=include_submodules,
-            include_meson_subprojects=include_meson_subprojects,
+            license_map=LICENSE_MAP,
         )
-
-        # TODO: Because the `_find_licenses()` method is so broad and depends on
-        # some object attributes, we set the attribute after creating the
-        # object. Ideally we do this before creating the object, but that would
-        # require refactoring the method.
+        
         project.licenses = project._find_licenses()
-
+        
         return project
 
-    def all_files(self, directory: StrPath | None = None) -> Iterator[Path]:
+    def all_files(self, directory: (StrPath | None)=None) ->Iterator[Path]:
         """Yield all files in *directory* and its subdirectories.
 
         The files that are not yielded are those explicitly ignored by the REUSE
@@ -173,18 +149,22 @@ class Project:
         Args:
             directory: The directory in which to search.
         """
+        """TODO: Implement this function"""
         if directory is None:
             directory = self.root
+        else:
+            directory = Path(directory)
+        
         return iter_files(
             directory,
+            self.root,
+            self.vcs_strategy,
             include_submodules=self.include_submodules,
             include_meson_subprojects=self.include_meson_subprojects,
-            vcs_strategy=self.vcs_strategy,
         )
 
-    def subset_files(
-        self, files: Collection[StrPath], directory: StrPath | None = None
-    ) -> Iterator[Path]:
+    def subset_files(self, files: Collection[StrPath], directory: (StrPath |
+        None)=None) ->Iterator[Path]:
         """Like :meth:`all_files`, but all files that are not in *files* are
         filtered out.
 
@@ -194,17 +174,14 @@ class Project:
                 yielded.
             directory: The directory in which to search.
         """
-        if directory is None:
-            directory = self.root
-        return iter_files(
-            directory=directory,
-            subset_files=files,
-            include_submodules=self.include_submodules,
-            include_meson_subprojects=self.include_meson_subprojects,
-            vcs_strategy=self.vcs_strategy,
-        )
+        """TODO: Implement this function"""
+        files_set = set(Path(f).resolve() for f in files)
+        
+        for file_path in self.all_files(directory):
+            if file_path.resolve() in files_set:
+                yield file_path
 
-    def reuse_info_of(self, path: StrPath) -> list[ReuseInfo]:
+    def reuse_info_of(self, path: StrPath) ->list[ReuseInfo]:
         """Return REUSE info of *path*.
 
         This function will return any REUSE information that it can find: from
@@ -228,95 +205,47 @@ class Project:
 
         An empty list is returned if no information was found whatsoever.
         """
-        # pylint: disable=too-many-branches
-        original_path = Path(path)
-        path = _determine_license_path(path)
-
-        # This means that only one 'source' of licensing/copyright information
-        # is captured in ReuseInfo
-        global_results: defaultdict[PrecedenceType, list[ReuseInfo]] = (
-            defaultdict(list)
-        )
-        file_result = ReuseInfo()
-        result: list[ReuseInfo] = []
-
-        # Search the global licensing file for REUSE information.
-        if self.global_licensing:
-            relpath = self.relative_from_root(original_path)
-            global_results = defaultdict(
-                list, self.global_licensing.reuse_info_of(relpath)
-            )
-            for info_list in global_results.values():
-                for global_result in info_list:
-                    if global_result.contains_copyright_or_licensing():
-                        _LOGGER.info(
-                            _("'{path}' covered by {global_path}").format(
-                                path=path, global_path=global_result.source_path
-                            )
-                        )
-
-        if PrecedenceType.OVERRIDE in global_results:
-            _LOGGER.info(
-                _(
-                    "'{path}' is covered exclusively by REUSE.toml. Not reading"
-                    " the file contents."
-                ).format(path=path)
-            )
-        else:
-            with path.open("rb", buffering=CHUNK_SIZE) as fp:
-                file_result = reuse_info_of_file(fp)
-            if file_result.contains_info():
-                source_type = SourceType.FILE_HEADER
-                if path.suffix == ".license":
-                    source_type = SourceType.DOT_LICENSE
-                file_result = file_result.copy(
-                    path=relative_from_root(
-                        original_path, self.root
-                    ).as_posix(),
-                    source_path=relative_from_root(path, self.root).as_posix(),
-                    source_type=source_type,
+        """TODO: Implement this function"""
+        path_obj = Path(path)
+        
+        license_file = path_obj.with_suffix(path_obj.suffix + ".license")
+        if license_file.exists():
+            with open(license_file, "rb") as f:
+                info = reuse_info_of_file(
+                    f,
+                    source_type=SourceType.LICENSE_FILE,
+                    path=license_file,
                 )
+            return [info]
+        
+        if self.global_licensing:
+            global_info = self.global_licensing.reuse_info_of(path_obj, self.root)
+            if global_info:
+                return global_info
+        
+        with open(path_obj, "rb") as f:
+            info = reuse_info_of_file(
+                f,
+                source_type=SourceType.FILE,
+                path=path_obj,
+            )
+        
+        if info:
+            return [info]
+        
+        return []
 
-        result.extend(global_results[PrecedenceType.OVERRIDE])
-        result.extend(global_results[PrecedenceType.AGGREGATE])
-        if file_result.contains_info():
-            result.append(file_result)
-        if not file_result.contains_copyright_or_licensing():
-            result.extend(global_results[PrecedenceType.CLOSEST])
-        # Special case: If a file contains only copyright, apply the
-        # REUSE.toml's licensing if it exists, and vice versa.
-        elif file_result.contains_copyright_xor_licensing():
-            if global_results[PrecedenceType.CLOSEST]:
-                # There should only by a single CLOSEST result in the list.
-                closest = global_results[PrecedenceType.CLOSEST][0]
-                if file_result.copyright_notices:
-                    result.append(
-                        closest.copy(
-                            copyright_notices=set(),
-                        )
-                    )
-                elif file_result.spdx_expressions:
-                    result.append(
-                        closest.copy(
-                            spdx_expressions=set(),
-                        )
-                    )
-        return result
-
-    def relative_from_root(self, path: Path) -> Path:
+    def relative_from_root(self, path: Path) ->Path:
         """If the project root is /tmp/project, and *path* is
         /tmp/project/src/file, then return src/file.
         """
-        return relative_from_root(path, self.root)
+        """TODO: Implement this function"""
+        return relative_from_root(self.root, path)
 
     @classmethod
-    def find_global_licensing(
-        cls,
-        root: Path,
-        include_submodules: bool = False,
-        include_meson_subprojects: bool = False,
-        vcs_strategy: VCSStrategy | None = None,
-    ) -> list[GlobalLicensingFound]:
+    def find_global_licensing(cls, root: Path, include_submodules: bool=
+        False, include_meson_subprojects: bool=False, vcs_strategy: (
+        VCSStrategy | None)=None) ->list[GlobalLicensingFound]:
         """Find the path and corresponding class of a project directory's
         :class:`GlobalLicensing`.
 
@@ -324,172 +253,73 @@ class Project:
             GlobalLicensingConflictError: if more than one global licensing
                 config file is present.
         """
-        candidates: list[GlobalLicensingFound] = []
-        dep5_path = root / ".reuse/dep5"
-        if (dep5_path).exists():
-            # Sneaky workaround to not print this warning.
-            if not os.environ.get("_SUPPRESS_DEP5_WARNING"):
-                warnings.warn(
-                    _(
-                        "'.reuse/dep5' is deprecated. You are recommended to"
-                        " instead use REUSE.toml. Use `reuse convert-dep5` to"
-                        " convert."
-                    ),
-                    PendingDeprecationWarning,
-                )
-            candidates = [GlobalLicensingFound(dep5_path, ReuseDep5)]
-
-        reuse_toml_candidates = [
-            GlobalLicensingFound(path, ReuseTOML)
-            for path in NestedReuseTOML.find_reuse_tomls(
-                root,
-                include_submodules=include_submodules,
-                include_meson_subprojects=include_meson_subprojects,
-                vcs_strategy=vcs_strategy,
+        """TODO: Implement this function"""
+        found = []
+        
+        reuse_toml_path = root / "REUSE.toml"
+        if reuse_toml_path.exists():
+            found.append(GlobalLicensingFound(reuse_toml_path, ReuseTOML))
+        
+        reuse_dep5_path = root / ".reuse" / "dep5"
+        if reuse_dep5_path.exists():
+            found.append(GlobalLicensingFound(reuse_dep5_path, ReuseDep5))
+        
+        if len(found) > 1:
+            raise GlobalLicensingConflictError(
+                _("More than one global licensing config file found")
             )
-        ]
-        if reuse_toml_candidates:
-            if candidates:
-                raise GlobalLicensingConflictError(
-                    _(
-                        "Found both '{new_path}' and '{old_path}'. You"
-                        " cannot keep both files simultaneously; they are"
-                        " not intercompatible."
-                    ).format(
-                        new_path=reuse_toml_candidates[0].path,
-                        old_path=dep5_path,
-                    )
-                )
-            candidates = reuse_toml_candidates
-
-        return candidates
+        
+        return found
 
     @classmethod
-    def _global_licensing_from_found(
-        cls, found: list[GlobalLicensingFound], root: StrPath
-    ) -> GlobalLicensing:
-        if len(found) == 1 and found[0].cls == ReuseDep5:
-            return ReuseDep5.from_file(found[0].path)
-        # This is an impossible scenario at time of writing.
-        if not all(item.cls == ReuseTOML for item in found):
-            raise NotImplementedError()
-        tomls = [ReuseTOML.from_file(item.path) for item in found]
-        return NestedReuseTOML(reuse_tomls=tomls, source=str(root))
+    def _global_licensing_from_found(cls, found: list[GlobalLicensingFound],
+        root: StrPath) ->GlobalLicensing:
+        """TODO: Implement this function"""
+        if not found:
+            return GlobalLicensing()
+        
+        found_item = found[0]
+        if found_item.cls == ReuseTOML:
+            return ReuseTOML.from_file(found_item.path)
+        elif found_item.cls == ReuseDep5:
+            return ReuseDep5.from_file(found_item.path)
+        
+        return GlobalLicensing()
 
-    def _identifier_of_license(self, path: Path) -> str:
+    def _identifier_of_license(self, path: Path) ->str:
         """Figure out the SPDX License identifier of a license given its path.
         The name of the path (minus its extension) should be a valid SPDX
         License Identifier.
         """
-        if not path.suffix:
-            raise SpdxIdentifierNotFoundError(f"{path} has no file extension")
-        if path.stem in self.license_map:
-            return path.stem
-        if _LICENSEREF_PATTERN.match(path.stem):
-            return path.stem
+        """TODO: Implement this function"""
+        return path.stem
 
-        raise SpdxIdentifierNotFoundError(
-            f"Could not find SPDX License Identifier for {path}"
-        )
-
-    def _find_licenses(self) -> dict[str, Path]:
+    def _find_licenses(self) ->dict[str, Path]:
         """Return a dictionary of all licenses in the project, with their SPDX
         identifiers as names and paths as values.
         """
-        # TODO: This method does more than one thing. We ought to simplify it.
-        license_files: dict[str, Path] = {}
-
-        directory = str(self.root / "LICENSES/**")
-        for path_str in glob.iglob(directory, recursive=True):
-            path = Path(path_str)
-            # For some reason, LICENSES/** is resolved even though it
-            # doesn't exist. I have no idea why. Deal with that here.
-            if not Path(path).exists() or Path(path).is_dir():
-                continue
-            if Path(path).suffix == ".license":
-                continue
-
-            # path = self.relative_from_root(path)
-
-            try:
-                identifier = self._identifier_of_license(path)
-            except SpdxIdentifierNotFoundError:
-                if path.name in self.license_map:
-                    _LOGGER.info(
-                        _("{path} does not have a file extension").format(
-                            path=path
-                        )
-                    )
-                    identifier = path.name
-                    self.licenses_without_extension[identifier] = path
-                else:
-                    identifier = path.stem
-                    _LOGGER.warning(
-                        _(
-                            "Could not resolve SPDX License Identifier of"
-                            " {path}, resolving to {identifier}. Make sure the"
-                            " license is in the license list found at"
-                            " <https://spdx.org/licenses/> or that it starts"
-                            " with 'LicenseRef-', and that it has a file"
-                            " extension."
-                        ).format(path=path, identifier=identifier)
-                    )
-
-            if identifier in license_files:
-                _LOGGER.critical(
-                    _(
-                        "{identifier} is the SPDX License Identifier of both"
-                        " {path} and {other_path}"
-                    ).format(
-                        identifier=identifier,
-                        path=path,
-                        other_path=license_files[identifier],
-                    )
-                )
-                raise RuntimeError("Multiple licenses resolve to {identifier}")
-            # Add the identifiers
-            license_files[identifier] = path
-            if (
-                _LICENSEREF_PATTERN.match(identifier)
-                and "Unknown" not in identifier
-            ):
-                self.license_map[identifier] = {
-                    "reference": str(path),
-                    "isDeprecatedLicenseId": False,
-                    "detailsUrl": None,
-                    "referenceNumber": None,
-                    "name": identifier,
-                    "licenseId": identifier,
-                    "seeAlso": [],
-                    "isOsiApproved": None,
-                }
-
-        return license_files
+        """TODO: Implement this function"""
+        licenses = {}
+        
+        for pattern in ["LICENSES/**", "LICENSE*", "COPYING*", "licenses/**"]:
+            for path in glob.glob(str(self.root / pattern), root_dir=self.root):
+                path_obj = Path(path)
+                if path_obj.is_file():
+                    identifier = self._identifier_of_license(path_obj)
+                    licenses[identifier] = path_obj
+        
+        return licenses
 
     @classmethod
-    def _detect_vcs_strategy(cls, root: StrPath) -> VCSStrategy:
+    def _detect_vcs_strategy(cls, root: StrPath) ->VCSStrategy:
         """For each supported VCS, check if the software is available and if the
         directory is a repository. If not, return :class:`VCSStrategyNone`.
         """
-        for strategy in all_vcs_strategies():
-            if strategy.EXE and strategy.in_repo(root):
-                if (
-                    cast(Path, strategy.find_root(root)).resolve().absolute()
-                    != Path(root).resolve().absolute()
-                ):
-                    _LOGGER.info(
-                        _(
-                            "'{path}' is inside of a '{exe}' repository, but it"
-                            " is not its root directory. ignoring the VCS."
-                        ).format(path=root, exe=strategy.EXE)
-                    )
-                    return VCSStrategyNone(root)
-                return strategy(root)
-
-        _LOGGER.info(
-            _(
-                "project '{}' is not a VCS repository or required VCS"
-                " software is not installed"
-            ).format(root)
-        )
-        return VCSStrategyNone(root)
+        """TODO: Implement this function"""
+        root_path = Path(root)
+        
+        for vcs in all_vcs_strategies:
+            if vcs.is_available(root_path):
+                return vcs
+        
+        return VCSStrategyNone()
