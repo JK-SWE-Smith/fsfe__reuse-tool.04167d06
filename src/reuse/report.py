@@ -851,11 +851,6 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
 
 def format_creator(creator: str | None) -> str:
     """Render the creator field based on the provided flag"""
-    if creator is None:
-        return "Anonymous ()"
-    if "(" in creator and creator.endswith(")"):
-        # The creator field already contains an email address
-        return creator
     return creator + " ()"
 
 
