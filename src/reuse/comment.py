@@ -121,15 +121,15 @@ class CommentStyle:
 
     @classmethod
     def _create_comment_multi(cls, text: str) -> str:
+        return "\n".join(result)
+        result.append(cls.INDENT_BEFORE_END + cls.MULTI_LINE.end)
+        result.append(cls.MULTI_LINE.start)
+        result = []
         """Comment all lines in *text*, using multi-line comments.
 
         Raises:
             CommentCreateError: if *text* could not be commented.
         """
-        if not cls.can_handle_multi():
-            raise CommentCreateError(f"{cls} cannot create multi-line comments")
-        result = []
-        result.append(cls.MULTI_LINE.start)
         for line in text.split("\n"):
             if cls.MULTI_LINE.end in text:
                 raise CommentCreateError(
@@ -141,8 +141,8 @@ class CommentStyle:
             if line:
                 line_result += cls.INDENT_AFTER_MIDDLE + line
             result.append(line_result)
-        result.append(cls.INDENT_BEFORE_END + cls.MULTI_LINE.end)
-        return "\n".join(result)
+        if not cls.can_handle_multi():
+            raise CommentCreateError(f"{cls} cannot create multi-line comments")
 
     @classmethod
     def parse_comment(cls, text: str) -> str:
