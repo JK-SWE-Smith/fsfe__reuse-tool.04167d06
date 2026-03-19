@@ -602,7 +602,7 @@ class CopyrightNotice:
             result.write(
                 ", ".join(str(date_range) for date_range in self.years)
             )
-        result.write(f" {self.name}")
+        result.write(f"{self.name}")
         return result.getvalue()
 
     def __lt__(self, other: "CopyrightNotice") -> bool:
