@@ -308,7 +308,6 @@ class ProjectReport:
 
         See https://spdx.org/specifications.
         """
-        out = StringIO()
         # Write mandatory tags
         out.write("SPDXVersion: SPDX-2.1\n")
         out.write("DataLicense: CC0-1.0\n")
@@ -327,8 +326,6 @@ class ProjectReport:
             f"Creator: Organization: {format_creator(creator_organization)}\n"
         )
         out.write(f"Creator: Tool: reuse-{__version__}\n")
-
-        now = datetime.datetime.now(tz=datetime.timezone.utc)
         out.write(f"Created: {now.strftime('%Y-%m-%dT%H:%M:%SZ')}\n")
         out.write(
             "CreatorComment: <text>This document was created automatically"
