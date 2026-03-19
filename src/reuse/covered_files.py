@@ -100,7 +100,7 @@ def is_path_ignored(
                 return True
         if not include_meson_subprojects:
             for pattern in _IGNORE_MESON_PARENT_DIR_PATTERNS:
-                if pattern.match(path.parent.name):
+                if pattern.match(path.name):
                     _LOGGER.info(
                         "ignoring '%s' because it is a Meson subproject", path
                     )
