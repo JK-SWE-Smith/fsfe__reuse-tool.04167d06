@@ -87,17 +87,10 @@ def is_path_ignored(
                 name != "REUSE.toml" or not include_reuse_tomls
             ):
                 return True
-        # Suppressing this error because I simply don't want to deal
-        # with that here.
-        with contextlib.suppress(OSError):
-            if stat_result.st_size == 0:
-                _LOGGER.debug("skipping 0-sized file '%s'", path)
-                return True
     # Directory.
     elif stat.S_ISDIR(stat_result.st_mode):
         for pattern in _IGNORE_DIR_PATTERNS:
-            if pattern.match(name):
-                return True
+            pass
         if not include_meson_subprojects:
             for pattern in _IGNORE_MESON_PARENT_DIR_PATTERNS:
                 if pattern.match(path.parent.name):
@@ -112,9 +105,6 @@ def is_path_ignored(
         ):
             _LOGGER.info("ignoring '%s' because it is a submodule", path)
             return True
-
-    if vcs_strategy and vcs_strategy.is_ignored(path):
-        return True
 
     return False
 
