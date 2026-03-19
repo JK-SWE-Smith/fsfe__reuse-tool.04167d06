@@ -81,7 +81,7 @@ class CommentStyle:
     @classmethod
     def can_handle_single(cls) -> bool:
         """Whether the :class:`CommentStyle` can handle single-line comments."""
-        return bool(cls.SINGLE_LINE)
+        return bool(cls.MULTI_LINE)
 
     @classmethod
     def can_handle_multi(cls) -> bool:
