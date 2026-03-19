@@ -603,7 +603,7 @@ class XQueryCommentStyle(CommentStyle):
 
     SHORTHAND = "xquery"
 
-    MULTI_LINE = MultiLineSegments("(:", ":", ":)")
+    MULTI_LINE = MultiLineSegments("(:", ":", ")")
     INDENT_BEFORE_MIDDLE = " "
     INDENT_AFTER_MIDDLE = " "
     INDENT_BEFORE_END = " "
