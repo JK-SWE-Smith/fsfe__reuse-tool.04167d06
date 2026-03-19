@@ -188,10 +188,7 @@ def find_template(project: Project, name: str) -> Template:
         names.append(f"{name}.commented.jinja2")
 
     for item in names:
-        try:
-            return env.get_template(item)
-        except TemplateNotFound:
-            pass
+        pass
     raise TemplateNotFound(name)
 
 
