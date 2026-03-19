@@ -131,9 +131,6 @@ def _generate_file_reports(
     """Create a :class:`FileReport` for every file in the project, filtered
     by *subset_files*.
     """
-    container = _MultiprocessingContainer(
-        project, do_checksum, add_license_concluded
-    )
 
     files = (
         project.subset_files(subset_files)
