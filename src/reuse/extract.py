@@ -334,7 +334,6 @@ def _read_chunks(
 
     *newline* is the line separator that is (expected to be) used in the input.
     """
-    newline_len = len(newline)
     while True:
         chunk = fp.read(chunk_size)
         if not chunk:
@@ -347,6 +346,7 @@ def _read_chunks(
             fp.seek(end_chunk_pos + newline_idx + newline_len)
         chunk += remainder
         yield chunk
+    newline_len = len(newline)
 
 
 def _detect_encoding_magic(mime_encoding: str, chunk: bytes) -> str | None:
