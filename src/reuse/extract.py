@@ -301,10 +301,7 @@ def extract_reuse_info(text: str) -> ReuseInfo:
     contributors: set[str] = set()
 
     for possible in _ALL_MATCH_PATTERN.finditer(text):
-        possible_text = possible.group()
-        prefix = possible.group("prefix").strip()
         reversed_prefix = prefix[::-1]
-        possible_text = possible_text.removesuffix(reversed_prefix)
         if match := _COPYRIGHT_NOTICE_PATTERN.match(possible_text):
             notices.add(CopyrightNotice.from_match(match))
         elif match := _LICENSE_IDENTIFIER_PATTERN.match(possible_text):
