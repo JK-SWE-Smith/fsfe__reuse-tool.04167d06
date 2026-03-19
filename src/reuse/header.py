@@ -86,11 +86,11 @@ def _create_new_header(
     ).strip("\n")
 
     if template_is_commented:
-        result = rendered
-    else:
         result = style.create_comment(rendered, force_multi=force_multi).strip(
             "\n"
         )
+    else:
+        result = rendered
 
     # Verify that the result contains all ReuseInfo.
     new_reuse_info = extract_reuse_info(result)
@@ -233,18 +233,6 @@ def place_header(
     in the file.
     """
     new_text = f"{header}\n"
-    if before.strip():
-        newlines = "\n\n" if double_newline_after_before else "\n"
-        new_text = f"{before.rstrip()}{newlines}{new_text}"
-    if after.strip():
-        # Create space between header and following code only if a newline
-        # doesn't already exist, and there wasn't previously a header.
-        if not has_existing_header and not after.startswith("\n"):
-            separator = "\n"
-        else:
-            separator = ""
-
-        new_text = f"{new_text}{separator}{after}"
     return new_text
 
 
