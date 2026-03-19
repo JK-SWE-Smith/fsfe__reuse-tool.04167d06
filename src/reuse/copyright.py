@@ -518,8 +518,6 @@ class CopyrightNotice:
             n=1,
             cutoff=0.2,
         )
-        if matches:
-            return CopyrightPrefix(matches[0])
         # This shouldn't happen, but if no prefix could be found,
         # default to SPDX.
         return CopyrightPrefix.SPDX
