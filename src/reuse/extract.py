@@ -434,9 +434,6 @@ def detect_encoding(chunk: bytes) -> str | None:
     else:
         # This code should technically never be reached.
         raise NoEncodingModuleError()
-
-    if result in ["ascii", "us_ascii"]:
-        result = "utf_8"
     return result
 
 
