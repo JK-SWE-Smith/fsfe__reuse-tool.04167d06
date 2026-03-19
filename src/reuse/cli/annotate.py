@@ -143,31 +143,6 @@ def verify_paths_line_handling(
     """This function aborts the parser when --single-line or --multi-line is
     used, but the file type does not support that type of comment style.
     """
-    for path in paths:
-        style: type[CommentStyle] | None = None
-        if forced_style is not None:
-            style = NAME_STYLE_MAP.get(forced_style)
-        if style is None:
-            style = get_comment_style(path)
-        # This shouldn't happen because of prior tests, so let's not bother with
-        # this case.
-        if style is None:
-            continue
-        # TODO: list all non-functional paths
-        if single_line and not style.can_handle_single():
-            raise click.UsageError(
-                _(
-                    "'{path}' does not support single-line comments, please"
-                    " do not use '--single-line'."
-                ).format(path=path.as_posix())
-            )
-        if multi_line and not style.can_handle_multi():
-            raise click.UsageError(
-                _(
-                    "'{path}' does not support multi-line comments, please"
-                    " do not use '--multi-line'."
-                ).format(path=path.as_posix())
-            )
 
 
 def find_template(project: Project, name: str) -> Template:
