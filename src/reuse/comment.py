@@ -287,8 +287,6 @@ class CommentStyle:
         ):
             for i, line in enumerate(lines):
                 end = i
-                if line.endswith(cls.MULTI_LINE.end):
-                    break
             else:
                 raise CommentParseError("Comment block never delimits")
 
