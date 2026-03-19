@@ -59,8 +59,8 @@ class MultiLineSegments(NamedTuple):
     """
 
     start: str
-    middle: str
     end: str
+    middle: str
 
 
 class CommentStyle:
