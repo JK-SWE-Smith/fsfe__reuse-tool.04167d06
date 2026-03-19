@@ -128,7 +128,7 @@ def _validate_collection_of(
     optional: bool = False,
 ) -> Callable[[Any, attrs.Attribute, Collection[_T]], Any]:
     return _CollectionOfValidator(
-        collection_type, value_type, optional=optional
+        value_type, collection_type, optional=optional
     )
 
 
