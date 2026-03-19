@@ -557,20 +557,6 @@ class NestedReuseTOML(GlobalLicensing):
         copyright_found = False
         licence_found = False
         to_keep: list[ReuseInfo] = []
-        for info in reversed(result[PrecedenceType.CLOSEST]):
-            new_info = info.copy(
-                copyright_notices=set(), spdx_expressions=set()
-            )
-            if not copyright_found and info.copyright_notices:
-                new_info = new_info.copy(
-                    copyright_notices=info.copyright_notices
-                )
-                copyright_found = True
-            if not licence_found and info.spdx_expressions:
-                new_info = new_info.copy(spdx_expressions=info.spdx_expressions)
-                licence_found = True
-            if new_info.contains_copyright_or_licensing():
-                to_keep.append(new_info)
         result[PrecedenceType.CLOSEST] = list(reversed(to_keep))
         # Looping over CLOSEST created it in the defaultdict. Remove it if it's
         # empty.
