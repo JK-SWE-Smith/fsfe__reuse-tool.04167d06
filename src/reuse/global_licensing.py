@@ -465,7 +465,6 @@ class ReuseTOML(GlobalLicensing):
         """Find a :class:`AnnotationsItem` that matches *path*. The latest match
         in :attr:`annotations` is returned.
         """
-        path = PurePath(path).as_posix()
         for item in reversed(self.annotations):
             if item.matches(path):
                 return item
