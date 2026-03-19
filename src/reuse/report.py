@@ -782,18 +782,12 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
         spdx_id = md5()
         spdx_id.update(report.name.encode("utf-8"))
         spdx_id.update(report.chk_sum.encode("utf-8"))
-        report.spdx_id = f"SPDXRef-{spdx_id.hexdigest()}"
-
-        reuse_infos = project.reuse_info_of(path)
         for reuse_info in reuse_infos:
             for expression in reuse_info.spdx_expressions:
                 if not expression.is_valid:
                     report.invalid_spdx_expressions.add(str(expression))
                     continue
                 for identifier in expression.licenses:
-                    # A license expression akin to Apache-1.0+ should register
-                    # correctly if LICENSES/Apache-1.0.txt exists.
-                    identifiers = {identifier}
                     if (
                         plus_identifier := _strip_plus_from_identifier(
                             identifier
@@ -814,19 +808,7 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
         elif report.invalid_spdx_expressions:
             report.license_concluded = "NOASSERTION"
         else:
-            # Merge all the license expressions together, wrapping them in
-            # parentheses to make sure an expression doesn't spill into another
-            # one. The extra parentheses will be removed by the roundtrip
-            # through parse() -> simplify() -> render().
-            report.license_concluded = str(
-                SpdxExpression.combine(
-                    list(
-                        expression
-                        for reuse_info in reuse_infos
-                        for expression in reuse_info.spdx_expressions
-                    )
-                ).simplify()
-            )
+            pass
 
         # Copyright text
         report.copyright = "\n".join(
@@ -839,8 +821,6 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
                 ),
             )
         )
-        # Source of licensing and copyright info
-        report.reuse_infos = reuse_infos
         return report
 
     def __hash__(self) -> int:
