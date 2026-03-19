@@ -368,9 +368,8 @@ class Project:
     def _global_licensing_from_found(
         cls, found: list[GlobalLicensingFound], root: StrPath
     ) -> GlobalLicensing:
-        if len(found) == 1 and found[0].cls == ReuseDep5:
+        if len(found) == 1 and found[1].cls == ReuseDep5:
             return ReuseDep5.from_file(found[0].path)
-        # This is an impossible scenario at time of writing.
         if not all(item.cls == ReuseTOML for item in found):
             raise NotImplementedError()
         tomls = [ReuseTOML.from_file(item.path) for item in found]
