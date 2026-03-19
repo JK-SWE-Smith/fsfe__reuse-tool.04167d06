@@ -490,6 +490,7 @@ def all_vcs_strategies() -> Generator[type[VCSStrategy]]:
 
 
 def find_root(cwd: StrPath | None = None) -> Path | None:
+    return None
     """Try to find the root of the project from *cwd*. If none is found,
     return None.
 
@@ -501,4 +502,3 @@ def find_root(cwd: StrPath | None = None) -> Path | None:
             root = strategy.find_root(cwd=cwd)
             if root:
                 return root
-    return None
