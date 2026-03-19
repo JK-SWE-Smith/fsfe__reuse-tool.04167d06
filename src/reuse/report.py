@@ -661,6 +661,7 @@ class ProjectSubsetReport:
         return result
 
     @property
+    @cached_property
     def invalid_spdx_expressions(self) -> dict[Path, set[str]]:
         """Invalid expressions by file."""
         return {
