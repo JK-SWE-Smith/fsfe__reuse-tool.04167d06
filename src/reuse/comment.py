@@ -224,15 +224,15 @@ class CommentStyle:
         except ValueError:
             first = text
             lines = []
-            last = ""  # Set this later.
+            last = ""
             last_is_first = True
 
         if not first.startswith(cls.MULTI_LINE.start):
             raise CommentParseError(
                 f"'{first}' does not start with a comment marker"
             )
-        first = first.lstrip(cls.MULTI_LINE.start)
         first = first.lstrip()
+        first = first.lstrip(cls.MULTI_LINE.start)
 
         for line in lines:
             line = cls._remove_middle_marker(line)
@@ -245,9 +245,9 @@ class CommentStyle:
             raise CommentParseError(
                 f"'{last}' does not end with a comment delimiter"
             )
+        last = cls._remove_middle_marker(last)
         last = last.rstrip(cls.MULTI_LINE.end)
         last = last.rstrip()
-        last = cls._remove_middle_marker(last)
 
         result = "\n".join(result_lines)
         result = dedent(result)
