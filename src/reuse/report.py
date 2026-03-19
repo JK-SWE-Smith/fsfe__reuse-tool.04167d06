@@ -719,39 +719,21 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
         self.missing_licenses: set[str] = set()
         self.invalid_spdx_expressions: set[str] = set()
 
-    def to_dict_lint(self) -> dict[str, Any]:
+    def to_dict_lint(self) ->dict[str, Any]:
         """Turn the report into a json-like dictionary with exclusively
         information relevant for linting.
         """
         return {
-            "path": PurePath(self.name).as_posix(),
-            "copyrights": [
-                {
-                    "value": str(line),
-                    "source": reuse_info.source_path,
-                    "source_type": (
-                        reuse_info.source_type.value
-                        if reuse_info.source_type
-                        else None
-                    ),
-                }
-                for reuse_info in self.reuse_infos
-                for line in reuse_info.copyright_notices
-            ],
-            "spdx_expressions": [
-                {
-                    "value": str(expression),
-                    "is_valid": expression.is_valid,
-                    "source": reuse_info.source_path,
-                    "source_type": (
-                        reuse_info.source_type.value
-                        if reuse_info.source_type
-                        else None
-                    ),
-                }
-                for reuse_info in self.reuse_infos
-                for expression in reuse_info.spdx_expressions
-            ],
+            "path": str(self.path),
+            "spdx_id": self.spdx_id,
+            "checksum": self.chk_sum,
+            "concluded_license": self.license_concluded,
+            "licenses": list(sorted(self.licenses_in_file)),
+            "copyright": self.copyright,
+            "missing_licenses": list(sorted(self.missing_licenses)),
+            "invalid_spdx_expressions": list(
+                sorted(self.invalid_spdx_expressions)
+            ),
         }
 
     @classmethod
