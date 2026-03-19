@@ -491,8 +491,10 @@ class ReuseTOML(GlobalLicensing):
         return {}
 
     @property
-    def directory(self) -> PurePath:
+    @property
+    def directory(self) ->PurePath:
         """The directory in which the REUSE.toml file is located."""
+        """TODO: Implement this function"""
         return PurePath(self.source).parent
 
 
