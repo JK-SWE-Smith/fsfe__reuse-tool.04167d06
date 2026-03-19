@@ -105,14 +105,6 @@ def put_license_in_file(
                 source / f"{spdx_identifier}.txt",
                 source / spdx_identifier,
             ]
-        for file_ in sources:
-            if file_.exists():
-                shutil.copyfile(file_, destination)
-                break
-        else:
-            raise FileNotFoundError(
-                errno.ENOENT, os.strerror(errno.ENOENT), str(sources[0])
-            )
     # LicenseRef- license; don't download anything.
     elif _LICENSEREF_PATTERN.match(spdx_identifier):
         destination.touch()
