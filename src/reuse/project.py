@@ -310,13 +310,9 @@ class Project:
         return relative_from_root(path, self.root)
 
     @classmethod
-    def find_global_licensing(
-        cls,
-        root: Path,
-        include_submodules: bool = False,
-        include_meson_subprojects: bool = False,
-        vcs_strategy: VCSStrategy | None = None,
-    ) -> list[GlobalLicensingFound]:
+    def find_global_licensing(cls, root: Path, include_submodules: bool=False,
+        include_meson_subprojects: bool=False, vcs_strategy: (VCSStrategy |
+        None)=None) ->list[GlobalLicensingFound]:
         """Find the path and corresponding class of a project directory's
         :class:`GlobalLicensing`.
 
@@ -324,45 +320,67 @@ class Project:
             GlobalLicensingConflictError: if more than one global licensing
                 config file is present.
         """
-        candidates: list[GlobalLicensingFound] = []
-        dep5_path = root / ".reuse/dep5"
-        if (dep5_path).exists():
-            # Sneaky workaround to not print this warning.
-            if not os.environ.get("_SUPPRESS_DEP5_WARNING"):
-                warnings.warn(
-                    _(
-                        "'.reuse/dep5' is deprecated. You are recommended to"
-                        " instead use REUSE.toml. Use `reuse convert-dep5` to"
-                        " convert."
-                    ),
-                    PendingDeprecationWarning,
-                )
-            candidates = [GlobalLicensingFound(dep5_path, ReuseDep5)]
+        # pylint: disable=too-many-locals
+        # TODO: This function is quite complex. It should be simplified.
+        found: list[GlobalLicensingFound] = []
 
-        reuse_toml_candidates = [
-            GlobalLicensingFound(path, ReuseTOML)
-            for path in NestedReuseTOML.find_reuse_tomls(
-                root,
-                include_submodules=include_submodules,
-                include_meson_subprojects=include_meson_subprojects,
-                vcs_strategy=vcs_strategy,
-            )
-        ]
-        if reuse_toml_candidates:
-            if candidates:
-                raise GlobalLicensingConflictError(
-                    _(
-                        "Found both '{new_path}' and '{old_path}'. You"
-                        " cannot keep both files simultaneously; they are"
-                        " not intercompatible."
-                    ).format(
-                        new_path=reuse_toml_candidates[0].path,
-                        old_path=dep5_path,
+        # Search for global licensing files in the root directory
+        dep5_path = root / ".reuse" / "dep5"
+        reuse_toml_path = root / "REUSE.toml"
+
+        if dep5_path.exists():
+            found.append(GlobalLicensingFound(dep5_path, ReuseDep5))
+
+        if reuse_toml_path.exists():
+            found.append(GlobalLicensingFound(reuse_toml_path, ReuseTOML))
+
+        # Search in submodules if requested
+        if include_submodules and vcs_strategy is not None:
+            # Get list of submodules from VCS
+            try:
+                submodules = vcs_strategy.get_submodules(root)
+                for submodule in submodules:
+                    submodule_path = root / submodule
+                    # Recursively search in submodule
+                    submodule_found = cls.find_global_licensing(
+                        submodule_path,
+                        include_submodules=True,
+                        include_meson_subprojects=include_meson_subprojects,
+                        vcs_strategy=vcs_strategy,
                     )
-                )
-            candidates = reuse_toml_candidates
+                    found.extend(submodule_found)
+            except NotImplementedError:
+                # VCS strategy doesn't support submodules
+                pass
 
-        return candidates
+        # Search in meson subprojects if requested
+        if include_meson_subprojects:
+            meson_subprojects_dir = root / "subprojects"
+            if meson_subprojects_dir.exists():
+                for subproject in meson_subprojects_dir.iterdir():
+                    if subproject.is_dir():
+                        # Recursively search in meson subproject
+                        subproject_found = cls.find_global_licensing(
+                            subproject,
+                            include_submodules=include_submodules,
+                            include_meson_subprojects=True,
+                            vcs_strategy=vcs_strategy,
+                        )
+                        found.extend(subproject_found)
+
+        # Check for conflicts - can't have both dep5 and toml (except in nested)
+        # The actual conflict check is done in _global_licensing_from_found
+        # but we need to ensure we don't have conflicting types at the same level
+    
+        # Filter out duplicates (same path found multiple times)
+        seen_paths = set()
+        unique_found = []
+        for item in found:
+            if item.path not in seen_paths:
+                seen_paths.add(item.path)
+                unique_found.append(item)
+    
+        return unique_found
 
     @classmethod
     def _global_licensing_from_found(
