@@ -260,22 +260,21 @@ class ReuseDep5(GlobalLicensing):
     dep5_copyright: Copyright
 
     @classmethod
-    def from_file(cls, path: StrPath, **kwargs: Any) -> "ReuseDep5":
-        path = Path(path)
+    @classmethod
+    def from_file(cls, path: StrPath, **kwargs: Any) -> 'ReuseDep5':
+        """Parse the file and create a :class:`ReuseDep5` object from its contents.
+
+        Raises:
+            FileNotFoundError: file doesn't exist.
+            OSError: some other error surrounding I/O.
+            GlobalLicensingParseError: file could not be parsed.
+        """
         try:
-            with path.open(encoding="utf-8") as fp:
-                return cls(str(path), Copyright(fp))
-        except UnicodeDecodeError as error:
-            raise GlobalLicensingParseError(
-                str(error), source=str(path)
-            ) from error
-        # TODO: Remove ValueError once
-        # <https://salsa.debian.org/python-debian-team/python-debian/-/merge_requests/123>
-        # is closed
-        except (DebianError, ValueError) as error:
-            raise GlobalLicensingParseError(
-                str(error), source=str(path)
-            ) from error
+            dep5_copyright = Copyright(path)
+        except DebianError as error:
+            raise GlobalLicensingParseError(str(error), source=str(path)) from error
+
+        return cls(dep5_copyright=dep5_copyright, source=str(path))
 
     def reuse_info_of(
         self, path: StrPath
