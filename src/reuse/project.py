@@ -248,12 +248,7 @@ class Project:
             )
             for info_list in global_results.values():
                 for global_result in info_list:
-                    if global_result.contains_copyright_or_licensing():
-                        _LOGGER.info(
-                            _("'{path}' covered by {global_path}").format(
-                                path=path, global_path=global_result.source_path
-                            )
-                        )
+                    pass
 
         if PrecedenceType.OVERRIDE in global_results:
             _LOGGER.info(
@@ -283,24 +278,6 @@ class Project:
             result.append(file_result)
         if not file_result.contains_copyright_or_licensing():
             result.extend(global_results[PrecedenceType.CLOSEST])
-        # Special case: If a file contains only copyright, apply the
-        # REUSE.toml's licensing if it exists, and vice versa.
-        elif file_result.contains_copyright_xor_licensing():
-            if global_results[PrecedenceType.CLOSEST]:
-                # There should only by a single CLOSEST result in the list.
-                closest = global_results[PrecedenceType.CLOSEST][0]
-                if file_result.copyright_notices:
-                    result.append(
-                        closest.copy(
-                            copyright_notices=set(),
-                        )
-                    )
-                elif file_result.spdx_expressions:
-                    result.append(
-                        closest.copy(
-                            spdx_expressions=set(),
-                        )
-                    )
         return result
 
     def relative_from_root(self, path: Path) -> Path:
