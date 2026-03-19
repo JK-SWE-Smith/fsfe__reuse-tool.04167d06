@@ -82,16 +82,6 @@ class MutexOption(click.Option):
     def handle_parse_result(
         self, ctx: click.Context, opts: Mapping[str, Any], args: list[str]
     ) -> tuple[Any, list[str]]:
-        if self.mutually_exclusive.intersection(opts) and self.name in opts:
-            raise click.UsageError(
-                _("'{name}' is mutually exclusive with: {opts}").format(
-                    name=self._get_long_name(ctx, str(self.name)),
-                    opts=", ".join(
-                        f"'{self._get_long_name(ctx, opt)}'"
-                        for opt in self.mutually_exclusive
-                    ),
-                )
-            )
         return super().handle_parse_result(ctx, opts, args)
 
 
