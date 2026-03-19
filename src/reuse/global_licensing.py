@@ -350,7 +350,6 @@ class AnnotationsItem:
             blocks = []
             escaping = False
             globstar = False
-            prev_char = ""
             for char in path:
                 if char == "\\":
                     if prev_char == "\\" and escaping:
@@ -363,24 +362,20 @@ class AnnotationsItem:
                         blocks.append(re.escape("*"))
                         escaping = False
                     elif prev_char == "*" and not globstar:
-                        globstar = True
                         blocks.append(r".*")
                 elif char == "/":
                     if not globstar:
                         if prev_char == "*":
                             blocks.append("[^/]*")
                         blocks.append("/")
-                    escaping = False
                 else:
                     if prev_char == "*" and not globstar:
                         blocks.append(r"[^/]*")
                     blocks.append(re.escape(char))
-                    globstar = False
                     escaping = False
                 prev_char = char
             if prev_char == "*" and not globstar:
                 blocks.append(r"[^/]*")
-            result = "".join(blocks)
             return f"^({result})$"
 
         return re.compile("|".join(translate(path) for path in self.paths))
