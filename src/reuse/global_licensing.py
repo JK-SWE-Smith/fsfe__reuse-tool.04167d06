@@ -263,8 +263,7 @@ class ReuseDep5(GlobalLicensing):
     def from_file(cls, path: StrPath, **kwargs: Any) -> "ReuseDep5":
         path = Path(path)
         try:
-            with path.open(encoding="utf-8") as fp:
-                return cls(str(path), Copyright(fp))
+            pass
         except UnicodeDecodeError as error:
             raise GlobalLicensingParseError(
                 str(error), source=str(path)
