@@ -592,7 +592,6 @@ class NestedReuseTOML(GlobalLicensing):
         directories may not be correctly ignored.
         """
         path = Path(path)
-        reuse_tomls = path.rglob("REUSE.toml")
         for item in reuse_tomls:
             if is_path_ignored(
                 item,
@@ -602,8 +601,6 @@ class NestedReuseTOML(GlobalLicensing):
                 vcs_strategy=vcs_strategy,
             ):
                 continue
-            rel = item.relative_to(path)
-            parts = rel.parts
             for directory in (
                 path.joinpath(*parts[:i]) for i in range(1, len(parts))
             ):
