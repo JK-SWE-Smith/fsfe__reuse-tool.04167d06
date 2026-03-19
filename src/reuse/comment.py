@@ -170,24 +170,34 @@ class CommentStyle:
         """
         if not cls.can_handle_single():
             raise CommentParseError(f"{cls} cannot parse single-line comments")
+
         result_lines = []
-
         for line in text.splitlines():
+            if not line:
+                result_lines.append(line)
+                continue
+
             if cls.SINGLE_LINE_REGEXP:
-                if match := cls.SINGLE_LINE_REGEXP.match(line):
-                    line = line.removeprefix(match.group(0))
-                    result_lines.append(line)
-                    continue
+                match = cls.SINGLE_LINE_REGEXP.match(line)
+                if match:
+                    result_lines.append(line[match.end():])
+                else:
+                    raise CommentParseError(
+                        f"'{line}' does not start with a comment marker"
+                    )
+            else:
+                if not line.startswith(cls.SINGLE_LINE):
+                    raise CommentParseError(
+                        f"'{line}' does not start with a comment marker"
+                    )
+                # Remove the comment marker
+                line_after_marker = line[len(cls.SINGLE_LINE) :]
+                # Remove the indent after the comment marker if present
+                if line_after_marker.startswith(cls.INDENT_AFTER_SINGLE):
+                    line_after_marker = line_after_marker[len(cls.INDENT_AFTER_SINGLE) :]
+                result_lines.append(line_after_marker)
 
-            if not line.startswith(cls.SINGLE_LINE):
-                raise CommentParseError(
-                    f"'{line}' does not start with a comment marker"
-                )
-            line = line.removeprefix(cls.SINGLE_LINE)
-            result_lines.append(line)
-
-        result = "\n".join(result_lines)
-        return dedent(result)
+        return "\n".join(result_lines)
 
     @classmethod
     def _remove_middle_marker(cls, line: str) -> str:
