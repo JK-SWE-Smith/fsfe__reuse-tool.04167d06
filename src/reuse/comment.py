@@ -386,16 +386,19 @@ class EmptyCommentStyle(CommentStyle):
     """Hacky comment style for files that have no comments."""
 
     @classmethod
-    def create_comment(cls, text: str, force_multi: bool = False) -> str:
+    def create_comment(cls, text: str, force_multi: bool=False) ->str:
+        """Return the text as-is since there are no comments."""
         return text
 
     @classmethod
-    def parse_comment(cls, text: str) -> str:
+    def parse_comment(cls, text: str) ->str:
+        """Return the text as-is since there are no comments to parse."""
         return text
 
     @classmethod
-    def comment_at_first_character(cls, text: str) -> str:
-        return text
+    def comment_at_first_character(cls, text: str) ->str:
+        """Raise an error since there are no comments."""
+        raise CommentParseError("No comment found in text")
 
 
 class FortranCommentStyle(CommentStyle):
