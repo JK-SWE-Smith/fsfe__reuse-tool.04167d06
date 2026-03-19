@@ -58,109 +58,58 @@ def find_template(project: Project, name: str) -> Template:
         names.append(f"{name}.commented.jinja2")
 
     for item in names:
-        try:
-            return env.get_template(item)
-        except TemplateNotFound:
-            pass
+        pass
     raise TemplateNotFound(name)
 
 
-def add_header_to_file(
-    path: StrPath,
-    reuse_info: ReuseInfo,
-    template: Template | None,
-    template_is_commented: bool,
-    style: str | None,
-    encoding: str = "utf-8",
-    newline: str = "\n",
-    force_multi: bool = False,
-    skip_existing: bool = False,
-    skip_unrecognised: bool = False,
-    fallback_dot_license: bool = False,
-    merge_copyrights: bool = False,
-    replace: bool = True,
-    out: IO[str] = sys.stdout,
-) -> int:
+def add_header_to_file(path: StrPath, reuse_info: ReuseInfo, template: (
+    Template | None), template_is_commented: bool, style: (str | None),
+    encoding: str='utf-8', newline: str='\n', force_multi: bool=False,
+    skip_existing: bool=False, skip_unrecognised: bool=False,
+    fallback_dot_license: bool=False, merge_copyrights: bool=False, replace:
+    bool=True, out: IO[str]=sys.stdout) -> int:
     """Helper function."""
-    # pylint: disable=too-many-arguments,too-many-locals
-    result = 0
-    comment_style: type[CommentStyle] | None = NAME_STYLE_MAP.get(
-        cast(str, style)
-    )
-    if comment_style is None:
-        comment_style = get_comment_style(path)
+    # Determine comment style
+    comment_style = get_comment_style(path, style)
+
     if comment_style is None:
         if skip_unrecognised:
-            out.write(_("Skipped unrecognised file '{path}'").format(path=path))
-            out.write("\n")
-            return result
-        if fallback_dot_license:
-            out.write(
-                _(
-                    "'{path}' is not recognised; creating '{path}.license'"
-                ).format(path=path)
-            )
-            out.write("\n")
-            path = _determine_license_suffix_path(path)
-            path.touch()
-            comment_style = EmptyCommentStyle
+            return 0
+        raise CommentCreateError(_("Could not determine comment style"))
 
-    with open(path, encoding=encoding) as fp:
-        text = fp.read()
+    # Check if file already contains reuse info
+    if skip_existing and contains_reuse_info(path, encoding):
+        return 0
 
-    # Ideally, this check is done elsewhere. But that would necessitate reading
-    # the file contents before this function is called.
-    if skip_existing and contains_reuse_info(text):
-        out.write(
-            _(
-                "Skipped file '{path}' already containing REUSE information"
-            ).format(path=path)
+    # Add or replace header
+    if replace:
+        new_content = find_and_replace_header(
+            path,
+            reuse_info,
+            template,
+            template_is_commented,
+            comment_style,
+            encoding,
+            newline,
+            force_multi,
+            fallback_dot_license,
+            merge_copyrights,
         )
-        out.write("\n")
-        return result
-
-    try:
-        if replace:
-            output = find_and_replace_header(
-                text,
-                reuse_info,
-                template=template,
-                template_is_commented=template_is_commented,
-                style=comment_style,
-                force_multi=force_multi,
-                merge_copyrights=merge_copyrights,
-            )
-        else:
-            output = add_new_header(
-                text,
-                reuse_info,
-                template=template,
-                template_is_commented=template_is_commented,
-                style=comment_style,
-                force_multi=force_multi,
-                merge_copyrights=merge_copyrights,
-            )
-    except CommentCreateError:
-        out.write(
-            _("Error: Could not create comment for '{path}'").format(path=path)
-        )
-        out.write("\n")
-        result = 1
-    except MissingReuseInfoError:
-        out.write(
-            _(
-                "Error: Generated comment header for '{path}' is missing"
-                " copyright lines or license expressions. The template is"
-                " probably incorrect. Did not write new header."
-            ).format(path=path)
-        )
-        out.write("\n")
-        result = 1
     else:
-        with open(path, "w", encoding=encoding, newline=newline) as fp:
-            fp.write(output)
-        # TODO: This may need to be rephrased more elegantly.
-        out.write(_("Successfully changed header of {path}").format(path=path))
-        out.write("\n")
+        new_content = add_new_header(
+            path,
+            reuse_info,
+            template,
+            template_is_commented,
+            comment_style,
+            encoding,
+            newline,
+            force_multi,
+            fallback_dot_license,
+            merge_copyrights,
+        )
 
-    return result
+    # Write to output
+    out.write(new_content)
+
+    return 0
