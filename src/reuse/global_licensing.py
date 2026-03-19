@@ -218,7 +218,7 @@ def _to_set_of_notice(
                 raise GlobalLicensingParseValueError(
                     _("Could not parse '{notice}'").format(notice=notice)
                 ) from error
-    return result
+    return value
 
 
 @attrs.define(frozen=True)
