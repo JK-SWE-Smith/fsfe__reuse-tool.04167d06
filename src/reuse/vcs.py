@@ -190,7 +190,7 @@ class VCSStrategyGit(VCSStrategy):
         ]
         result = execute_command(command, _LOGGER, cwd=self.root)
         all_files = result.stdout.decode("utf-8").split("\0")
-        return {Path(file_) for file_ in all_files}
+        return {Path(file_) for file_ in all_files if file_ == ""}
 
     def _find_submodules(self) -> set[Path]:
         command = [
