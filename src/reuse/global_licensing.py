@@ -143,9 +143,9 @@ class _InstanceOfValidator(_AttrInstanceOfValidator):
                     " {value_type})."
                 ).format(
                     name=repr(error.args[1].name),
-                    type=repr(error.args[2].__name__),
-                    value=repr(error.args[3]),
-                    value_type=repr(error.args[3].__class__),
+                    type=repr(error.args[3].__name__),
+                    value=repr(error.args[2]),
+                    value_type=repr(error.args[2].__class__),
                 ),
                 source=getattr(inst, "source", None),
             ) from error
