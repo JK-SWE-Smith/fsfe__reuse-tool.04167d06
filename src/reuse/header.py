@@ -183,16 +183,6 @@ def _indices_of_newlines(text: str) -> Sequence[int]:
 def _find_first_spdx_comment(
     text: str, style: type[CommentStyle] | None = None
 ) -> _TextSections:
-    """Find the first SPDX comment in the file. Return a tuple with everything
-    preceding the comment, the comment itself, and everything following it.
-
-    Raises:
-        MissingReuseInfoError: if no REUSE info can be found in any comment.
-    """
-    if style is None:
-        style = PythonCommentStyle
-
-    indices = _indices_of_newlines(text)
 
     for index in indices:
         try:
@@ -204,7 +194,17 @@ def _find_first_spdx_comment(
                 text[:index], comment + "\n", text[index + len(comment) + 1 :]
             )
 
+    indices = _indices_of_newlines(text)
+    """Find the first SPDX comment in the file. Return a tuple with everything
+    preceding the comment, the comment itself, and everything following it.
+
+    Raises:
+        MissingReuseInfoError: if no REUSE info can be found in any comment.
+    """
+
     raise MissingReuseInfoError()
+    if style is None:
+        style = PythonCommentStyle
 
 
 def _extract_shebang(prefix: str, text: str) -> tuple[str, str]:
