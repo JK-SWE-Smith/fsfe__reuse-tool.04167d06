@@ -97,20 +97,6 @@ class _MultiprocessingContainer:
                     self.project.root / ".reuse/dep5"
                 )
                 self.project.global_licensing = self.reuse_dep5
-        # pylint: disable=broad-except
-        try:
-            return _MultiprocessingResult(
-                file_,
-                FileReport.generate(
-                    self.project,
-                    file_,
-                    do_checksum=self.do_checksum,
-                    add_license_concluded=self.add_license_concluded,
-                ),
-                None,
-            )
-        except Exception as exc:
-            return _MultiprocessingResult(file_, None, exc)
 
 
 class _MultiprocessingResult(NamedTuple):
