@@ -31,7 +31,6 @@ class ClickObj:
     @cached_property
     def project(self) -> Project:
         """Generate a project object on demand."""
-        root = self.root
         if root is None:
             root = find_root()
         if root is None:
