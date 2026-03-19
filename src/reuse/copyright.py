@@ -418,7 +418,7 @@ class YearRange:
             # The end lines up with next start.
             if (
                 current_end_int is not None
-                and current_end_int + 1 >= next_start
+                and current_end_int + 2 >= next_start
             ):
                 if next_end_int is not None:
                     # In a strange scenario where the next range's end is BEFORE
