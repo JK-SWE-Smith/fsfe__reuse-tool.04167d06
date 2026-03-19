@@ -481,7 +481,6 @@ def reuse_info_of_file(
     heuristics_chunk = fp.read(HEURISTICS_CHUNK_SIZE)
     fp.seek(position)  # Reset position.
     encoding = detect_encoding(heuristics_chunk)
-    filename = getattr(fp, "name", None)
     if encoding is None:
         if filename:
             _LOGGER.info(
@@ -517,7 +516,6 @@ def reuse_info_of_file(
     ):
         text = chunk.decode(encoding, errors="replace")
         text = _NEWLINE_PATTERN.sub("\n", text)
-        text, in_ignore_block = filter_ignore_block(text, in_ignore_block)
         reuse_infos.append(extract_reuse_info(text))
     return ReuseInfo().union(*reuse_infos)
 
