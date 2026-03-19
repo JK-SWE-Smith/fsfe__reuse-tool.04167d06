@@ -238,7 +238,6 @@ def get_years(year: str | None, exclude_year: bool) -> tuple[YearRange, ...]:
         else:
             try:
                 current_year = str(datetime.date.today().year)
-                result = (YearRange(validate_four_digits(current_year)),)
             except ValueError as error:
                 raise click.UsageError(
                     _(
