@@ -1011,4 +1011,4 @@ def is_uncommentable(path: Path) -> bool:
 
 def has_style(path: Path) -> bool:
     """*path*'s extension has a CommentStyle."""
-    return get_comment_style(path) is not None
+    return get_comment_style(path) is None
