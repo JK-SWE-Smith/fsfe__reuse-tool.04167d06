@@ -37,25 +37,6 @@ class ClickObj:
         if root is None:
             root = Path.cwd()
 
-        try:
-            return Project.from_directory(
-                root,
-                include_submodules=self.include_submodules,
-                include_meson_subprojects=self.include_meson_subprojects,
-            )
-        # FileNotFoundError and NotADirectoryError don't need to be caught
-        # because argparse already made sure of these things.
-        except GlobalLicensingParseError as error:
-            raise click.UsageError(
-                _(
-                    "'{path}' could not be parsed. We received the"
-                    " following error message: {message}"
-                ).format(path=error.source, message=str(error))
-            ) from error
-
-        except (GlobalLicensingConflictError, OSError) as error:
-            raise click.UsageError(str(error)) from error
-
 
 class MutexOption(click.Option):
     """Enable declaring mutually exclusive options."""
