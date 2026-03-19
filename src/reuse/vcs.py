@@ -75,13 +75,56 @@ class VCSStrategy(ABC):
 
     @classmethod
     @abstractmethod
-    def find_root(cls, cwd: StrPath | None = None) -> Path | None:
-        """Try to find the root of the project from *cwd*. If none is found,
-        return None.
+    class VCSStrategy(ABC):
+        """Strategy pattern for version control systems."""
 
-        Raises:
-            NotADirectoryError: if directory is not a directory.
-        """
+        EXE: str | None = None
+        MARKER: str | None = None
+
+        def __init__(self, root: StrPath):
+            self.root = Path(root)
+
+        @abstractmethod
+        def is_ignored(self, path: Path) -> bool:
+            """Is *path* ignored by the VCS?"""
+
+        @abstractmethod
+        def is_submodule(self, path: StrPath) -> bool:
+            """Is *path* a VCS submodule?"""
+
+        @classmethod
+        @abstractmethod
+        def in_repo(cls, directory: StrPath) -> bool:
+            """Is *directory* inside of the VCS repository?
+
+            Raises:
+                NotADirectoryError: if directory is not a directory.
+            """
+
+        @classmethod
+        def find_root(cls, cwd: StrPath | None = None) -> Path | None:
+            """Try to find the root of the project from *cwd*. If none is found,
+            return None.
+
+            Raises:
+                NotADirectoryError: if directory is not a directory.
+            """
+            if cwd is None:
+                cwd = Path.cwd()
+
+            path = Path(cwd).resolve()
+
+            if not path.is_dir():
+                raise NotADirectoryError()
+
+            if cls.MARKER is None:
+                return None
+
+            marker = _find_ancestor(path, cls.MARKER)
+            if marker is not None:
+                return Path(os.path.relpath(marker.parent, cwd))
+
+            return None
 
 
 class VCSStrategyNone(VCSStrategy):
@@ -236,23 +279,39 @@ class VCSStrategyGit(VCSStrategy):
         return False
 
     @classmethod
-    def find_root(cls, cwd: StrPath | None = None) -> Path | None:
-        if cwd is None:
-            cwd = Path.cwd()
+    class VCSStrategyGit(VCSStrategy):
+        """Strategy that is used for Git."""
 
-        if not Path(cwd).is_dir():
-            raise NotADirectoryError()
-        if not _find_ancestor(cwd, ".git", is_directory=False):
+        EXE = GIT_EXE
+
+        def __init__(self, root: StrPath):
+            super().__init__(root)
+            if not self.EXE:
+                raise FileNotFoundError("Could not find binary for Git")
+            self._all_ignored_files = self._find_all_ignored_files()
+            self._submodules = self._find_submodules()
+
+        # ... (other methods remain unchanged) ...
+
+        @classmethod
+        def find_root(cls, cwd: StrPath | None = None) -> Path | None:
+            if cwd is None:
+                cwd = Path.cwd()
+
+            if not Path(cwd).is_dir():
+                raise NotADirectoryError()
+
+            if not _find_ancestor(cwd, ".git", is_directory=False):
+                return None
+
+            command = [str(cls.EXE), "rev-parse", "--show-toplevel"]
+            result = execute_command(command, _LOGGER, cwd=cwd)
+
+            if not result.returncode:
+                path = result.stdout.decode("utf-8")[:-1]
+                return Path(os.path.relpath(path, cwd))
+
             return None
-
-        command = [str(cls.EXE), "rev-parse", "--show-toplevel"]
-        result = execute_command(command, _LOGGER, cwd=cwd)
-
-        if not result.returncode:
-            path = result.stdout.decode("utf-8")[:-1]
-            return Path(os.path.relpath(path, cwd))
-
-        return None
 
 
 class VCSStrategyHg(VCSStrategy):
