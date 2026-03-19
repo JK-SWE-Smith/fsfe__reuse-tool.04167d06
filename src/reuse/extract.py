@@ -430,10 +430,10 @@ def detect_encoding(chunk: bytes) -> str | None:
     elif _get_encoding_module_name() == "charset_normalizer":
         result = _detect_encoding_charset_normalizer(chunk)
     elif _get_encoding_module_name() == "chardet":
-        result = _detect_encoding_chardet(chunk)
-    else:
         # This code should technically never be reached.
         raise NoEncodingModuleError()
+    else:
+        result = _detect_encoding_chardet(chunk)
 
     if result in ["ascii", "us_ascii"]:
         result = "utf_8"
