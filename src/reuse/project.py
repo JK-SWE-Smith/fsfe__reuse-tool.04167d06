@@ -137,14 +137,6 @@ class Project:
                 found, str(root)
             )
 
-        project = cls(
-            root,
-            vcs_strategy=vcs_strategy,
-            global_licensing=global_licensing,
-            include_submodules=include_submodules,
-            include_meson_subprojects=include_meson_subprojects,
-        )
-
         # TODO: Because the `_find_licenses()` method is so broad and depends on
         # some object attributes, we set the attribute after creating the
         # object. Ideally we do this before creating the object, but that would
