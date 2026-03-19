@@ -249,15 +249,10 @@ def place_header(
 
 
 # pylint: disable=too-many-arguments
-def find_and_replace_header(
-    text: str,
-    reuse_info: ReuseInfo,
-    template: Template | None = None,
-    template_is_commented: bool = False,
-    style: type[CommentStyle] | None = None,
-    force_multi: bool = False,
-    merge_copyrights: bool = False,
-) -> str:
+def find_and_replace_header(text: str, reuse_info: ReuseInfo, template: (
+    Template | None)=None, template_is_commented: bool=False, style: (type[
+    CommentStyle] | None)=None, force_multi: bool=False, merge_copyrights:
+    bool=False) ->str:
     """Find the first SPDX comment block in *text*. That comment block is
     replaced by a new comment block containing *reuse_info*. It is formatted as
     according to *template*. The template is normally uncommented, but if it is
@@ -278,59 +273,47 @@ def find_and_replace_header(
         MissingReuseInfoError: if the generated comment is missing SPDX
             information.
     """
-    if style is None:
-        style = PythonCommentStyle
-
-    # Workaround: Treat Markdown files with frontmatter with the Frontmatter
-    # style instead.
-    frontmatter = text.startswith("---")
-    if style is HtmlCommentStyle and frontmatter:
-        style = _FrontmatterCommentStyle
-
+    # Try to find an existing SPDX comment
     try:
-        before, header, after = _find_first_spdx_comment(text, style=style)
+        sections = _find_first_spdx_comment(text, style)
     except MissingReuseInfoError:
-        before, header, after = "", "", text
+        # No existing header found
+        sections = None
 
-    # Workaround. EmptyCommentStyle should always be completely replaced.
-    if style is EmptyCommentStyle:
-        after = ""
+    if sections is not None:
+        # Extract existing reuse info from the found comment
+        existing_reuse_info = extract_reuse_info(sections.middle)
 
-    _LOGGER.debug(f"before = {repr(before)}")
-    _LOGGER.debug(f"header = {repr(header)}")
-    _LOGGER.debug(f"after = {repr(after)}")
+        # Merge the existing reuse info with the provided reuse_info
+        # The union operator merges both sets of information
+        reuse_info = existing_reuse_info | reuse_info
 
-    # Keep special first-line-of-file lines as the first line in the file,
-    # or say, move our comments after it.
-    if style.SHEBANGS:
-        for shebang in style.SHEBANGS:
-            # Extract shebang from header and put it in before. It's a bit
-            # messy, but it ends up working.
-            if header.startswith(shebang) and not before.strip():
-                before, header = _extract_shebang(shebang, header)
-            elif after.startswith(shebang) and not any((before, header)):
-                before, after = _extract_shebang(shebang, after)
-            else:
-                continue
-            break
+        # Create the new header
+        new_header = create_header(
+            reuse_info,
+            header=sections.middle,
+            template=template,
+            template_is_commented=template_is_commented,
+            style=style,
+            force_multi=force_multi,
+            merge_copyrights=merge_copyrights,
+        )
 
-    new_header = create_header(
-        reuse_info,
-        header,
-        template=template,
-        template_is_commented=template_is_commented,
-        style=style,
-        force_multi=force_multi,
-        merge_copyrights=merge_copyrights,
-    )
+        # Replace the old header with the new one
+        return place_header(new_header, sections.before, sections.after, True)
+    else:
+        # No existing header, create a new one
+        new_header = create_header(
+            reuse_info,
+            template=template,
+            template_is_commented=template_is_commented,
+            style=style,
+            force_multi=force_multi,
+            merge_copyrights=merge_copyrights,
+        )
 
-    return place_header(
-        new_header,
-        before,
-        after,
-        bool(header),
-        double_newline_after_before=not frontmatter,
-    )
+        # Place the new header at the beginning of the text
+        return place_header(new_header, "", text, False)
 
 
 # pylint: disable=too-many-arguments
