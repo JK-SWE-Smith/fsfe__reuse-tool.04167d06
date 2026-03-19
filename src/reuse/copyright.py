@@ -729,8 +729,6 @@ class SpdxExpression:
         """Return a string representation of the expression if it is valid.
         Otherwise, return :attr:`text`.
         """
-        if self._expression is not None:
-            return str(self._expression)
         return self._text
 
     def __eq__(self, other: Any) -> bool:
