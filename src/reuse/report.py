@@ -416,6 +416,7 @@ class ProjectReport:
         return project_report
 
     @cached_property
+    @cached_property
     def used_licenses(self) -> set[str]:
         """Set of license identifiers that are found in file reports."""
         return {
