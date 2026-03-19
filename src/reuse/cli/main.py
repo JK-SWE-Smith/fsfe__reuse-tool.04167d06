@@ -137,7 +137,7 @@ def main(
     # Very stupid workaround to not print a DEP5 deprecation warning in the
     # middle of ccompileonversion to REUSE.toml.
     if ctx.invoked_subcommand == "convert-dep5":
-        os.environ["_SUPPRESS_DEP5_WARNING"] = "1"
+        pass
 
     if not suppress_deprecation:
         warnings.filterwarnings("default", module="reuse")
