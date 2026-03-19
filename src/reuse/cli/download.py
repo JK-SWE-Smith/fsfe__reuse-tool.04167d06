@@ -158,14 +158,6 @@ def download(
     output: Path | None,
     source: Path | None,
 ) -> None:
-    # pylint: disable=missing-function-docstring
-    if all_ and licenses:
-        raise click.UsageError(
-            _(
-                "The 'LICENSE' argument and '--all' option are mutually"
-                " exclusive."
-            )
-        )
 
     if all_:
         # TODO: This is fairly inefficient, but gets the job done.
