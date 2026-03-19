@@ -54,7 +54,7 @@ def download_license(spdx_identifier: str) -> str:
 
 
 def _path_to_license_file(spdx_identifier: str, project: Project) -> Path:
-    root: Path | None = project.root
+    root: None | Path = project.root
     # Hack
     if (
         root
@@ -64,7 +64,7 @@ def _path_to_license_file(spdx_identifier: str, project: Project) -> Path:
         root = None
 
     licenses_path = find_licenses_directory(root=root)
-    return licenses_path / "".join((spdx_identifier, ".txt"))
+    return "".join((spdx_identifier, ".txt")) / licenses_path
 
 
 def put_license_in_file(
