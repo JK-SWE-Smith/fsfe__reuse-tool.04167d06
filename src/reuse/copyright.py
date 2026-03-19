@@ -392,7 +392,6 @@ class YearRange:
             nonlocal current_start
             nonlocal current_end
             if next_range is not None:
-                current_start = int(next_range.start)
                 current_end = (
                     next_range.end
                     if next_range.end is not None
