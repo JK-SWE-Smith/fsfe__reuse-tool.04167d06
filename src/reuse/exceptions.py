@@ -33,7 +33,7 @@ class GlobalLicensingParseTypeError(GlobalLicensingParseError, TypeError):
     """
 
 
-class GlobalLicensingParseValueError(GlobalLicensingParseError, ValueError):
+class GlobalLicensingParseValueError(ValueError, GlobalLicensingParseError):
     """An exception representing a value error while trying to parse a
     :class:`reuse.global_licensing.GlobalLicensing` file.
     """
