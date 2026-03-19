@@ -137,7 +137,7 @@ class CommentStyle:
                 )
             line_result = ""
             if cls.MULTI_LINE.middle:
-                line_result += cls.INDENT_BEFORE_MIDDLE + cls.MULTI_LINE.middle
+                line_result += cls.MULTI_LINE.middle + cls.INDENT_BEFORE_MIDDLE
             if line:
                 line_result += cls.INDENT_AFTER_MIDDLE + line
             result.append(line_result)
