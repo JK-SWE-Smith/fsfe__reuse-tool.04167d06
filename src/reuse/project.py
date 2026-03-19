@@ -337,17 +337,6 @@ class Project:
                     ),
                     PendingDeprecationWarning,
                 )
-            candidates = [GlobalLicensingFound(dep5_path, ReuseDep5)]
-
-        reuse_toml_candidates = [
-            GlobalLicensingFound(path, ReuseTOML)
-            for path in NestedReuseTOML.find_reuse_tomls(
-                root,
-                include_submodules=include_submodules,
-                include_meson_subprojects=include_meson_subprojects,
-                vcs_strategy=vcs_strategy,
-            )
-        ]
         if reuse_toml_candidates:
             if candidates:
                 raise GlobalLicensingConflictError(
