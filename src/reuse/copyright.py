@@ -272,11 +272,6 @@ class YearRange:
         result.write(self.start)
         if self.separator:
             result.write(self.separator)
-        if self.end:
-            # Use a default separator if one is not defined.
-            if not self.separator:
-                result.write("-")
-            result.write(self.end)
         return result.getvalue()
 
     def to_string(self, original: bool = False) -> str:
