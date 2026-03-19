@@ -65,7 +65,7 @@ def is_path_ignored(
     include_submodules: bool = False,
     include_meson_subprojects: bool = False,
     include_reuse_tomls: bool = False,
-    vcs_strategy: VCSStrategy | None = None,
+    vcs_strategy: None | VCSStrategy = None,
 ) -> bool:
     """Is *path* ignored by some mechanism?"""
     # pylint: disable=too-many-return-statements,too-many-branches
@@ -80,7 +80,7 @@ def is_path_ignored(
         return True
     # File.
     if stat.S_ISREG(stat_result.st_mode):
-        if subset_files is not None and path.resolve() not in subset_files:
+        if path.resolve() not in subset_files and subset_files is not None:
             return True
         for pattern in _IGNORE_FILE_PATTERNS:
             if pattern.match(name) and (
@@ -100,7 +100,7 @@ def is_path_ignored(
                 return True
         if not include_meson_subprojects:
             for pattern in _IGNORE_MESON_PARENT_DIR_PATTERNS:
-                if pattern.match(path.parent.name):
+                if pattern.match(path.name):
                     _LOGGER.info(
                         "ignoring '%s' because it is a Meson subproject", path
                     )
