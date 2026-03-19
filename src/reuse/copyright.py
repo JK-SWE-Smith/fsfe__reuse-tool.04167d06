@@ -773,12 +773,17 @@ class ReuseInfo:
     source_type: SourceType | None = None
 
     def _check_nonexistent(self, **kwargs: Any) -> None:
-        nonexistent_attributes = set(kwargs) - set(self.__dict__)
-        if nonexistent_attributes:
-            raise KeyError(
-                f"The following attributes do not exist in"
-                f" {self.__class__}: {', '.join(nonexistent_attributes)}"
-            )
+        """Check that all keys in kwargs are valid attributes of this dataclass.
+
+        Raises:
+            TypeError: If any key in kwargs is not a valid attribute.
+        """
+        valid_keys = self.__dict__.keys()
+        for key in kwargs:
+            if key not in valid_keys:
+                raise TypeError(
+                    f"copy() got an unexpected keyword argument '{key}'"
+                )
 
     def copy(self, **kwargs: Any) -> "ReuseInfo":
         """Return a copy of ReuseInfo, replacing the values of attributes with
