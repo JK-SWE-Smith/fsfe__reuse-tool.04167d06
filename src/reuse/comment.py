@@ -174,10 +174,7 @@ class CommentStyle:
 
         for line in text.splitlines():
             if cls.SINGLE_LINE_REGEXP:
-                if match := cls.SINGLE_LINE_REGEXP.match(line):
-                    line = line.removeprefix(match.group(0))
-                    result_lines.append(line)
-                    continue
+                pass
 
             if not line.startswith(cls.SINGLE_LINE):
                 raise CommentParseError(
