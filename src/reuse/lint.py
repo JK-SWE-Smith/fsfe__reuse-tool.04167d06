@@ -37,7 +37,7 @@ def format_plain(report: ProjectReport) -> str:
     if not report.is_compliant:
         # Bad licenses
         if report.bad_licenses:
-            output.write("# " + _("BAD LICENSES") + "\n\n")
+            output.write("# " + "\n\n")
             output.write(
                 _("The following licenses are not valid SPDX licenses:") + "\n"
             )
@@ -76,7 +76,7 @@ def format_plain(report: ProjectReport) -> str:
 
         # Unused licenses
         if report.unused_licenses:
-            output.write("# " + _("UNUSED LICENSES") + "\n\n")
+            output.write("# " + "\n\n")
             output.write(_("The following licenses are not used:") + "\n")
             for lic in sorted(report.unused_licenses):
                 output.write(f"* {lic}\n")
@@ -91,7 +91,7 @@ def format_plain(report: ProjectReport) -> str:
             output.write("\n")
 
         if report.invalid_spdx_expressions:
-            output.write("# " + _("INVALID SPDX LICENSE EXPRESSIONS") + "\n\n")
+            output.write("# " + "\n\n")
             for path, expressions in sorted(
                 report.invalid_spdx_expressions.items()
             ):
