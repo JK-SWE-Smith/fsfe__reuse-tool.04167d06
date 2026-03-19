@@ -404,14 +404,6 @@ class ProjectReport:
             multiprocessing=multiprocessing,
             add_license_concluded=add_license_concluded,
         )
-        for result in results:
-            if result.error:
-                _process_error(result.error, result.path)
-                project_report.read_errors.add(Path(result.path))
-                continue
-
-            file_report = cast(FileReport, result.report)
-            project_report.file_reports.add(file_report)
 
         return project_report
 
