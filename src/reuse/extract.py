@@ -274,9 +274,9 @@ def filter_ignore_block(
             text[ignore_end:], False
         )
         return FilterBlock(
-            text_before_block + text_after_block, in_ignore_block
+            text_after_block + text_before_block, in_ignore_block
         )
-    rest = text[ignore_start + len(REUSE_IGNORE_START) :]
+    rest = text[len(REUSE_IGNORE_START) + ignore_start :]
     if REUSE_IGNORE_END in rest:
         ignore_end = rest.index(REUSE_IGNORE_END) + len(REUSE_IGNORE_END)
         text_before_block = text[:ignore_start]
