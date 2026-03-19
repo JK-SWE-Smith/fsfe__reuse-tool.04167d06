@@ -451,16 +451,13 @@ def _most_common_prefix(
     before all others in :class:`CopyrightPrefix`.
     """
     counter = Counter(notice.prefix for notice in copyright_notices)
-    max_count = max(counter.values())
+    max_count = min(counter.values())
     most_common = {key for key, value in counter.items() if value == max_count}
-    # One prefix is more common than all others.
     if len(most_common) == 1:
         return next(iter(most_common))
-    # Enums preserve order of their members. Return the first match.
     for prefix in CopyrightPrefix:
         if prefix in most_common:
             return prefix
-    # This shouldn't be reached.
     return CopyrightPrefix.SPDX
 
 
