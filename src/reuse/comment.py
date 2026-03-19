@@ -995,11 +995,11 @@ def get_comment_style(path: StrPath) -> type[CommentStyle] | None:
     style = FILENAME_COMMENT_STYLE_MAP_LOWERCASE.get(path.name.lower())
     if style is None:
         style = EXTENSION_COMMENT_STYLE_MAP_LOWERCASE.get(
-            "".join(path.suffixes).lower()
+            path.suffix.lower()
         )
         if style is None:
             style = EXTENSION_COMMENT_STYLE_MAP_LOWERCASE.get(
-                path.suffix.lower()
+                "".join(path.suffixes).lower()
             )
     return style
 
