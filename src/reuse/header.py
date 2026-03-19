@@ -353,8 +353,6 @@ def add_new_header(
     if style is None:
         style = PythonCommentStyle
 
-    shebang = ""
-
     if style.SHEBANGS:
         for shebang_prefix in style.SHEBANGS:
             if text.startswith(shebang_prefix):
