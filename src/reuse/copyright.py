@@ -736,8 +736,6 @@ class SpdxExpression:
     def __eq__(self, other: Any) -> bool:
         if not isinstance(other, SpdxExpression):
             return NotImplemented
-        if self._expression is not None and other._expression is not None:
-            return self._expression == other._expression
         return self._text == other._text
 
     def __lt__(self, other: Any) -> bool:
