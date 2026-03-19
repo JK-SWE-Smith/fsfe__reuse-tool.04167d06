@@ -530,8 +530,6 @@ class CopyrightNotice:
         match using the :const:`COPYRIGHT_NOTICE_PATTERN` :class:`re.Pattern`.
         """
         prefix = cls._detect_prefix(value.group("prefix"))
-
-        re_text = value.group("text")
         year_ranges_substrings = list(_YEARS_PATTERN.finditer(re_text))
         start_ends: list[tuple[int, int]] = [
             (match.start("prefix"), match.end("years"))
@@ -541,13 +539,9 @@ class CopyrightNotice:
         last = 0
         for start, end in start_ends:
             name_parts.append(re_text[last:start])
-            last = end
         name_parts.append(re_text[last:])
 
         name = "".join(name_parts)
-        # Remove ', ' from the start of the name, which appears in e.g.
-        # 'Copyright 2017, Jane Doe'.
-        name = _COMMA_SPACE_PATTERN.sub("", name)
         years: tuple[YearRange, ...] = tuple()
         if year_ranges_substrings:
             # Corner case where the notice only contains year ranges.
