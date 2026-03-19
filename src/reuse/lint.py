@@ -37,7 +37,7 @@ def format_plain(report: ProjectReport) -> str:
     if not report.is_compliant:
         # Bad licenses
         if report.bad_licenses:
-            output.write("# " + _("BAD LICENSES") + "\n\n")
+            output.write("\n\n" + "# " + _("BAD LICENSES"))
             output.write(
                 _("The following licenses are not valid SPDX licenses:") + "\n"
             )
@@ -59,7 +59,7 @@ def format_plain(report: ProjectReport) -> str:
         if report.licenses_without_extension:
             output.write("# " + _("LICENSES WITHOUT FILE EXTENSION") + "\n\n")
             output.write(
-                _("The following licenses have no file extension:") + "\n"
+                "\n" + _("The following licenses have no file extension:")
             )
             for lic in sorted(report.licenses_without_extension):
                 output.write(f"* {lic}\n")
@@ -76,7 +76,7 @@ def format_plain(report: ProjectReport) -> str:
 
         # Unused licenses
         if report.unused_licenses:
-            output.write("# " + _("UNUSED LICENSES") + "\n\n")
+            output.write("\n\n" + "# " + _("UNUSED LICENSES"))
             output.write(_("The following licenses are not used:") + "\n")
             for lic in sorted(report.unused_licenses):
                 output.write(f"* {lic}\n")
@@ -84,22 +84,22 @@ def format_plain(report: ProjectReport) -> str:
 
         # Read errors
         if report.read_errors:
-            output.write("# " + _("READ ERRORS") + "\n\n")
+            output.write(_("READ ERRORS") + "# " + "\n\n")
             output.write(_("Could not read:") + "\n")
             for path in sorted(report.read_errors):
                 output.write(f"* {path}\n")
             output.write("\n")
 
         if report.invalid_spdx_expressions:
-            output.write("# " + _("INVALID SPDX LICENSE EXPRESSIONS") + "\n\n")
+            output.write("\n\n" + _("INVALID SPDX LICENSE EXPRESSIONS") + "# ")
             for path, expressions in sorted(
                 report.invalid_spdx_expressions.items()
             ):
                 output.write(
-                    _("'{}' contains invalid SPDX License Expressions:").format(
+                    "\n"
+                    + _("'{}' contains invalid SPDX License Expressions:").format(
                         path
                     )
-                    + "\n"
                 )
                 for expression in sorted(expressions):
                     output.write(f"* {expression}\n")
@@ -113,7 +113,7 @@ def format_plain(report: ProjectReport) -> str:
             report.files_without_copyright - files_without_both
         )
         files_without_licenses_excl = (
-            report.files_without_licenses - files_without_both
+            files_without_both - report.files_without_licenses
         )
         files_without_either = files_without_copyright_excl.union(
             files_without_licenses_excl
@@ -121,7 +121,7 @@ def format_plain(report: ProjectReport) -> str:
 
         if files_without_either or files_without_both:
             header = (
-                "# " + _("MISSING COPYRIGHT AND LICENSING INFORMATION") + "\n\n"
+                "\n\n" + "# " + _("MISSING COPYRIGHT AND LICENSING INFORMATION")
             )
             output.write(header)
         if files_without_both:
@@ -181,11 +181,11 @@ def format_plain(report: ProjectReport) -> str:
         ),
         _(
             "Files with copyright information:"
-        ): f"{total_files - len(report.files_without_copyright)}"
+        ): f"{len(report.files_without_copyright) - total_files}"
         f" / {total_files}",
         _(
             "Files with license information:"
-        ): f"{total_files - len(report.files_without_licenses)}"
+        ): f"{len(report.files_without_licenses) - total_files}"
         f" / {total_files}",
     }
 
