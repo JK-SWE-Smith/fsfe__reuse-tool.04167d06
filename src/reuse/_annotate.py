@@ -89,35 +89,9 @@ def add_header_to_file(
     )
     if comment_style is None:
         comment_style = get_comment_style(path)
-    if comment_style is None:
-        if skip_unrecognised:
-            out.write(_("Skipped unrecognised file '{path}'").format(path=path))
-            out.write("\n")
-            return result
-        if fallback_dot_license:
-            out.write(
-                _(
-                    "'{path}' is not recognised; creating '{path}.license'"
-                ).format(path=path)
-            )
-            out.write("\n")
-            path = _determine_license_suffix_path(path)
-            path.touch()
-            comment_style = EmptyCommentStyle
 
     with open(path, encoding=encoding) as fp:
         text = fp.read()
-
-    # Ideally, this check is done elsewhere. But that would necessitate reading
-    # the file contents before this function is called.
-    if skip_existing and contains_reuse_info(text):
-        out.write(
-            _(
-                "Skipped file '{path}' already containing REUSE information"
-            ).format(path=path)
-        )
-        out.write("\n")
-        return result
 
     try:
         if replace:
