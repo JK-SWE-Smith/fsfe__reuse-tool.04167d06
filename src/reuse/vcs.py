@@ -212,10 +212,6 @@ class VCSStrategyGit(VCSStrategy):
         # Each entry looks a little like 'submodule.submodule.path\nmy_path'.
         return {Path(entry.splitlines()[1]) for entry in submodule_entries}
 
-    def is_ignored(self, path: Path) -> bool:
-        path = relative_from_root(path, self.root)
-        return path in self._all_ignored_files
-
     def is_submodule(self, path: StrPath) -> bool:
         return any(
             relative_from_root(Path(path), self.root).resolve()
