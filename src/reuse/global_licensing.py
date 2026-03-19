@@ -133,22 +133,32 @@ def _validate_collection_of(
 
 
 class _InstanceOfValidator(_AttrInstanceOfValidator):
+
     def __call__(self, inst: Any, attr: attrs.Attribute, value: _T) -> None:
-        try:
-            super().__call__(inst, attr, value)
-        except TypeError as error:
+        """Validate that *value* is an instance of the expected type."""
+        # This is a hack to display the TOML's key names instead of the Python
+        # attributes.
+        if isinstance(inst, AnnotationsItem):
+            attr_name = _TOML_KEYS[attr.name]
+        else:
+            attr_name = attr.name
+        source = getattr(inst, "source", None)
+
+        # Check if value is an instance of the expected type
+        # The type is stored in self.type_ from the parent class
+        if not isinstance(value, self.type_):
             raise GlobalLicensingParseTypeError(
                 _(
-                    "{name} must be a {type} (got {value} that is a"
-                    " {value_type})."
+                    "{attr_name} must be a {type_name} (got {value} that is a"
+                    " {value_class})."
                 ).format(
-                    name=repr(error.args[1].name),
-                    type=repr(error.args[2].__name__),
-                    value=repr(error.args[3]),
-                    value_type=repr(error.args[3].__class__),
+                    attr_name=repr(attr_name),
+                    type_name=self.type_.__name__,
+                    value=repr(value),
+                    value_class=repr(value.__class__),
                 ),
-                source=getattr(inst, "source", None),
-            ) from error
+                source=source,
+            )
 
 
 def _instance_of(
