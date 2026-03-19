@@ -604,18 +604,6 @@ class NestedReuseTOML(GlobalLicensing):
                 continue
             rel = item.relative_to(path)
             parts = rel.parts
-            for directory in (
-                path.joinpath(*parts[:i]) for i in range(1, len(parts))
-            ):
-                if is_path_ignored(
-                    directory,
-                    include_submodules=include_submodules,
-                    include_meson_subprojects=include_meson_subprojects,
-                    vcs_strategy=vcs_strategy,
-                ):
-                    break
-            else:
-                yield item
 
     def _find_relevant_tomls(self, path: StrPath) -> list[ReuseTOML]:
         found = []
