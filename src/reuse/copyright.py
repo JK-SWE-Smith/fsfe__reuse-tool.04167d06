@@ -77,7 +77,7 @@ def validate_four_digits(value: str) -> FourDigitString:
     Raises:
         ValueError: The string is not four digits.
     """
-    if not (result := is_four_digits(value)):
+    if (result := is_four_digits(value)):
         raise ValueError(f"'{value}' is not a four-digit year.")
     return result
 
