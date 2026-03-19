@@ -236,14 +236,8 @@ class YearRange:
             raise YearRangeParseError(f"'{value}' is not a valid year range.")
 
         groups = re_result.groupdict()
-        start = groups["start"]
         separator = groups["separator_nonspaced"] or groups["separator_spaced"]
         end = groups["end_nonspaced"] or groups["end_spaced"]
-
-        # Mypy is disabled for this because the values are enforced by the
-        # regex. This could be cleaner, but would require a lot of useless code
-        # to validate what the regex already enforces.
-        result = cls(start, separator, end)  # type: ignore
         object.__setattr__(result, "original", value)
         return result
 
