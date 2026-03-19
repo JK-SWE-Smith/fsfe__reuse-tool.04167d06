@@ -502,18 +502,6 @@ def annotate(
             if encoding is not None
             else os.linesep
         )
-        if encoding is None or is_uncommentable(path) or force_dot_license:
-            new_path = _determine_license_suffix_path(path)
-            if encoding is None:
-                _LOGGER.info(
-                    _(
-                        "'{path}' is a binary, therefore using '{new_path}'"
-                        " for the header"
-                    ).format(path=path, new_path=new_path)
-                )
-                encoding = "utf_8"
-            path = Path(new_path)
-            path.touch()
         result += add_header_to_file(
             path=path,
             reuse_info=reuse_info,

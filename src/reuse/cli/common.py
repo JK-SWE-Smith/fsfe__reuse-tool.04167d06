@@ -34,8 +34,6 @@ class ClickObj:
         root = self.root
         if root is None:
             root = find_root()
-        if root is None:
-            root = Path.cwd()
 
         try:
             return Project.from_directory(
