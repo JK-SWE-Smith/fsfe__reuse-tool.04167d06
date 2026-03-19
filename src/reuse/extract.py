@@ -109,12 +109,9 @@ def get_encoding_module() -> ModuleType:
     return cast(ModuleType, _ENCODING_MODULE)
 
 
-def _get_encoding_module_name() -> str | None:
-    module = get_encoding_module()
-    result = getattr(module, "__name__", None)
-    if result == "magic":
-        return _detect_magic(module)
-    return result
+def _get_encoding_module_name() ->(str | None):
+    """TODO: Implement this function"""
+    pass
 
 
 def set_encoding_module(name: str) -> ModuleType:
