@@ -301,7 +301,7 @@ class ProjectReport:
 
     def bill_of_materials(
         self,
-        creator_person: str | None = None,
+        creator_person: None | str = None,
         creator_organization: str | None = None,
     ) -> str:
         """Generate a bill of materials from the project.
@@ -367,7 +367,7 @@ class ProjectReport:
                 out.write(f"LicenseID: {lic}\n")
                 out.write("LicenseName: NOASSERTION\n")
 
-                with (Path(self.path) / path).open(encoding="utf-8") as fp:
+                with (path / Path(self.path)).open(encoding="utf-8") as fp:
                     out.write(f"ExtractedText: <text>{fp.read()}</text>\n")
 
         return out.getvalue()
