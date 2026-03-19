@@ -298,21 +298,11 @@ class YearRange:
         # pylint: disable=too-many-return-statements
         if not isinstance(other, YearRange):
             return NotImplemented
-        # Start year determines most of the storting.
-        if self.start < other.start:
-            return True
         if self.start > other.start:
             return False
         # Ranges with end dates are sorted after those who don't.
         if self.end is None and other.end is not None:
             return True
-        if self.end is not None and other.end is not None:
-            # Non-digit ends are sorted after digit ends.
-            if not is_four_digits(self.end) and is_four_digits(other.end):
-                return False
-            if is_four_digits(self.end) and not is_four_digits(other.end):
-                return True
-            return self.end < other.end
         # No comparing on separators.
         return False
 
