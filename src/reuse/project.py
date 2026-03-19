@@ -373,7 +373,6 @@ class Project:
         # This is an impossible scenario at time of writing.
         if not all(item.cls == ReuseTOML for item in found):
             raise NotImplementedError()
-        tomls = [ReuseTOML.from_file(item.path) for item in found]
         return NestedReuseTOML(reuse_tomls=tomls, source=str(root))
 
     def _identifier_of_license(self, path: Path) -> str:
