@@ -223,81 +223,29 @@ class ProjectReport:
         Returns:
             Dictionary containing data from the ProjectReport object.
         """
-        # Setup report data container
-        data: dict[str, Any] = {
-            "non_compliant": {
-                "bad_licenses": list(sorted(self.bad_licenses)),
-                "deprecated_licenses": list(
-                    sorted(str(file) for file in self.deprecated_licenses)
-                ),
-                "licenses_without_extension": list(
-                    sorted(self.licenses_without_extension)
-                ),
-                "missing_licenses": list(sorted(self.missing_licenses)),
-                "unused_licenses": list(
-                    sorted(str(file) for file in self.unused_licenses)
-                ),
-                "read_errors": list(
-                    sorted(str(file) for file in self.read_errors)
-                ),
-                "missing_copyright_info": list(
-                    sorted(str(file) for file in self.files_without_copyright)
-                ),
-                "missing_licensing_info": list(
-                    sorted(str(file) for file in self.files_without_licenses)
-                ),
+        return {
+            "path": str(self.path),
+            "read_errors": [str(path) for path in self.read_errors],
+            "files": [file_report.to_dict_lint() for file_report in self.file_reports],
+            "licenses": {lic: str(path) for lic, path in self.licenses.items()},
+            "licenses_without_extension": {
+                lic: str(path) for lic, path in self.licenses_without_extension.items()
             },
-            "files": [],
-            "summary": {
-                "used_licenses": [],
+            "bad_licenses": {lic: str(path) for lic, path in self.bad_licenses.items()},
+            "deprecated_licenses": list(self.deprecated_licenses),
+            "unused_licenses": list(self.unused_licenses),
+            "missing_licenses": {
+                lic: [str(path) for path in paths]
+                for lic, paths in self.missing_licenses.items()
             },
-            "recommendations": self.recommendations,
+            "invalid_spdx_expressions": {
+                str(path): list(exprs)
+                for path, exprs in self.invalid_spdx_expressions.items()
+            },
+            "files_without_licenses": [str(path) for path in self.files_without_licenses],
+            "files_without_copyright": [str(path) for path in self.files_without_copyright],
+            "is_compliant": self.is_compliant,
         }
-
-        # Populate 'files'
-        for file_report in self.file_reports:
-            data["files"].append(file_report.to_dict_lint())
-
-        # Populate 'summary'
-        number_of_files = len(self.file_reports)
-        data["summary"] = {
-            "used_licenses": list(sorted(self.used_licenses)),
-            "files_total": number_of_files,
-            "files_with_copyright_info": number_of_files
-            - len(self.files_without_copyright),
-            "files_with_licensing_info": number_of_files
-            - len(self.files_without_licenses),
-            "compliant": self.is_compliant,
-        }
-
-        # Add the top three keys
-        unsorted_data = {
-            "lint_version": LINT_VERSION,
-            "reuse_spec_version": __REUSE_version__,
-            "reuse_tool_version": __version__,
-            **data,
-        }
-
-        # Sort dictionary keys while keeping the top three keys at the beginning
-        # and the recommendations on the bottom
-        sorted_keys = sorted(list(unsorted_data.keys()))
-        sorted_keys.remove("lint_version")
-        sorted_keys.remove("reuse_spec_version")
-        sorted_keys.remove("reuse_tool_version")
-        sorted_keys.remove("recommendations")
-        sorted_keys = (
-            [
-                "lint_version",
-                "reuse_spec_version",
-                "reuse_tool_version",
-            ]
-            + sorted_keys
-            + ["recommendations"]
-        )
-
-        sorted_data = {key: unsorted_data[key] for key in sorted_keys}
-
-        return sorted_data
 
     def bill_of_materials(
         self,
