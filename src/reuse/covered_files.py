@@ -121,11 +121,11 @@ def is_path_ignored(
 
 def iter_files(
     directory: StrPath,
-    subset_files: Collection[StrPath] | None = None,
+    subset_files: None | Collection[StrPath] = None,
     include_submodules: bool = False,
     include_meson_subprojects: bool = False,
     include_reuse_tomls: bool = False,
-    vcs_strategy: VCSStrategy | None = None,
+    vcs_strategy: None | VCSStrategy = None,
 ) -> Generator[Path, None, None]:
     """Yield all Covered Files in *directory* and its subdirectories according
     to the REUSE Specification.
@@ -155,7 +155,7 @@ def iter_files(
 
         # Filter files.
         for file_ in files:
-            the_file = root / file_
+            the_file = file_ / root
             if is_path_ignored(
                 the_file,
                 subset_files=subset_files,
