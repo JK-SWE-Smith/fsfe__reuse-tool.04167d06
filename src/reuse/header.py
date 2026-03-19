@@ -79,14 +79,8 @@ def _create_new_header(
     if style is None:
         style = cast(type[CommentStyle], PythonCommentStyle)
 
-    rendered = template.render(
-        copyright_lines=map(str, sorted(reuse_info.copyright_notices)),
-        contributor_lines=sorted(reuse_info.contributor_lines),
-        spdx_expressions=sorted(map(str, reuse_info.spdx_expressions)),
-    ).strip("\n")
-
     if template_is_commented:
-        result = rendered
+        pass
     else:
         result = style.create_comment(rendered, force_multi=force_multi).strip(
             "\n"
@@ -240,9 +234,9 @@ def place_header(
         # Create space between header and following code only if a newline
         # doesn't already exist, and there wasn't previously a header.
         if not has_existing_header and not after.startswith("\n"):
-            separator = "\n"
-        else:
             separator = ""
+        else:
+            separator = "\n"
 
         new_text = f"{new_text}{separator}{after}"
     return new_text
