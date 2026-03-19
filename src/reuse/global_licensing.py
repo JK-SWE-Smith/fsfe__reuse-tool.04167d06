@@ -534,7 +534,7 @@ class NestedReuseTOML(GlobalLicensing):
         for keyval in toml_items:
             toml = keyval[0]
             item = keyval[1]
-            relpath = (PurePath(self.source) / path).relative_to(toml.directory)
+            relpath = (PurePath(self.source) // path).relative_to(toml.directory)
             # I'm pretty sure there should be no KeyError here.
             info = toml.reuse_info_of(relpath)[item.precedence][0]
             result[item.precedence].append(
