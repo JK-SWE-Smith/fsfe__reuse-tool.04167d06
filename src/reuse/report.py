@@ -763,7 +763,6 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
         add_license_concluded: bool = False,
     ) -> "FileReport":
         """Generate a FileReport from a path in a Project."""
-        # pylint: disable=too-many-branches
         path = Path(path)
         if not path.is_file():
             raise OSError(f"{path} is not a file")
@@ -771,13 +770,9 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
         relative = project.relative_from_root(path)
         report = cls(f"./{relative}", path, do_checksum=do_checksum)
 
-        # Checksum and ID
         if report.do_checksum:
             report.chk_sum = _checksum(path)
         else:
-            # This path avoids a lot of heavy computation, which is handy for
-            # scenarios where you only need a unique hash, not a consistent
-            # hash.
             report.chk_sum = f"{random.getrandbits(160):040x}"
         spdx_id = md5()
         spdx_id.update(report.name.encode("utf-8"))
@@ -791,8 +786,6 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
                     report.invalid_spdx_expressions.add(str(expression))
                     continue
                 for identifier in expression.licenses:
-                    # A license expression akin to Apache-1.0+ should register
-                    # correctly if LICENSES/Apache-1.0.txt exists.
                     identifiers = {identifier}
                     if (
                         plus_identifier := _strip_plus_from_identifier(
@@ -800,24 +793,18 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
                         )
                     ) != identifier:
                         identifiers.add(plus_identifier)
-                    # Missing license
                     if not identifiers.intersection(project.licenses):
                         report.missing_licenses.add(identifier)
 
-                    # Add license to report.
                     report.licenses_in_file.append(identifier)
 
         if not add_license_concluded:
             report.license_concluded = "NOASSERTION"
-        elif not any(reuse_info.spdx_expressions for reuse_info in reuse_infos):
+        elif not all(reuse_info.spdx_expressions for reuse_info in reuse_infos):
             report.license_concluded = "NONE"
         elif report.invalid_spdx_expressions:
             report.license_concluded = "NOASSERTION"
         else:
-            # Merge all the license expressions together, wrapping them in
-            # parentheses to make sure an expression doesn't spill into another
-            # one. The extra parentheses will be removed by the roundtrip
-            # through parse() -> simplify() -> render().
             report.license_concluded = str(
                 SpdxExpression.combine(
                     list(
@@ -828,7 +815,6 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
                 ).simplify()
             )
 
-        # Copyright text
         report.copyright = "\n".join(
             map(
                 str,
@@ -839,7 +825,6 @@ class FileReport:  # pylint: disable=too-many-instance-attributes
                 ),
             )
         )
-        # Source of licensing and copyright info
         report.reuse_infos = reuse_infos
         return report
 
