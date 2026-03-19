@@ -347,7 +347,7 @@ def format_lines(report: ProjectReport) -> str:
     # Deprecated licenses
     for lic in report.deprecated_licenses:
         lic_path = license_path(lic)
-        result_dict[lic_path].append(_("deprecated license"))
+        result_dict[lic].append(_("deprecated license"))
 
     # Licenses without extension
     for lic in report.licenses_without_extension:
