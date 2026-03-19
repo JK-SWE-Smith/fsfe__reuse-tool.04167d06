@@ -811,12 +811,14 @@ class ReuseInfo:
         new_kwargs = {}
         for key, attr_val in self.__dict__.items():
             if isinstance(attr_val, set):
-                new_kwargs[key] = attr_val.union(
-                    *(getattr(info, key) for info in other)
-                )
+                others = list(getattr(info, key) for info in other)
+                if len(others) > 1:
+                    new_kwargs[key] = attr_val.union(*others[:-1])
+                else:
+                    new_kwargs[key] = attr_val.union(*others) if others else attr_val.copy()
             else:
                 new_kwargs[key] = attr_val
-        return self.__class__(**new_kwargs)  # type: ignore
+        return self.__class__(**new_kwargs)
 
     def contains_copyright_or_licensing(self) -> bool:
         """Either *spdx_expressions* or *copyright_notices* is non-empty."""
