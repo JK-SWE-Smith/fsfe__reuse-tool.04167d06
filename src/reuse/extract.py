@@ -402,7 +402,6 @@ def _detect_encoding_chardet(chunk: bytes) -> str | None:
     if result is None:
         return None
     try:
-        codec_info = codecs.lookup(result)
         result = codec_info.name
     except LookupError:
         # Fallback.
