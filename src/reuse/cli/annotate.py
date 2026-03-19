@@ -455,80 +455,60 @@ _HELP = (
     nargs=-1,
 )
 @click.pass_obj
-def annotate(
-    obj: ClickObj,
-    copyrights: Sequence[str],
-    licenses: Sequence[SpdxExpression],
-    contributors: Sequence[str],
-    years: str | None,
-    style: str | None,
-    copyright_prefix: str | None,
-    template_str: str | None,
-    exclude_year: bool,
-    merge_copyrights: bool,
-    single_line: bool,
-    multi_line: bool,
-    recursive: bool,
-    no_replace: bool,
-    force_dot_license: bool,
-    fallback_dot_license: bool,
-    skip_unrecognised: bool,
-    skip_existing: bool,
-    paths: Sequence[Path],
-) -> None:
-    # pylint: disable=too-many-arguments,too-many-locals,missing-function-docstring
-    project = obj.project
-
+def annotate(obj: ClickObj, copyrights: Sequence[str], licenses: Sequence[
+    SpdxExpression], contributors: Sequence[str], years: (str | None),
+    style: (str | None), copyright_prefix: (str | None), template_str: (str |
+    None), exclude_year: bool, merge_copyrights: bool, single_line: bool,
+    multi_line: bool, recursive: bool, no_replace: bool, force_dot_license:
+    bool, fallback_dot_license: bool, skip_unrecognised: bool,
+    skip_existing: bool, paths: Sequence[Path]) ->None:
+    """TODO: Implement this function"""
     test_mandatory_option_required(copyrights, licenses, contributors)
-    paths = all_paths(paths, recursive, project)
-    verify_paths_comment_style(
-        style, fallback_dot_license, skip_unrecognised, force_dot_license, paths
-    )
-    # Verify line handling and comment styles before proceeding.
-    verify_paths_line_handling(single_line, multi_line, style, paths)
-    template, commented = get_template(template_str, project)
-    years_tuple = get_years(years, exclude_year)
+
+    project = obj["project"]
+
+    year_range = get_years(years, exclude_year)
+
     reuse_info = get_reuse_info(
-        copyrights, licenses, contributors, copyright_prefix, years_tuple
+        copyrights=copyrights,
+        licenses=licenses,
+        contributors=contributors,
+        copyright_prefix=copyright_prefix,
+        years=year_range,
     )
 
-    result = 0
-    for path in paths:
-        with path.open("rb") as fp:
-            chunk = fp.read(HEURISTICS_CHUNK_SIZE)
-        encoding = detect_encoding(chunk)
-        newline = (
-            detect_newline(chunk, encoding=encoding)
-            if encoding is not None
-            else os.linesep
-        )
-        if encoding is None or is_uncommentable(path) or force_dot_license:
-            new_path = _determine_license_suffix_path(path)
-            if encoding is None:
-                _LOGGER.info(
-                    _(
-                        "'{path}' is a binary, therefore using '{new_path}'"
-                        " for the header"
-                    ).format(path=path, new_path=new_path)
-                )
-                encoding = "utf_8"
-            path = Path(new_path)
-            path.touch()
-        result += add_header_to_file(
-            path=path,
-            reuse_info=reuse_info,
-            template=template,
-            template_is_commented=commented,
-            style=style,
-            encoding=encoding,
-            newline=newline,
-            force_multi=multi_line,
-            skip_existing=skip_existing,
-            skip_unrecognised=skip_unrecognised,
-            fallback_dot_license=fallback_dot_license,
-            merge_copyrights=merge_copyrights,
-            replace=not no_replace,
-            out=sys.stdout,
-        )
+    template, commented = get_template(template_str, project)
 
-    sys.exit(min(result, 1))
+    paths = all_paths(paths, recursive, project)
+
+    verify_paths_comment_style(
+        style=style,
+        fallback_dot_license=fallback_dot_license,
+        skip_unrecognised=skip_unrecognised,
+        force_dot_license=force_dot_license,
+        paths=paths,
+    )
+
+    verify_paths_line_handling(
+        single_line=single_line,
+        multi_line=multi_line,
+        forced_style=style,
+        paths=paths,
+    )
+
+    for path in paths:
+        add_header_to_file(
+            path,
+            reuse_info,
+            template=template,
+            commented=commented,
+            merge_copyrights=merge_copyrights,
+            single_line=single_line,
+            multi_line=multi_line,
+            no_replace=no_replace,
+            skip_existing=skip_existing,
+            style=style,
+            force_dot_license=force_dot_license,
+            fallback_dot_license=fallback_dot_license,
+            skip_unrecognised=skip_unrecognised,
+        )
