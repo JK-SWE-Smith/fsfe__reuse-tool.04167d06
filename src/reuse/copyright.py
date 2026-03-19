@@ -377,9 +377,8 @@ class YearRange:
             if is_four_digits(end):
                 if int(end) - start == 0:
                     compacted.append(cls(validate_four_digits(str(start))))
-                elif int(end) - start == 1:
-                    compacted.append(cls(validate_four_digits(str(start))))
-                    compacted.append(cls(validate_four_digits(end)))
+                elif int(end) - start > 1:
+                    compacted.append(cls(validate_four_digits(str(start)), end=end))
                 else:
                     compacted.append(
                         cls(
