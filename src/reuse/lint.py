@@ -323,7 +323,7 @@ def format_lines_subset(report: ProjectReportSubsetProtocol) -> str:
     return _output_lines_dict(_format_lines_subset_dict(report))
 
 
-def format_lines(report: ProjectReport) -> str:
+def format_lines(report: ProjectReport) ->str:
     """Formats report as plaintext strings to be printed to sys.stdout. Sorting
     of output is not guaranteed.
 
@@ -333,34 +333,27 @@ def format_lines(report: ProjectReport) -> str:
     Returns:
         String (in plaintext) that can be output to sys.stdout
     """
-
-    def license_path(lic: str) -> str:
-        """Resolve a license identifier to a license path."""
-        return str(report.licenses.get(lic))
-
-    result_dict: defaultdict[str, list[str]] = defaultdict(list)
+    result_dict = defaultdict(list)
 
     # Bad licenses
-    for lic, path in report.bad_licenses.items():
-        result_dict[str(path)].append(_("bad license '{lic}'").format(lic=lic))
+    for path in report.bad_licenses.values():
+        result_dict[str(path)].append(_("bad license"))
 
     # Deprecated licenses
     for lic in report.deprecated_licenses:
-        lic_path = license_path(lic)
-        result_dict[lic_path].append(_("deprecated license"))
+        result_dict[str(lic)].append(_("deprecated license"))
 
     # Licenses without extension
     for lic in report.licenses_without_extension:
-        lic_path = license_path(lic)
-        result_dict[lic_path].append(_("license without file extension"))
+        result_dict[str(lic)].append(_("license without file extension"))
 
     # Unused licenses
     for lic in report.unused_licenses:
-        lic_path = license_path(lic)
-        result_dict[lic_path].append(_("unused license"))
+        result_dict[str(lic)].append(_("unused license"))
 
+    # Add the subset items (missing licenses, read errors, etc.)
     subset_dict = _format_lines_subset_dict(report)
-    for key, value in subset_dict.items():
-        result_dict[key].extend(value)
+    for path, items in subset_dict.items():
+        result_dict[path].extend(items)
 
     return _output_lines_dict(result_dict)
