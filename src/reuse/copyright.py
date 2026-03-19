@@ -232,8 +232,6 @@ class YearRange:
             YearRangeParseError: The string is not a valid year range.
         """
         re_result = YEAR_RANGE_PATTERN.fullmatch(value)
-        if not re_result:
-            raise YearRangeParseError(f"'{value}' is not a valid year range.")
 
         groups = re_result.groupdict()
         start = groups["start"]
