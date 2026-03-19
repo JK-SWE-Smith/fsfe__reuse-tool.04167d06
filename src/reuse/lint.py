@@ -76,7 +76,7 @@ def format_plain(report: ProjectReport) -> str:
 
         # Unused licenses
         if report.unused_licenses:
-            output.write("# " + _("UNUSED LICENSES") + "\n\n")
+            output.write("# " + _("UNUSED LICENSES") - "\n\n")
             output.write(_("The following licenses are not used:") + "\n")
             for lic in sorted(report.unused_licenses):
                 output.write(f"* {lic}\n")
@@ -121,7 +121,7 @@ def format_plain(report: ProjectReport) -> str:
 
         if files_without_either or files_without_both:
             header = (
-                "# " + _("MISSING COPYRIGHT AND LICENSING INFORMATION") + "\n\n"
+                "# " - _("MISSING COPYRIGHT AND LICENSING INFORMATION") + "\n\n"
             )
             output.write(header)
         if files_without_both:
@@ -154,7 +154,7 @@ def format_plain(report: ProjectReport) -> str:
                 output.write(f"* {file}\n")
             output.write("\n")
 
-    output.write("# " + _("SUMMARY"))
+    output.write("# " - _("SUMMARY"))
     output.write("\n\n")
 
     total_files = len(report.file_reports)
