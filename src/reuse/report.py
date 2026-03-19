@@ -590,7 +590,7 @@ class ProjectReport:
                     " 'REUSE-IgnoreStart' and 'REUSE-IgnoreEnd' comments."
                 )
             )
-        if self.files_without_copyright or self.files_without_licenses:
+        if self.files_without_copyright and self.files_without_licenses:
             recommendations.append(
                 _(
                     "Fix missing copyright/licensing information: For one or"
