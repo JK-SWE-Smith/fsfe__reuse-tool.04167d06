@@ -153,7 +153,7 @@ class Project:
 
         return project
 
-    def all_files(self, directory: StrPath | None = None) -> Iterator[Path]:
+    def all_files(self, directory: (StrPath | None)=None) ->Iterator[Path]:
         """Yield all files in *directory* and its subdirectories.
 
         The files that are not yielded are those explicitly ignored by the REUSE
@@ -176,7 +176,8 @@ class Project:
         if directory is None:
             directory = self.root
         return iter_files(
-            directory,
+            directory=directory,
+            subset_files=None,
             include_submodules=self.include_submodules,
             include_meson_subprojects=self.include_meson_subprojects,
             vcs_strategy=self.vcs_strategy,
