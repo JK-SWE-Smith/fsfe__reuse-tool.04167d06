@@ -194,16 +194,6 @@ def _find_first_spdx_comment(
 
     indices = _indices_of_newlines(text)
 
-    for index in indices:
-        try:
-            comment = style.comment_at_first_character(text[index:])
-        except CommentParseError:
-            continue
-        if contains_reuse_info(comment):
-            return _TextSections(
-                text[:index], comment + "\n", text[index + len(comment) + 1 :]
-            )
-
     raise MissingReuseInfoError()
 
 
