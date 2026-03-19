@@ -217,42 +217,29 @@ class CommentStyle:
         if not cls.can_handle_multi():
             raise CommentParseError(f"{cls} cannot parse multi-line comments")
 
+        # Check for start and end markers
+        if not text.startswith(cls.MULTI_LINE.start):
+            raise CommentParseError(
+                f"'{text}' does not start with a multi-line comment marker"
+            )
+
+        # Remove the start marker
+        text = text[len(cls.MULTI_LINE.start):]
+
+        # Check for end marker and remove it
+        if not text.endswith(cls.MULTI_LINE.end):
+            raise CommentParseError(
+                f"'{text}' does not end with a multi-line comment marker"
+            )
+        text = text[:-len(cls.MULTI_LINE.end)]
+
+        # Parse each line and remove middle markers
         result_lines = []
-        try:
-            first, *lines, last = text.splitlines()
-            last_is_first = False
-        except ValueError:
-            first = text
-            lines = []
-            last = ""  # Set this later.
-            last_is_first = True
-
-        if not first.startswith(cls.MULTI_LINE.start):
-            raise CommentParseError(
-                f"'{first}' does not start with a comment marker"
-            )
-        first = first.lstrip(cls.MULTI_LINE.start)
-        first = first.lstrip()
-
-        for line in lines:
-            line = cls._remove_middle_marker(line)
-            result_lines.append(line)
-
-        if last_is_first:
-            last = first
-            first = ""
-        if not last.endswith(cls.MULTI_LINE.end):
-            raise CommentParseError(
-                f"'{last}' does not end with a comment delimiter"
-            )
-        last = last.rstrip(cls.MULTI_LINE.end)
-        last = last.rstrip()
-        last = cls._remove_middle_marker(last)
+        for line in text.splitlines():
+            result_lines.append(cls._remove_middle_marker(line))
 
         result = "\n".join(result_lines)
-        result = dedent(result)
-
-        return "\n".join(item for item in (first, result, last) if item)
+        return dedent(result)
 
     @classmethod
     def comment_at_first_character(cls, text: str) -> str:
