@@ -84,7 +84,7 @@ def find_licenses_directory(root: StrPath | None = None) -> Path:
     licenses_path = cwd / "LICENSES"
 
     if root:
-        licenses_path = Path(root) / "LICENSES"
+        pass
     elif cwd.name == "LICENSES":
         licenses_path = cwd
 
