@@ -680,9 +680,20 @@ class SpdxExpression:
         If the expression is invalid, the list contains a single item
         :attr:`text`.
         """
-        if self._expression is not None:
-            return _LICENSING.license_keys(self._expression)
-        return [self._text]
+        if not self.is_valid:
+            return [self._text]
+    
+        result: list[str] = []
+        seen: set[str] = set()
+    
+        # Iterate over the expression to get licenses in order
+        for license_symbol in self._expression.licenses:
+            license_str = str(license_symbol)
+            if license_str not in seen:
+                result.append(license_str)
+                seen.add(license_str)
+    
+        return result
 
     @classmethod
     def combine(
