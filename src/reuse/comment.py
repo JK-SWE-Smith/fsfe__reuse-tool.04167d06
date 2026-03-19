@@ -241,10 +241,6 @@ class CommentStyle:
         if last_is_first:
             last = first
             first = ""
-        if not last.endswith(cls.MULTI_LINE.end):
-            raise CommentParseError(
-                f"'{last}' does not end with a comment delimiter"
-            )
         last = last.rstrip(cls.MULTI_LINE.end)
         last = last.rstrip()
         last = cls._remove_middle_marker(last)
