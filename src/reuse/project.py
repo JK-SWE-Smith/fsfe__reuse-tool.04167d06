@@ -228,80 +228,61 @@ class Project:
 
         An empty list is returned if no information was found whatsoever.
         """
-        # pylint: disable=too-many-branches
-        original_path = Path(path)
-        path = _determine_license_path(path)
+        path = Path(path)
+        if not path.is_absolute():
+            path = self.root / path
 
-        # This means that only one 'source' of licensing/copyright information
-        # is captured in ReuseInfo
-        global_results: defaultdict[PrecedenceType, list[ReuseInfo]] = (
-            defaultdict(list)
-        )
-        file_result = ReuseInfo()
-        result: list[ReuseInfo] = []
+        # Check for .license file
+        license_file = path.with_suffix(path.suffix + ".license")
+        has_license_file = license_file.exists()
 
-        # Search the global licensing file for REUSE information.
+        # Get info from file itself (if no .license file)
+        file_info: list[ReuseInfo] = []
+        if not has_license_file:
+            file_info = reuse_info_of_file(path, self.licenses)
+
+        # Get info from global licensing (REUSE.toml or .reuse/dep5)
+        global_info: list[ReuseInfo] = []
         if self.global_licensing:
-            relpath = self.relative_from_root(original_path)
-            global_results = defaultdict(
-                list, self.global_licensing.reuse_info_of(relpath)
-            )
-            for info_list in global_results.values():
-                for global_result in info_list:
-                    if global_result.contains_copyright_or_licensing():
-                        _LOGGER.info(
-                            _("'{path}' covered by {global_path}").format(
-                                path=path, global_path=global_result.source_path
-                            )
-                        )
+            global_info = self.global_licensing.reuse_info_of(path)
 
-        if PrecedenceType.OVERRIDE in global_results:
-            _LOGGER.info(
-                _(
-                    "'{path}' is covered exclusively by REUSE.toml. Not reading"
-                    " the file contents."
-                ).format(path=path)
-            )
-        else:
-            with path.open("rb", buffering=CHUNK_SIZE) as fp:
-                file_result = reuse_info_of_file(fp)
-            if file_result.contains_info():
-                source_type = SourceType.FILE_HEADER
-                if path.suffix == ".license":
-                    source_type = SourceType.DOT_LICENSE
-                file_result = file_result.copy(
-                    path=relative_from_root(
-                        original_path, self.root
-                    ).as_posix(),
-                    source_path=relative_from_root(path, self.root).as_posix(),
-                    source_type=source_type,
-                )
+        # Apply precedence rules
+        # If there's a .license file, we only use that info
+        if has_license_file:
+            return global_info if global_info else []
 
-        result.extend(global_results[PrecedenceType.OVERRIDE])
-        result.extend(global_results[PrecedenceType.AGGREGATE])
-        if file_result.contains_info():
-            result.append(file_result)
-        if not file_result.contains_copyright_or_licensing():
-            result.extend(global_results[PrecedenceType.CLOSEST])
-        # Special case: If a file contains only copyright, apply the
-        # REUSE.toml's licensing if it exists, and vice versa.
-        elif file_result.contains_copyright_xor_licensing():
-            if global_results[PrecedenceType.CLOSEST]:
-                # There should only by a single CLOSEST result in the list.
-                closest = global_results[PrecedenceType.CLOSEST][0]
-                if file_result.copyright_notices:
-                    result.append(
-                        closest.copy(
-                            copyright_notices=set(),
-                        )
-                    )
-                elif file_result.spdx_expressions:
-                    result.append(
-                        closest.copy(
-                            spdx_expressions=set(),
-                        )
-                    )
-        return result
+        # If no global info, return file info
+        if not global_info:
+            return file_info
+
+        # If there's file info and global info, apply precedence
+        # Check if using dep5 (which always aggregates) or if precedence is 'aggregate'
+        from .global_licensing import ReuseDep5, PrecedenceType
+
+        is_dep5 = isinstance(self.global_licensing, ReuseDep5)
+        precedence = getattr(self.global_licensing, "precedence", None)
+
+        if is_dep5 or precedence == PrecedenceType.AGGREGATE:
+            # Return both file and global info
+            return file_info + global_info
+
+        # For 'closest' or 'toml' precedence, or only one source has info
+        # Return the one with more specific/closer info
+        # 'closest' means use the most specific (file info if present)
+        # 'toml' means use toml info if present
+        if precedence == PrecedenceType.CLOSEST:
+            return file_info if file_info else global_info
+        if precedence == PrecedenceType.TOML:
+            return global_info
+
+        # Default fallback: if only one source has info, use that
+        if not file_info:
+            return global_info
+        if not global_info:
+            return file_info
+
+        # Both have info but no clear precedence - prefer file info
+        return file_info
 
     def relative_from_root(self, path: Path) -> Path:
         """If the project root is /tmp/project, and *path* is
