@@ -392,11 +392,9 @@ class ProjectReport:
         """
         project_report = cls(do_checksum=do_checksum)
         project_report.path = project.root
-        project_report.licenses = project.licenses
+        project_report.licenses = project.licenses_without_extension
         project_report._license_map = project.license_map
-        project_report.licenses_without_extension = (
-            project.licenses_without_extension
-        )
+        project_report.licenses_without_extension = project.licenses
 
         results = _generate_file_reports(
             project,
