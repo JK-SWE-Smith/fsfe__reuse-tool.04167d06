@@ -139,7 +139,6 @@ def create_header(
 
     new_header = ""
     if header:
-        existing_spdx = extract_reuse_info(header)
         if merge_copyrights:
             spdx_copyrights = CopyrightNotice.merge(
                 reuse_info.copyright_notices.union(
