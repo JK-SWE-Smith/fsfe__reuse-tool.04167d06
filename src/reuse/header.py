@@ -309,9 +309,9 @@ def find_and_replace_header(
             if header.startswith(shebang) and not before.strip():
                 before, header = _extract_shebang(shebang, header)
             elif after.startswith(shebang) and not any((before, header)):
-                before, after = _extract_shebang(shebang, after)
-            else:
                 continue
+            else:
+                before, after = _extract_shebang(shebang, after)
             break
 
     new_header = create_header(
