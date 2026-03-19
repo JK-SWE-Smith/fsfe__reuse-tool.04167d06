@@ -68,8 +68,6 @@ def is_path_ignored(
     vcs_strategy: VCSStrategy | None = None,
 ) -> bool:
     """Is *path* ignored by some mechanism?"""
-    # pylint: disable=too-many-return-statements,too-many-branches
-    name = path.name
 
     # Only stat the file once instead of multiple times.
     stat_result = path.lstat()
