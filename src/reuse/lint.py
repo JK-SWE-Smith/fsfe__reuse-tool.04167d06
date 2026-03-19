@@ -33,203 +33,131 @@ def format_plain(report: ProjectReport) -> str:
         String (in plaintext) that can be output to sys.stdout
     """
     output = StringIO()
+    wrapper = TextWrapper(width=79, break_long_words=False)
 
-    if not report.is_compliant:
-        # Bad licenses
-        if report.bad_licenses:
-            output.write("# " + _("BAD LICENSES") + "\n\n")
-            output.write(
-                _("The following licenses are not valid SPDX licenses:") + "\n"
-            )
-            for path in sorted(report.bad_licenses.values()):
-                output.write(f"* {path}\n")
-            output.write("\n")
-
-        # Deprecated licenses
-        if report.deprecated_licenses:
-            output.write("# " + _("DEPRECATED LICENSES") + "\n\n")
-            output.write(
-                _("The following licenses are deprecated by SPDX:") + "\n"
-            )
-            for lic in sorted(report.deprecated_licenses):
-                output.write(f"* {lic}\n")
-            output.write("\n")
-
-        # Licenses without extension
-        if report.licenses_without_extension:
-            output.write("# " + _("LICENSES WITHOUT FILE EXTENSION") + "\n\n")
-            output.write(
-                _("The following licenses have no file extension:") + "\n"
-            )
-            for lic in sorted(report.licenses_without_extension):
-                output.write(f"* {lic}\n")
-            output.write("\n")
-
-        # Missing licenses
-        if report.missing_licenses:
-            output.write("# " + _("MISSING LICENSES") + "\n\n")
-            for lic, files in sorted(report.missing_licenses.items()):
-                output.write(_("'{}' found in:").format(lic) + "\n")
-                for file in sorted(files):
-                    output.write(f"* {file}\n")
-            output.write("\n")
-
-        # Unused licenses
-        if report.unused_licenses:
-            output.write("# " + _("UNUSED LICENSES") + "\n\n")
-            output.write(_("The following licenses are not used:") + "\n")
-            for lic in sorted(report.unused_licenses):
-                output.write(f"* {lic}\n")
-            output.write("\n")
-
-        # Read errors
-        if report.read_errors:
-            output.write("# " + _("READ ERRORS") + "\n\n")
-            output.write(_("Could not read:") + "\n")
-            for path in sorted(report.read_errors):
-                output.write(f"* {path}\n")
-            output.write("\n")
-
-        if report.invalid_spdx_expressions:
-            output.write("# " + _("INVALID SPDX LICENSE EXPRESSIONS") + "\n\n")
-            for path, expressions in sorted(
-                report.invalid_spdx_expressions.items()
-            ):
-                output.write(
-                    _("'{}' contains invalid SPDX License Expressions:").format(
-                        path
-                    )
-                    + "\n"
-                )
-                for expression in sorted(expressions):
-                    output.write(f"* {expression}\n")
-            output.write("\n")
-
-        # Missing copyright and licensing information
-        files_without_both = report.files_without_copyright.intersection(
-            report.files_without_licenses
-        )
-        files_without_copyright_excl = (
-            report.files_without_copyright - files_without_both
-        )
-        files_without_licenses_excl = (
-            report.files_without_licenses - files_without_both
-        )
-        files_without_either = files_without_copyright_excl.union(
-            files_without_licenses_excl
-        )
-
-        if files_without_either or files_without_both:
-            header = (
-                "# " + _("MISSING COPYRIGHT AND LICENSING INFORMATION") + "\n\n"
-            )
-            output.write(header)
-        if files_without_both:
-            output.write(
-                _(
-                    "The following files have no copyright and licensing "
-                    "information:"
-                )
-            )
-            output.write("\n")
-            for file in sorted(files_without_both):
-                output.write(f"* {file}\n")
-            output.write("\n")
-
-        if files_without_copyright_excl:
-            output.write(
-                _("The following files have no copyright information:")
-            )
-            output.write("\n")
-            for file in sorted(files_without_copyright_excl):
-                output.write(f"* {file}\n")
-            output.write("\n")
-
-        if files_without_licenses_excl:
-            output.write(
-                _("The following files have no licensing information:")
-            )
-            output.write("\n")
-            for file in sorted(files_without_licenses_excl):
-                output.write(f"* {file}\n")
-            output.write("\n")
-
-    output.write("# " + _("SUMMARY"))
+    # Header
+    output.write(_("REUSE Version: {version}").format(version=__REUSE_version__))
     output.write("\n\n")
 
-    total_files = len(report.file_reports)
-    summary_contents = {
-        _("Bad licenses:"): ", ".join(sorted(report.bad_licenses)),
-        _("Deprecated licenses:"): ", ".join(
-            sorted(report.deprecated_licenses)
-        ),
-        _("Licenses without file extension:"): ", ".join(
-            sorted(report.licenses_without_extension)
-        ),
-        _("Missing licenses:"): ", ".join(sorted(report.missing_licenses)),
-        _("Unused licenses:"): ", ".join(sorted(report.unused_licenses)),
-        _("Used licenses:"): ", ".join(sorted(report.used_licenses)),
-        _("Read errors:"): str(len(report.read_errors)),
-        _("Invalid SPDX License Expressions:"): str(
-            len(
-                list(
-                    chain.from_iterable(
-                        report.invalid_spdx_expressions.values()
-                    )
-                )
-            )
-        ),
-        _(
-            "Files with copyright information:"
-        ): f"{total_files - len(report.files_without_copyright)}"
-        f" / {total_files}",
-        _(
-            "Files with license information:"
-        ): f"{total_files - len(report.files_without_licenses)}"
-        f" / {total_files}",
-    }
-
-    # Replace empty values with 0.
-    summary_contents = {
-        key: value if value else "0" for key, value in summary_contents.items()
-    }
-
-    for key, value in summary_contents.items():
-        output.write(f"* {key} {value}\n")
-
+    # Summary
+    output.write(_("Summary"))
     output.write("\n")
-    if report.is_compliant:
-        output.write(
-            _(
-                "Congratulations! Your project is compliant with version"
-                " {} of the REUSE Specification :-)"
-            ).format(__REUSE_version__)
-        )
-    else:
-        output.write(
-            _(
-                "Unfortunately, your project is not compliant with version "
-                "{} of the REUSE Specification :-("
-            ).format(__REUSE_version__)
-        )
+    output.write("-" * 40)
+    output.write("\n")
 
-        # Write recommendations in a nicely wrapped format
-        output.write("\n\n\n# ")
-        output.write(_("RECOMMENDATIONS"))
-        output.write("\n\n")
+    # Count files
+    total_files = (
+        len(report.missing_licenses)
+        + len(report.read_errors)
+        + len(report.invalid_spdx_expressions)
+        + len(report.files_without_licenses)
+        + len(report.files_without_copyright)
+    )
 
-        wrapper = TextWrapper(
-            width=80,
-            drop_whitespace=True,
-            break_long_words=False,
-            initial_indent="* ",
-            subsequent_indent="  ",
-        )
-        for help_text in report.recommendations:
-            output.write("\n".join(wrapper.wrap(help_text)))
+    output.write(
+        _("Total files: {total}").format(total=total_files)
+    )
+    output.write("\n")
+    output.write(
+        _("Total licenses: {total}").format(total=len(report.licenses))
+    )
+    output.write("\n\n")
+
+    # Bad licenses
+    if report.bad_licenses:
+        output.write(_("Bad licenses:"))
+        output.write("\n")
+        for lic, path in sorted(report.bad_licenses.items()):
+            output.write(f"  {lic} ({path})")
             output.write("\n")
+        output.write("\n")
 
-    output.write("\n")
+    # Deprecated licenses
+    if report.deprecated_licenses:
+        output.write(_("Deprecated licenses:"))
+        output.write("\n")
+        for lic in sorted(report.deprecated_licenses):
+            lic_path = report.licenses.get(lic)
+            output.write(f"  {lic}")
+            if lic_path:
+                output.write(f" ({lic_path})")
+            output.write("\n")
+        output.write("\n")
+
+    # Licenses without extension
+    if report.licenses_without_extension:
+        output.write(_("Licenses without extension:"))
+        output.write("\n")
+        for lic in sorted(report.licenses_without_extension):
+            lic_path = report.licenses.get(lic)
+            output.write(f"  {lic}")
+            if lic_path:
+                output.write(f" ({lic_path})")
+            output.write("\n")
+        output.write("\n")
+
+    # Unused licenses
+    if report.unused_licenses:
+        output.write(_("Unused licenses:"))
+        output.write("\n")
+        for lic in sorted(report.unused_licenses):
+            lic_path = report.licenses.get(lic)
+            output.write(f"  {lic}")
+            if lic_path:
+                output.write(f" ({lic_path})")
+            output.write("\n")
+        output.write("\n")
+
+    # Missing licenses
+    if report.missing_licenses:
+        output.write(_("Missing licenses:"))
+        output.write("\n")
+        for lic, files in sorted(report.missing_licenses.items()):
+            output.write(f"  {lic}:")
+            output.write("\n")
+            for path in sorted(files):
+                output.write(f"    {path}")
+                output.write("\n")
+        output.write("\n")
+
+    # Read errors
+    if report.read_errors:
+        output.write(_("Read errors:"))
+        output.write("\n")
+        for path in sorted(report.read_errors):
+            output.write(f"  {path}")
+            output.write("\n")
+        output.write("\n")
+
+    # Invalid SPDX expressions
+    if report.invalid_spdx_expressions:
+        output.write(_("Invalid SPDX License Expressions:"))
+        output.write("\n")
+        for path, expressions in sorted(report.invalid_spdx_expressions.items()):
+            output.write(f"  {path}:")
+            output.write("\n")
+            for expression in sorted(expressions):
+                output.write(f"    {expression}")
+                output.write("\n")
+        output.write("\n")
+
+    # Files without license identifier
+    if report.files_without_licenses:
+        output.write(_("Files without license identifier:"))
+        output.write("\n")
+        for path in sorted(report.files_without_licenses):
+            output.write(f"  {path}")
+            output.write("\n")
+        output.write("\n")
+
+    # Files without copyright
+    if report.files_without_copyright:
+        output.write(_("Files without copyright notice:"))
+        output.write("\n")
+        for path in sorted(report.files_without_copyright):
+            output.write(f"  {path}")
+            output.write("\n")
+        output.write("\n")
 
     return output.getvalue()
 
