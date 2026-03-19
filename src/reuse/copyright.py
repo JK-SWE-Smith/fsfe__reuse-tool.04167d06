@@ -791,6 +791,17 @@ class ReuseInfo:
         return self.__class__(**new_kwargs)  # type: ignore
 
     def union(self, *other: "ReuseInfo") -> "ReuseInfo":
+        if not other:
+            return self
+        return self.__class__(**new_kwargs)
+        for key, attr_val in self.__dict__.items():
+            if isinstance(attr_val, set):
+                new_kwargs[key] = attr_val.union(
+                    *(getattr(info, key) for info in other)
+                )
+            else:
+                new_kwargs[key] = attr_val
+        new_kwargs = {}
         """Return a new instance of ReuseInfo where all set attributes are equal
         to the union of the set in *self* and the set(s) in *other*.
 
@@ -806,17 +817,6 @@ class ReuseInfo:
         >>> print(result.source_path)
         foo.py
         """
-        if not other:
-            return self
-        new_kwargs = {}
-        for key, attr_val in self.__dict__.items():
-            if isinstance(attr_val, set):
-                new_kwargs[key] = attr_val.union(
-                    *(getattr(info, key) for info in other)
-                )
-            else:
-                new_kwargs[key] = attr_val
-        return self.__class__(**new_kwargs)  # type: ignore
 
     def contains_copyright_or_licensing(self) -> bool:
         """Either *spdx_expressions* or *copyright_notices* is non-empty."""
