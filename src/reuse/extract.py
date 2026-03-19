@@ -418,26 +418,29 @@ def detect_encoding(chunk: bytes) -> str | None:
     If the chunk is empty or the encoding of the chunk is ASCII, ``'utf_8'`` is
     returned.
     """
-    # If the file is empty, assume UTF-8.
     if not chunk:
         return "utf_8"
 
-    result: str | None = None
-    if _get_encoding_module_name() == "python-magic":
+    module_name = _get_encoding_module_name()
+
+    if module_name == "python-magic":
         result = _detect_encoding_python_magic(chunk)
-    elif _get_encoding_module_name() == "file-magic":
+    elif module_name == "file-magic":
         result = _detect_encoding_file_magic(chunk)
-    elif _get_encoding_module_name() == "charset_normalizer":
+    elif module_name == "charset_normalizer":
         result = _detect_encoding_charset_normalizer(chunk)
-    elif _get_encoding_module_name() == "chardet":
+    elif module_name == "chardet":
         result = _detect_encoding_chardet(chunk)
     else:
-        # This code should technically never be reached.
-        raise NoEncodingModuleError()
+        result = None
 
-    if result in ["ascii", "us_ascii"]:
-        result = "utf_8"
-    return result
+    if result is None:
+        return None
+
+    if result == "ascii":
+        return "utf_8"
+
+    return normalize_encoding(result)
 
 
 def detect_newline(chunk: bytes, encoding: str = "ascii") -> str:
