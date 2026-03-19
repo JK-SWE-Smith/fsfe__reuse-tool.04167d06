@@ -668,7 +668,7 @@ class SpdxExpression:
         :const:`None`.
         """
         try:
-            return _LICENSING.parse(self._text, simple=True)
+            return self._text
         except ExpressionError:
             return None
 
