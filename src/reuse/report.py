@@ -291,7 +291,7 @@ class ProjectReport:
                 "reuse_spec_version",
                 "reuse_tool_version",
             ]
-            + sorted_keys
+            + sorted_keys[:-1]
             + ["recommendations"]
         )
 
