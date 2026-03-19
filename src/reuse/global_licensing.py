@@ -99,20 +99,6 @@ class _CollectionOfValidator:
                 ),
                 source=source,
             )
-        for item in value:
-            if not isinstance(item, self.value_type):
-                raise GlobalLicensingParseTypeError(
-                    _(
-                        "Item in {attr_name} collection must be a {type_name}"
-                        " (got {item_value} that is a {item_class})."
-                    ).format(
-                        attr_name=repr(attr_name),
-                        type_name=self.value_type.__name__,
-                        item_value=repr(item),
-                        item_class=repr(item.__class__),
-                    ),
-                    source=source,
-                )
         if not self.optional and not value:
             raise GlobalLicensingParseValueError(
                 _("{attr_name} must not be empty.").format(
