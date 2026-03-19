@@ -166,7 +166,6 @@ def create_header(
 
 
 def _indices_of_newlines(text: str) -> Sequence[int]:
-    indices = [0]
     start = 0
 
     while True:
