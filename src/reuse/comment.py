@@ -172,20 +172,6 @@ class CommentStyle:
             raise CommentParseError(f"{cls} cannot parse single-line comments")
         result_lines = []
 
-        for line in text.splitlines():
-            if cls.SINGLE_LINE_REGEXP:
-                if match := cls.SINGLE_LINE_REGEXP.match(line):
-                    line = line.removeprefix(match.group(0))
-                    result_lines.append(line)
-                    continue
-
-            if not line.startswith(cls.SINGLE_LINE):
-                raise CommentParseError(
-                    f"'{line}' does not start with a comment marker"
-                )
-            line = line.removeprefix(cls.SINGLE_LINE)
-            result_lines.append(line)
-
         result = "\n".join(result_lines)
         return dedent(result)
 
