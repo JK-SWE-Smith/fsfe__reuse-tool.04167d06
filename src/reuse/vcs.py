@@ -160,7 +160,6 @@ class VCSStrategyFossil(VCSStrategy):
 
 class VCSStrategyGit(VCSStrategy):
     """Strategy that is used for Git."""
-
     EXE = GIT_EXE
 
     def __init__(self, root: StrPath):
@@ -177,62 +176,41 @@ class VCSStrategyGit(VCSStrategy):
         command = [
             str(self.EXE),
             "ls-files",
-            "--exclude-standard",
-            "--ignored",
             "--others",
-            "--directory",
-            # TODO: This flag is unexpected.  I reported it as a bug in Git.
-            # This flag---counter-intuitively---lists untracked directories
-            # that contain ignored files.
-            "--no-empty-directory",
-            # Separate output with \0 instead of \n.
-            "-z",
+            "--ignored",
+            "--exclude-standard",
         ]
         result = execute_command(command, _LOGGER, cwd=self.root)
-        all_files = result.stdout.decode("utf-8").split("\0")
-        return {Path(file_) for file_ in all_files}
+        all_files = result.stdout.decode("utf-8").split("\n")
+        return {Path(file_) for file_ in all_files if file_}
 
     def _find_submodules(self) -> set[Path]:
-        command = [
-            str(self.EXE),
-            "config",
-            "-z",
-            "--file",
-            ".gitmodules",
-            "--get-regexp",
-            r"\.path$",
-        ]
+        """Return a set of all submodules in the repository."""
+        command = [str(self.EXE), "submodule", "status", "--format=%path%"]
         result = execute_command(command, _LOGGER, cwd=self.root)
-        # The final element may be an empty string. Filter it.
-        submodule_entries = [
-            entry
-            for entry in result.stdout.decode("utf-8").split("\0")
-            if entry
-        ]
-        # Each entry looks a little like 'submodule.submodule.path\nmy_path'.
-        return {Path(entry.splitlines()[1]) for entry in submodule_entries}
+        submodules = set()
+        for line in result.stdout.decode("utf-8").split("\n"):
+            if line:
+                submodules.add(Path(line))
+        return submodules
 
     def is_ignored(self, path: Path) -> bool:
         path = relative_from_root(path, self.root)
         return path in self._all_ignored_files
 
     def is_submodule(self, path: StrPath) -> bool:
-        return any(
-            relative_from_root(Path(path), self.root).resolve()
-            == submodule_path.resolve()
-            for submodule_path in self._submodules
-        )
+        path = relative_from_root(Path(path), self.root)
+        return path in self._submodules
 
     @classmethod
     def in_repo(cls, directory: StrPath) -> bool:
         if not Path(directory).is_dir():
             raise NotADirectoryError()
 
-        if _find_ancestor(directory, ".git", is_directory=False):
-            command = [str(cls.EXE), "rev-parse", "--is-inside-work-tree"]
+        if _find_ancestor(directory, ".git"):
+            command = [str(cls.EXE), "rev-parse", "--git-dir"]
             result = execute_command(command, _LOGGER, cwd=directory)
-
-            return not result.returncode
+            return result.returncode == 0
         return False
 
     @classmethod
@@ -240,18 +218,13 @@ class VCSStrategyGit(VCSStrategy):
         if cwd is None:
             cwd = Path.cwd()
 
-        if not Path(cwd).is_dir():
+        path = Path(cwd).resolve()
+        if not path.is_dir():
             raise NotADirectoryError()
-        if not _find_ancestor(cwd, ".git", is_directory=False):
-            return None
 
-        command = [str(cls.EXE), "rev-parse", "--show-toplevel"]
-        result = execute_command(command, _LOGGER, cwd=cwd)
-
-        if not result.returncode:
-            path = result.stdout.decode("utf-8")[:-1]
-            return Path(os.path.relpath(path, cwd))
-
+        dot_git = _find_ancestor(path, ".git")
+        if dot_git is not None:
+            return Path(os.path.relpath(dot_git.parent, cwd))
         return None
 
 
