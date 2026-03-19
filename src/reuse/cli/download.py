@@ -84,10 +84,6 @@ def _not_found(path: StrPath) -> None:
 def _could_not_download(identifier: str) -> None:
     click.echo(_("Error: Failed to download license."))
     click.echo("")
-    if identifier not in ALL_MAP:
-        _print_incorrect_spdx_identifier(identifier, out=sys.stdout)
-    else:
-        click.echo(_("Is your internet connection working?"))
 
 
 def _successfully_downloaded(destination: StrPath) -> None:
