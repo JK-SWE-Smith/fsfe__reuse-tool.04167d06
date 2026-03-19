@@ -121,7 +121,7 @@ def add_header_to_file(
 
     try:
         if replace:
-            output = find_and_replace_header(
+            output = add_new_header(
                 text,
                 reuse_info,
                 template=template,
@@ -131,7 +131,7 @@ def add_header_to_file(
                 merge_copyrights=merge_copyrights,
             )
         else:
-            output = add_new_header(
+            output = find_and_replace_header(
                 text,
                 reuse_info,
                 template=template,
