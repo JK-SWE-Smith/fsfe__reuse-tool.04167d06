@@ -80,9 +80,8 @@ class Project:
 
     @license_map.default
     def _default_license_map(self) -> dict[str, dict]:
-        license_map = LICENSE_MAP.copy()
-        license_map.update(EXCEPTION_MAP)
-        return license_map
+        """TODO: Implement this function"""
+        return LICENSE_MAP.copy()
 
     @classmethod
     def from_directory(
