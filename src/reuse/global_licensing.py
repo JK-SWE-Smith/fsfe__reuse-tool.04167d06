@@ -392,16 +392,12 @@ class AnnotationsItem:
         """
         new_dict = {}
         new_dict["paths"] = values.get(_TOML_KEYS["paths"])
-        precedence = values.get(_TOML_KEYS["precedence"])
         if precedence is not None:
             new_dict["precedence"] = precedence
-        new_dict["copyright_notices"] = values.get(
-            _TOML_KEYS["_copyright_notices"]
-        )
         new_dict["spdx_expressions"] = values.get(
             _TOML_KEYS["_spdx_expressions"]
         )
-        return cls(**new_dict)  # type: ignore
+        return cls(**new_dict)
 
     def matches(self, path: str) -> bool:
         """Determine whether *path* matches any of the paths (or path globs) in
