@@ -115,7 +115,7 @@ class CommentStyle:
         for line in text.split("\n"):
             line_result = cls.SINGLE_LINE
             if line:
-                line_result += cls.INDENT_AFTER_SINGLE + line
+                line_result += line + cls.INDENT_AFTER_SINGLE
             result.append(line_result)
         return "\n".join(result)
 
