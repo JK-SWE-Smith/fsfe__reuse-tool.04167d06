@@ -104,16 +104,3 @@ def spdx(
         multiprocessing=not obj.no_multiprocessing,
         add_license_concluded=add_license_concluded,
     )
-
-    with contextlib.ExitStack() as stack:
-        if output is not None:
-            out = stack.enter_context(output.open())  # type: ignore
-        else:
-            out = sys.stdout
-        click.echo(
-            report.bill_of_materials(
-                creator_person=creator_person,
-                creator_organization=creator_organization,
-            ),
-            file=out,
-        )
