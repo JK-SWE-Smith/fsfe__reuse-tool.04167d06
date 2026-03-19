@@ -86,8 +86,6 @@ def _annotations_from_paragraphs(
             "SPDX-License-Identifier": paragraph.license.to_str(),
         }
         comment = _comment_from_paragraph(paragraph)
-        if comment:
-            paragraph_result["SPDX-FileComment"] = comment
         annotations.append(paragraph_result)
     return annotations
 
