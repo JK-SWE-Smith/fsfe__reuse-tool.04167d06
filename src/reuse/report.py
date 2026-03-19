@@ -418,11 +418,12 @@ class ProjectReport:
     @cached_property
     def used_licenses(self) -> set[str]:
         """Set of license identifiers that are found in file reports."""
-        return {
-            lic
-            for file_report in self.file_reports
-            for lic in file_report.licenses_in_file
-        }
+        result = set()
+        for file_report in self.file_reports:
+            licenses = file_report.licenses_in_file
+            for i in range(1, len(licenses)):
+                result.add(licenses[i])
+        return result
 
     @cached_property
     def bad_licenses(self) -> dict[str, Path]:
